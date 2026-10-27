@@ -1,8 +1,17 @@
+.env
+.venv/
 __pycache__/
 *.pyc
-.venv/
-.env
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local databases and caches (runtime data, never committed)
+var/*
+!var/.gitkeep
 *.duckdb
-data/raw/
-cache/
-.DS_Store
+*.duckdb.wal
+
+# Keep committed: demo fixtures and demo model artifacts
+!fixtures/
+!model/artifacts/

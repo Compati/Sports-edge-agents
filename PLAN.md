@@ -1,0 +1,88 @@
+# PLAN: what needs to be done
+
+Living checklist for everyone on the project. Tick boxes as work lands, and add an entry to [NOTES.md](NOTES.md) with every push.
+The README describes *what* we're building; this file tracks *what's left*.
+
+**Legend:** `[ ]` todo · `[~]` in progress · `[x]` done · Owner tags: **A** Agent design · **B** Enrichment · **C** Evaluation · **D** Deployment · **?** unassigned
+**Staffing variant in use:** TBD (A = four people from day 1, B = solo, C = one founder builds the foundation, then others join by phase)
+
+---
+
+## Open decisions (resolve in Week 1)
+- [x] League: **NFL** (decided 2026-10-26)
+- [x] Agent framework: **Claude Agent SDK** (decided 2026-10-26)
+- [x] Database: **DuckDB only**, behind one thin data-access module so Postgres/pgvector can be swapped in later. Ingest writes to a staging file then swaps; MCP servers read-only; only the logging hook writes. Vector search via DuckDB `vss` or numpy cosine. (decided 2026-10-26)
+- [x] Odds sources (decided 2026-10-26; verify current pricing in Week 1):
+  - Backtest odds: nflverse/`nfl_data_py` closing spread/total/moneyline (free; closing lines only, no line history)
+  - Current odds: The Odds API free tier (500 credits/month), cached aggressively, 1–2 NFL pulls/day
+  - Demo: frozen past-slate fixtures, no credits needed
+  - Upgrade option: The Odds API $30 tier if we need line history for CLV (decide after the Week 4 data pull)
+- [ ] Staffing variant (A / B / C above) and the owner for each area
+- [ ] Get The Odds API key and confirm free-tier terms (does it include historical NFL?)
+
+## Blocked / waiting on
+- Nothing yet.
+
+---
+
+## Phase 0: Foundations (Week 1). Gate: all sign off on the contracts
+- [x] ? Repo scaffold: `contracts/ data/ mcp_servers/ rag/ model/ agents/ app/ tests/ docs/` (done 2026-10-26; `mcp_servers` not `mcp` to avoid shadowing the SDK)
+- [~] D `docker-compose.yml`, `.env.example`, CI (lint + pytest) written; pytest and ruff pass locally; Docker build and CI run not yet verified
+- [ ] B `contracts/schema.sql`: `games, team_stats, player_logs, odds, line_history, features, predictions, picks, name_map` (canonical `game_id`)
+- [ ] B Decision-log tables: `agent_runs, tool_calls, picks, pick_outcomes, model_versions, lessons` (+ `is_synthetic` flag)
+- [ ] A MCP tool signatures as typed Pydantic models: `get_team_games, get_player_logs, get_rest_days, get_current_odds, get_line_history, implied_prob, predict, backtest, model_info`
+- [ ] A Agent I/O contract and the final `Pick` object (game, market, side, model_p, fair_p, odds, EV, reasoning, trace ids)
+- [ ] B Synthetic data generator that fills the schema (unblocks everyone, so do this first)
+- [ ] B Odds math: American/decimal to implied probability, vig removal, EV, with unit tests on known examples
+- [ ] C Metric definitions: log loss, Brier, CLV, flat-stake ROI + confidence intervals
+- [ ] ? `docs/CONTRIBUTING.md` and a one-page brief per area (what exists, what's stubbed, definition of done)
+- [ ] ? 45-minute contract review with everyone before code depends on the contracts
+
+## Phase 1: Vertical slice (Weeks 2–3). Gate: one question runs end to end to a ranked pick
+- [ ] D Stub, then real, FastMCP servers: `stats-mcp`, `odds-mcp`, `model-mcp` (on synthetic data)
+- [ ] C Elo ratings, then logistic regression on point-in-time features
+- [ ] C Walk-forward backtest harness
+- [ ] B Point-in-time feature pipeline (+ leakage test)
+- [ ] B RAG index on placeholder text (injury/news/pick notes)
+- [ ] A Orchestrator + Stats/Odds/Model/Context agents; hand-offs and prompts
+- [ ] A Guardrail: reject any number that doesn't trace to a tool call
+- [ ] A Decision-log hooks: every run writes `agent_runs`, `tool_calls`, `picks`
+- [ ] D Streamlit shell showing ranked picks, edge size and reasoning
+- [ ] C Synthetic-data version of the offline demo model (see Demo mode below)
+
+## Phase 2: Real data (Week 4). Gate: a past-slate agent run matches the backtest numbers
+- [ ] B nflverse (or `nba_api`) historical ingest + `name_map` across sources
+- [ ] B Odds API ingest with caching; credit budget tracked (D)
+- [ ] B News/injury RSS to RAG index
+- [ ] C Retrain on real data, rerun walk-forward backtest, reconcile with an agent run
+- [ ] C Grading job: fill `pick_outcomes` (result, closing line, CLV, profit)
+- [ ] A Prompt tuning on real data; collect failure cases
+- [ ] A/C Memory tool, read-only `recall_lessons` over `lessons` (confirmed lessons only)
+
+## Phase 3: Harden (Week 5). Gate: code freeze
+- [ ] D Response caching and offline mode; run with network off and zero odds credits
+- [ ] A Guardrail tests (inject a fabricated number, confirm it is rejected)
+- [ ] C+B Demo mode: model artifact trained on past seasons + frozen past-slate odds fixtures
+- [ ] A+D Record-and-replay of LLM transcripts for the golden slate; live toggle
+- [ ] D UI polish, "demo data" badge, backup video of a full run
+- [ ] A (stretch) Memory tool can propose lessons as `pending`
+- [ ] ? Code freeze a few days before presenting
+
+## Phase 4: Paper trade and demo (Week 6). Demo day
+- [ ] C One week of live paper trading, logged in `picks` / `pick_outcomes`
+- [ ] C Weekly feedback report: calibration, CLV and ROI by market, edge bucket, model version
+- [ ] C Write-up with honest results, including if there is no edge
+- [ ] ? Slides and rehearsal on the golden past slate
+- [ ] D Demo-day logistics (laptop, offline check, backup video)
+
+---
+
+## Cross-cutting (from day 1)
+- [ ] Tests on odds math with known vig examples
+- [ ] Point-in-time feature leakage test
+- [ ] Golden-slate fixture for the demo
+- [ ] Synthetic rows flagged `is_synthetic`, never used to train a real model
+- [ ] Recommend-only: never place bets; staking guidance capped at 1–2% of bankroll
+
+## Cut list if time runs short (cut in this order)
+Gradient boosting → logistic regression (keep Elo) → separate Stats agent → Postgres/pgvector → nightly scheduler → memory tool → live paper trade (replay a past week instead)
