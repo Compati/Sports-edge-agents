@@ -5,6 +5,37 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-10-27 — Contracts v0 written (not yet committed)
+
+**What was done**
+- `contracts/schema.sql`: 14 tables + `line_history` view (reference data, odds snapshots, model/features/predictions, RAG docs, and the decision log: `agent_runs`, `tool_calls`, `picks`, `pick_outcomes`, `lessons`). CHECK constraints on market/side/price/status; `is_synthetic` on every table that can hold fake data. No foreign keys (DuckDB limits); relations are documented in comments.
+- `contracts/tools.py`: request/response models and a `TOOLS` registry for the 9 README tools plus `recall_lessons` / `propose_lesson`.
+- `contracts/pick.py`: `Pick` validates side-vs-market, line rules, `edge = model_p - fair_p`, EV recomputed from price, EV >= threshold, and a non-empty `trace_call_ids`.
+- `contracts/agents.py`: `AgentRequest`, `AgentResponse`, `OrchestratorAnswer` (carries the responsible-use disclaimer).
+- `contracts/odds.py`: American to decimal / implied, two-way de-vig, EV. `contracts/types.py`: enums and the canonical `game_id` (`2024_05_DEN_LV`).
+- `data/db.py`: `connect()` / `init_schema()` for DuckDB.
+- Tests: 37 pass locally (odds math with known values, contract validation, schema creation, CHECK constraints, Pick fields match the `picks` columns). Ruff clean.
+- Last push: `22da524` (nothing from this entry is pushed yet).
+
+**Decisions made**
+- `line_history` is a view over `odds` snapshots, not a separate table.
+- Odds conversions live in `contracts/odds.py` so the Pick validator, odds-mcp and backtest share one implementation.
+- Ruff `C408` ignored in `tests/`.
+
+**Known issues**
+- Contracts are v0 and still need the 45-minute team review before they're frozen.
+- `rag_docs.embedding` is `FLOAT[]` with no fixed dimension; `rag/` decides the embedding model.
+- Name-mapping rules, and how `game_id` is reconciled between nflverse and the odds API, are not designed yet.
+- `GetCurrentOddsRequest` accepts either a `game_id` or `season`/`week`; the odds-mcp must reject neither-given.
+
+**Next steps**
+1. Commit and push; confirm CI passes.
+2. Synthetic data generator that fills the schema, with a test that it validates against the contracts.
+3. Stub the three MCP servers on synthetic data, then a minimal orchestrator and the skeleton page.
+4. Hold the contract review with the team.
+
+---
+
 ## 2026-10-26 (evening) — Repo scaffolded
 
 **What was done**

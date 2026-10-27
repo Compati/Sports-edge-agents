@@ -26,12 +26,18 @@ dev = ["pytest>=8", "ruff>=0.5"]
 # `mcp_servers/` (not `mcp/`) so they never shadow the `mcp` SDK package.
 packages = ["contracts", "data", "mcp_servers", "rag", "model", "agents", "app"]
 
+[tool.setuptools.package-data]
+contracts = ["schema.sql"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["C408"]  # dict(key=...) reads better for test fixtures
 
 [build-system]
 requires = ["setuptools>=68"]

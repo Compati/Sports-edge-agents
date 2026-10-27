@@ -28,12 +28,12 @@ The README describes *what* we're building; this file tracks *what's left*.
 ## Phase 0: Foundations (Week 1). Gate: all sign off on the contracts
 - [x] ? Repo scaffold: `contracts/ data/ mcp_servers/ rag/ model/ agents/ app/ tests/ docs/` (done 2026-10-26; `mcp_servers` not `mcp` to avoid shadowing the SDK)
 - [~] D `docker-compose.yml`, `.env.example`, CI (lint + pytest) written; pytest and ruff pass locally; Docker build and CI run not yet verified
-- [ ] B `contracts/schema.sql`: `games, team_stats, player_logs, odds, line_history, features, predictions, picks, name_map` (canonical `game_id`)
-- [ ] B Decision-log tables: `agent_runs, tool_calls, picks, pick_outcomes, model_versions, lessons` (+ `is_synthetic` flag)
-- [ ] A MCP tool signatures as typed Pydantic models: `get_team_games, get_player_logs, get_rest_days, get_current_odds, get_line_history, implied_prob, predict, backtest, model_info`
-- [ ] A Agent I/O contract and the final `Pick` object (game, market, side, model_p, fair_p, odds, EV, reasoning, trace ids)
+- [x] B `contracts/schema.sql`: games, team_stats, player_logs, name_map, odds (+ `line_history` view), features, predictions, model_versions, rag_docs (done 2026-10-26, pending contract review)
+- [x] B Decision-log tables: agent_runs, tool_calls, picks, pick_outcomes, lessons, with `is_synthetic` flags (done 2026-10-26, pending contract review)
+- [x] A MCP tool signatures as Pydantic models + registry in `contracts/tools.py` (the 9 README tools plus `recall_lessons` / `propose_lesson`) (done 2026-10-26, pending contract review)
+- [x] A Agent I/O (`contracts/agents.py`) and the validated `Pick` (`contracts/pick.py`) (done 2026-10-26, pending contract review)
 - [ ] B Synthetic data generator that fills the schema (unblocks everyone, so do this first)
-- [ ] B Odds math: American/decimal to implied probability, vig removal, EV, with unit tests on known examples
+- [~] B Odds math: conversions, two-way vig removal and EV done in `contracts/odds.py` with tests; still to do: multi-way markets, alternative de-vig methods, odds-mcp wiring
 - [ ] C Metric definitions: log loss, Brier, CLV, flat-stake ROI + confidence intervals
 - [ ] ? `docs/CONTRIBUTING.md` and a one-page brief per area (what exists, what's stubbed, definition of done)
 - [ ] ? 45-minute contract review with everyone before code depends on the contracts

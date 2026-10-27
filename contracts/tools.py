@@ -1,0 +1,243 @@
+"""MCP tool signatures: request/response models for every tool, plus a registry.
+
+Responses are pure data. The agent layer assigns a `call_id` when it logs each call to
+`tool_calls`; picks cite those ids in `trace_call_ids`.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime
+
+from pydantic import BaseModel, Field
+
+from contracts.types import Market, ResultSource, Side
+
+# ---------------------------------------------------------------- shared row shapes
+
+
+class Game(BaseModel):
+    game_id: str
+    season: int
+    week: int
+    kickoff: datetime | None = None
+    home_team: str
+    away_team: str
+    home_score: int | None = None
+    away_score: int | None = None
+    status: str = "scheduled"
+
+
+class OddsQuote(BaseModel):
+    game_id: str
+    book: str
+    market: Market
+    side: Side
+    line: float | None = None
+    price_american: int
+    captured_at: datetime
+    is_closing: bool = False
+    source: str
+
+
+class ToolRequest(BaseModel):
+    """Base class so the registry can type-check."""
+
+
+class ToolResponse(BaseModel):
+    result_source: ResultSource = ResultSource.LIVE
+
+
+# ---------------------------------------------------------------- stats-mcp
+
+
+class GetTeamGamesRequest(ToolRequest):
+    team: str
+    season: int | None = None
+    before: date | None = None  # point-in-time cutoff
+    limit: int = Field(default=20, ge=1, le=300)
+
+
+class GetTeamGamesResponse(ToolResponse):
+    games: list[Game]
+
+
+class GetPlayerLogsRequest(ToolRequest):
+    player_id: str | None = None
+    player_name: str | None = None
+    team: str | None = None
+    season: int | None = None
+    last_n: int = Field(default=5, ge=1, le=100)
+
+
+class PlayerLogRow(BaseModel):
+    game_id: str
+    player_id: str
+    player_name: str
+    team: str
+    position: str | None = None
+    stats: dict[str, float] = Field(default_factory=dict)
+
+
+class GetPlayerLogsResponse(ToolResponse):
+    logs: list[PlayerLogRow]
+
+
+class GetRestDaysRequest(ToolRequest):
+    game_id: str
+
+
+class GetRestDaysResponse(ToolResponse):
+    game_id: str
+    home_rest_days: int | None = None
+    away_rest_days: int | None = None
+
+
+# ---------------------------------------------------------------- odds-mcp
+
+
+class GetCurrentOddsRequest(ToolRequest):
+    game_id: str | None = None  # omit to get the whole slate for season/week
+    season: int | None = None
+    week: int | None = None
+    markets: list[Market] = Field(default_factory=lambda: list(Market))
+    books: list[str] | None = None
+
+
+class GetCurrentOddsResponse(ToolResponse):
+    quotes: list[OddsQuote]
+    fetched_at: datetime
+
+
+class GetLineHistoryRequest(ToolRequest):
+    game_id: str
+    market: Market
+    side: Side
+    book: str | None = None
+
+
+class GetLineHistoryResponse(ToolResponse):
+    history: list[OddsQuote]  # ordered by captured_at
+
+
+class ImpliedProbRequest(ToolRequest):
+    """Prices for ALL outcomes of one two-way market (e.g. both sides of a spread)."""
+
+    prices_american: list[int] = Field(min_length=2, max_length=2)
+
+
+class ImpliedProbResponse(ToolResponse):
+    raw_probs: list[float]
+    fair_probs: list[float]  # no-vig, same order as the request
+    overround: float
+
+
+# ---------------------------------------------------------------- model-mcp
+
+
+class PredictRequest(ToolRequest):
+    game_id: str
+    model_version: str | None = None  # default: latest
+    as_of: datetime | None = None  # point-in-time cutoff
+
+
+class PredictResponse(ToolResponse):
+    game_id: str
+    model_version: str
+    home_win_prob: float = Field(gt=0, lt=1)
+    pred_margin: float | None = None
+    pred_total: float | None = None
+
+
+class BacktestRequest(ToolRequest):
+    model_version: str | None = None
+    start_season: int
+    end_season: int
+    markets: list[Market] = Field(default_factory=lambda: [Market.MONEYLINE])
+    ev_threshold: float = 0.03
+
+
+class BacktestResponse(ToolResponse):
+    model_version: str
+    n_games: int
+    n_bets: int
+    log_loss: float
+    brier: float
+    roi: float  # flat 1-unit stake
+    roi_ci_low: float
+    roi_ci_high: float
+    avg_clv: float | None = None
+
+
+class ModelInfoRequest(ToolRequest):
+    model_version: str | None = None
+
+
+class ModelInfoResponse(ToolResponse):
+    model_version: str
+    kind: str
+    trained_through: date | None = None
+    feature_version: str | None = None
+    metrics: dict[str, float] = Field(default_factory=dict)
+    is_synthetic: bool = False
+
+
+# ---------------------------------------------------------------- memory (Phase 2+)
+
+
+class Lesson(BaseModel):
+    lesson_id: str
+    text: str
+    source: str
+    evidence_query: str | None = None
+
+
+class RecallLessonsRequest(ToolRequest):
+    query: str
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class RecallLessonsResponse(ToolResponse):
+    lessons: list[Lesson]  # confirmed lessons only
+
+
+class ProposeLessonRequest(ToolRequest):
+    text: str
+    evidence_query: str | None = None
+
+
+class ProposeLessonResponse(ToolResponse):
+    lesson_id: str
+    status: str = "pending"
+
+
+# ---------------------------------------------------------------- registry
+
+
+class ToolSpec(BaseModel):
+    model_config = {"arbitrary_types_allowed": True}
+
+    name: str
+    server: str
+    request: type[ToolRequest]
+    response: type[ToolResponse]
+
+
+def _spec(name: str, server: str, req: type[ToolRequest], resp: type[ToolResponse]) -> ToolSpec:
+    return ToolSpec(name=name, server=server, request=req, response=resp)
+
+
+TOOLS: dict[str, ToolSpec] = {
+    s.name: s
+    for s in [
+        _spec("get_team_games", "stats", GetTeamGamesRequest, GetTeamGamesResponse),
+        _spec("get_player_logs", "stats", GetPlayerLogsRequest, GetPlayerLogsResponse),
+        _spec("get_rest_days", "stats", GetRestDaysRequest, GetRestDaysResponse),
+        _spec("get_current_odds", "odds", GetCurrentOddsRequest, GetCurrentOddsResponse),
+        _spec("get_line_history", "odds", GetLineHistoryRequest, GetLineHistoryResponse),
+        _spec("implied_prob", "odds", ImpliedProbRequest, ImpliedProbResponse),
+        _spec("predict", "model", PredictRequest, PredictResponse),
+        _spec("backtest", "model", BacktestRequest, BacktestResponse),
+        _spec("model_info", "model", ModelInfoRequest, ModelInfoResponse),
+        _spec("recall_lessons", "memory", RecallLessonsRequest, RecallLessonsResponse),
+        _spec("propose_lesson", "memory", ProposeLessonRequest, ProposeLessonResponse),
+    ]
+}
