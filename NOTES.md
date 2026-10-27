@@ -15,7 +15,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 - `contracts/odds.py`: American to decimal / implied, two-way de-vig, EV. `contracts/types.py`: enums and the canonical `game_id` (`2024_05_DEN_LV`).
 - `data/db.py`: `connect()` / `init_schema()` for DuckDB.
 - Tests: 37 pass locally (odds math with known values, contract validation, schema creation, CHECK constraints, Pick fields match the `picks` columns). Ruff clean.
-- Last push: `22da524` (nothing from this entry is pushed yet).
+- Last push: `dd2d70e` (contracts v0) on origin/main.
 
 **Decisions made**
 - `line_history` is a view over `odds` snapshots, not a separate table.
