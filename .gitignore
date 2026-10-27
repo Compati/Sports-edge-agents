@@ -15,3 +15,8 @@ var/*
 # Keep committed: demo fixtures and demo model artifacts
 !fixtures/
 !model/artifacts/
+
+# From the original repo .gitignore
+data/raw/
+cache/
+.DS_Store

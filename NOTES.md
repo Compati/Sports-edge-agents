@@ -11,7 +11,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 - Created package dirs (`contracts data mcp_servers rag model agents app`), `tests/`, `docs/`, `var/`.
 - Added `pyproject.toml` (deps + dev extras), `.gitignore`, `.env.example`, `Dockerfile`, `docker-compose.yml`, GitHub Actions CI (ruff + pytest), placeholder Streamlit page, `docs/CONTRIBUTING.md`, and a smoke test that every package imports.
 - Local `.venv` on Python 3.12: install OK, 8 tests pass, ruff clean.
-- Last push: none yet (nothing committed).
+- Last push: `a848fb4` (scaffold) on origin/main; a follow-up commit restored three lines from the original `.gitignore` that the scaffold had overwritten (`data/raw/`, `cache/`, `.DS_Store`).
 
 **Decisions made**
 - MCP servers live in `mcp_servers/`, not `mcp/`, so they can't shadow the `mcp` SDK.
