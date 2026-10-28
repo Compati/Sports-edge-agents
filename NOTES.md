@@ -26,7 +26,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 - Betting 211 of 272 games at a 3% threshold shows the Elo model is noisier than the market. The threshold and a calibration step belong to the Evaluation owner.
 - `model_info` returns no metrics yet (the `model_versions` table is not populated).
 - `mcp>=1.0` in `pyproject.toml` is too loose: v1 code does not run on 2.x. Pin to `mcp>=2.3,<3` once the team agrees.
-- Last push: (set after push).
+- Last push: `b92b5d9` (MCP servers) on origin/main.
 
 **Next steps**
 1. Minimal orchestrator with the Claude Agent SDK that connects to these three servers and answers one question end to end, with decision-log hooks.
