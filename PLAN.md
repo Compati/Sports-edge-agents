@@ -32,7 +32,7 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [x] B Decision-log tables: agent_runs, tool_calls, picks, pick_outcomes, lessons, with `is_synthetic` flags (done 2026-10-26, pending contract review)
 - [x] A MCP tool signatures as Pydantic models + registry in `contracts/tools.py` (the 9 README tools plus `recall_lessons` / `propose_lesson`) (done 2026-10-26, pending contract review)
 - [x] A Agent I/O (`contracts/agents.py`) and the validated `Pick` (`contracts/pick.py`) (done 2026-10-26, pending contract review)
-- [ ] B Synthetic data generator that fills the schema (unblocks everyone, so do this first)
+- [x] B Synthetic data generator `data/synthetic.py` (done 2026-10-27): 3 seasons x 18 weeks, 32 teams, team stats, QB logs, 2 books x open/close odds on 3 markets, RAG text, upcoming slate; deterministic by seed; `python -m data.synthetic`
 - [~] B Odds math: conversions, two-way vig removal and EV done in `contracts/odds.py` with tests; still to do: multi-way markets, alternative de-vig methods, odds-mcp wiring
 - [ ] C Metric definitions: log loss, Brier, CLV, flat-stake ROI + confidence intervals
 - [ ] ? `docs/CONTRIBUTING.md` and a one-page brief per area (what exists, what's stubbed, definition of done)

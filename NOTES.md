@@ -5,6 +5,29 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-10-27 — Synthetic data generator
+
+**What was done**
+- `data/synthetic.py`: `generate(seed, seasons, weeks, upcoming_last_week)` builds games, team_stats, player_logs, name_map, odds and rag_docs. Default is 2021–2023, 18 weeks, 16 games a week: 864 games, 1,728 team-stat rows, 20,736 odds rows, 200 RAG docs. `load()` inserts into DuckDB and replaces earlier synthetic rows (real rows are never touched). Run with `python -m data.synthetic --db var/sea.duckdb --seed 42`.
+- The fake world: each team has a latent strength that drifts between seasons; margin = 5 pts per strength unit + 2 pts home edge + noise (sd 13.5). Two books price from the true probability plus noise and a 4.5% margin, at an open and a close snapshot. The final week of the last season is an upcoming slate with no scores and no closing line.
+- `tests/test_synthetic.py`: 14 tests (determinism, flags, ids, schedule, contract validation, odds shape, realistic vig, favorites/home win rates, reload behaviour). 51 tests pass in total; ruff clean.
+
+**Decisions made**
+- Strength scale 5 pts per unit (4 gave favorites winning only about 57%, too low).
+- Players are one QB per team only, so player_logs is thin by design.
+
+**Known issues**
+- Schedule is simplified: every team plays every week (no byes) and pairings are random.
+- No injuries are linked to results; RAG docs are templated text and have no embeddings yet.
+- Last push: (set after push).
+
+**Next steps**
+1. Stub the three MCP servers over this data (stats, odds, model).
+2. Elo model + walk-forward backtest on synthetic data (Evaluation).
+3. Minimal orchestrator and skeleton page.
+
+---
+
 ## 2026-10-27 — Contracts v0 written (not yet committed)
 
 **What was done**
