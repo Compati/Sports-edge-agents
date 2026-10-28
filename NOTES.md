@@ -19,7 +19,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 **Known issues**
 - Schedule is simplified: every team plays every week (no byes) and pairings are random.
 - No injuries are linked to results; RAG docs are templated text and have no embeddings yet.
-- Last push: (set after push).
+- Last push: `88950e6` (synthetic generator) on origin/main.
 
 **Next steps**
 1. Stub the three MCP servers over this data (stats, odds, model).
