@@ -39,9 +39,9 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [ ] ? 45-minute contract review with everyone before code depends on the contracts
 
 ## Phase 1: Vertical slice (Weeks 2–3). Gate: one question runs end to end to a ranked pick
-- [ ] D Stub, then real, FastMCP servers: `stats-mcp`, `odds-mcp`, `model-mcp` (on synthetic data)
-- [ ] C Elo ratings, then logistic regression on point-in-time features
-- [ ] C Walk-forward backtest harness
+- [x] D `stats-mcp`, `odds-mcp`, `model-mcp` over the database (done 2026-10-27; MCPServer from mcp 2.x; odds read from the `odds` table, live Odds API ingest still Phase 2)
+- [~] C Elo baseline `elo_v1` done (`model/elo.py`); logistic regression on point-in-time features still to do
+- [~] C Walk-forward moneyline backtest done (`model/backtest.py`: log loss, Brier, ROI + bootstrap CI, CLV); spread/total markets still to do
 - [ ] B Point-in-time feature pipeline (+ leakage test)
 - [ ] B RAG index on placeholder text (injury/news/pick notes)
 - [ ] A Orchestrator + Stats/Odds/Model/Context agents; hand-offs and prompts

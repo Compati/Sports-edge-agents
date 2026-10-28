@@ -37,3 +37,13 @@ Or `docker compose up` and open http://localhost:8501.
 - All numbers shown to the user must trace to a tool call (logged in `tool_calls`).
 - Synthetic rows carry `is_synthetic` and never train a real model.
 - Never commit `.env` or API keys.
+
+## MCP servers
+
+```bash
+python -m data.synthetic                 # create var/sea.duckdb with fake data (once)
+python -m mcp_servers.stats              # or odds / model; stdio, reads $DB_PATH
+```
+
+Tool arguments are nested: `{"request": {"game_id": "<a game_id from the games table>"}}`. Wrap every new tool with
+`@tool_errors` (mcp_servers/common.py) or the caller only sees "Error executing tool".

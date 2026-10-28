@@ -1,0 +1,224 @@
+import asyncio
+from datetime import datetime
+
+import pytest
+from mcp.client import Client
+
+from contracts.odds import american_to_implied
+from contracts.tools import (
+    TOOLS,
+    BacktestRequest,
+    GetCurrentOddsRequest,
+    GetLineHistoryRequest,
+    GetPlayerLogsRequest,
+    GetRestDaysRequest,
+    GetTeamGamesRequest,
+    ImpliedProbRequest,
+    ModelInfoRequest,
+    PredictRequest,
+)
+from contracts.types import Market, ResultSource, Side
+from data.db import connect, init_schema
+from data.synthetic import generate, load
+from mcp_servers import model as model_srv
+from mcp_servers import odds as odds_srv
+from mcp_servers import stats as stats_srv
+from mcp_servers.common import Database
+from model.elo import HOME_ADV
+
+
+@pytest.fixture(scope="module")
+def db():
+    conn = connect(":memory:")
+    init_schema(conn)
+    load(conn, generate(seed=11, seasons=(2022, 2023)))
+    yield Database(conn=conn)
+    conn.close()
+
+
+def a_game(db, **where):
+    sql = "SELECT game_id FROM games WHERE " + " AND ".join(f"{k} = ?" for k in where) + " LIMIT 1"
+    with db.session() as conn:
+        return conn.execute(sql, list(where.values())).fetchone()[0]
+
+
+# ---------------------------------------------------------------- stats
+
+
+def test_team_games_newest_first_and_limited(db):
+    r = stats_srv.get_team_games(db, GetTeamGamesRequest(team="kc", limit=5))
+    assert len(r.games) == 5
+    assert all("KC" in (g.home_team, g.away_team) for g in r.games)
+    kicks = [g.kickoff for g in r.games]
+    assert kicks == sorted(kicks, reverse=True)
+    assert r.result_source == ResultSource.FIXTURE
+
+
+def test_team_games_point_in_time_and_season(db):
+    r = stats_srv.get_team_games(db, GetTeamGamesRequest(team="KC", season=2023, before=datetime(2023, 10, 1).date()))
+    assert r.games and all(g.season == 2023 and g.kickoff < datetime(2023, 10, 1) for g in r.games)
+
+
+def test_player_logs(db):
+    with pytest.raises(ValueError):
+        stats_srv.get_player_logs(db, GetPlayerLogsRequest())
+    r = stats_srv.get_player_logs(db, GetPlayerLogsRequest(team="den", last_n=3))
+    assert len(r.logs) == 3 and r.logs[0].stats["pass_yds"] > 0
+    by_name = stats_srv.get_player_logs(db, GetPlayerLogsRequest(player_name="den quarter"))
+    assert by_name.logs and by_name.logs[0].team == "DEN"
+
+
+def test_rest_days(db):
+    gid = a_game(db, season=2023, week=5)
+    r = stats_srv.get_rest_days(db, GetRestDaysRequest(game_id=gid))
+    assert r.home_rest_days is not None and r.away_rest_days is not None
+    with pytest.raises(ValueError):
+        stats_srv.get_rest_days(db, GetRestDaysRequest(game_id="nope"))
+
+
+# ---------------------------------------------------------------- odds
+
+
+def test_current_odds_latest_snapshot_per_key(db):
+    final = a_game(db, season=2023, week=3)
+    r = odds_srv.get_current_odds(db, GetCurrentOddsRequest(game_id=final))
+    assert len(r.quotes) == 12  # 2 books x 3 markets x 2 sides
+    assert all(q.is_closing for q in r.quotes)
+    upcoming = a_game(db, season=2023, week=18)
+    u = odds_srv.get_current_odds(db, GetCurrentOddsRequest(game_id=upcoming))
+    assert len(u.quotes) == 12 and not any(q.is_closing for q in u.quotes)
+
+
+def test_current_odds_filters(db):
+    r = odds_srv.get_current_odds(db, GetCurrentOddsRequest(season=2023, week=18, markets=[Market.TOTAL], books=["synth_book_a"]))
+    assert len(r.quotes) == 16 * 2 and {q.market for q in r.quotes} == {Market.TOTAL}
+    with pytest.raises(ValueError):
+        odds_srv.get_current_odds(db, GetCurrentOddsRequest())
+    with pytest.raises(ValueError):
+        odds_srv.get_current_odds(db, GetCurrentOddsRequest(season=2023))
+
+
+def test_line_history_ordered(db):
+    gid = a_game(db, season=2022, week=2)
+    r = odds_srv.get_line_history(
+        db, GetLineHistoryRequest(game_id=gid, market=Market.SPREAD, side=Side.HOME, book="synth_book_a")
+    )
+    assert len(r.history) == 2
+    assert r.history[0].captured_at < r.history[1].captured_at and r.history[1].is_closing
+
+
+def test_implied_prob():
+    r = odds_srv.implied_prob(ImpliedProbRequest(prices_american=[-110, -110]))
+    assert r.fair_probs == pytest.approx([0.5, 0.5])
+    assert r.raw_probs[0] == pytest.approx(american_to_implied(-110))
+    assert r.overround == pytest.approx(0.0476, abs=1e-3)
+
+
+# ---------------------------------------------------------------- model
+
+
+def test_predict_is_a_probability(db):
+    gid = a_game(db, season=2023, week=10)
+    r = model_srv.predict(db, PredictRequest(game_id=gid))
+    assert 0 < r.home_win_prob < 1 and r.pred_margin is not None and r.model_version == "elo_v1"
+    up = model_srv.predict(db, PredictRequest(game_id=a_game(db, season=2023, week=18)))
+    assert 0 < up.home_win_prob < 1  # upcoming slate works
+
+
+def test_predict_with_no_history_is_home_advantage_only(db):
+    gid = a_game(db, season=2023, week=10)
+    r = model_srv.predict(db, PredictRequest(game_id=gid, as_of=datetime(2000, 1, 1)))
+    assert r.home_win_prob == pytest.approx(1 / (1 + 10 ** (-HOME_ADV / 400)))
+    assert r.pred_margin == pytest.approx(HOME_ADV / 25)
+
+
+def test_predict_ignores_the_future():
+    conn = connect(":memory:")
+    init_schema(conn)
+    load(conn, generate(seed=3, seasons=(2023,), weeks=8, upcoming_last_week=False))
+    d = Database(conn=conn)
+    gid = a_game(d, season=2023, week=5)
+    before = model_srv.predict(d, PredictRequest(game_id=gid)).home_win_prob
+    ko = conn.execute("SELECT kickoff FROM games WHERE game_id = ?", [gid]).fetchone()[0]
+    conn.execute("UPDATE games SET home_score = 0, away_score = 60 WHERE kickoff >= ?", [ko])
+    assert model_srv.predict(d, PredictRequest(game_id=gid)).home_win_prob == before
+    conn.close()
+
+
+def test_unknown_game_and_version(db):
+    with pytest.raises(ValueError):
+        model_srv.predict(db, PredictRequest(game_id="nope"))
+    with pytest.raises(ValueError):
+        model_srv.predict(db, PredictRequest(game_id=a_game(db, week=3), model_version="gbm_v9"))
+
+
+def test_model_info(db):
+    r = model_srv.model_info(db, ModelInfoRequest())
+    assert r.kind == "elo" and r.is_synthetic and r.trained_through is not None
+
+
+def test_backtest_beats_coin_flip_on_synthetic(db):
+    r = model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023))
+    assert r.n_games == 17 * 16  # final week is the upcoming slate
+    assert r.log_loss < 0.693 and r.brier < 0.25
+    assert r.n_bets > 0 and r.roi_ci_low <= r.roi <= r.roi_ci_high
+    assert r.avg_clv is not None
+    assert r == model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023))  # deterministic
+
+
+def test_backtest_rejects_bad_requests(db):
+    with pytest.raises(ValueError):
+        model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023, markets=[Market.SPREAD]))
+    with pytest.raises(ValueError):
+        model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2022))
+    with pytest.raises(ValueError):
+        model_srv.backtest(db, BacktestRequest(start_season=1990, end_season=1990))
+
+
+# ---------------------------------------------------------------- server wiring
+
+SERVERS = {"stats": stats_srv, "odds": odds_srv, "model": model_srv}
+
+
+@pytest.mark.parametrize("name", SERVERS)
+def test_server_exposes_exactly_the_contract_tools(db, name):
+    async def go():
+        async with Client(SERVERS[name].build_server(db)) as c:
+            return {t.name for t in (await c.list_tools()).tools}
+
+    expected = {t for t, spec in TOOLS.items() if spec.server == name}
+    assert asyncio.run(go()) == expected
+
+
+def test_end_to_end_over_mcp_client(db):
+    gid = a_game(db, season=2023, week=5)
+
+    async def call(module, tool, args):
+        async with Client(module.build_server(db)) as c:
+            res = await c.call_tool(tool, {"request": args})
+            assert not res.is_error
+            return TOOLS[tool].response.model_validate(res.structured_content)
+
+    rest = asyncio.run(call(stats_srv, "get_rest_days", {"game_id": gid}))
+    quotes = asyncio.run(call(odds_srv, "get_current_odds", {"game_id": gid, "markets": ["moneyline"]}))
+    pred = asyncio.run(call(model_srv, "predict", {"game_id": gid}))
+    assert rest.game_id == gid and len(quotes.quotes) == 4 and 0 < pred.home_win_prob < 1
+
+
+def test_tool_errors_surface_to_the_client(db):
+    async def go():
+        async with Client(stats_srv.build_server(db)) as c:
+            return await c.call_tool("get_rest_days", {"request": {"game_id": "nope"}})
+
+    res = asyncio.run(go())
+    assert res.is_error and "Unknown game_id" in res.content[0].text
+
+
+def test_missing_database_gives_actionable_error(tmp_path):
+    async def go():
+        server = stats_srv.build_server(Database(path=str(tmp_path / "missing.duckdb")))
+        async with Client(server) as c:
+            return await c.call_tool("get_rest_days", {"request": {"game_id": "x"}})
+
+    res = asyncio.run(go())
+    assert res.is_error and "python -m data.synthetic" in res.content[0].text

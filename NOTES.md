@@ -5,6 +5,36 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-10-27 (later) — MCP servers and Elo baseline
+
+**What was done**
+- `mcp_servers/stats.py`, `odds.py`, `model.py`: one server each, exposing exactly the tools in `contracts/tools.py` (a test enforces it). Run one with `python -m mcp_servers.stats` (stdio; database from `$DB_PATH`). Each tool takes one request model and returns one response model; the logic lives in plain functions so tests and other code can call it directly.
+- `mcp_servers/common.py`: read-only `Database` helper; `@tool_errors` turns expected errors into readable tool errors; a missing database now says how to create one.
+- `model/elo.py`: Elo baseline (`elo_v1`, 538-style, home edge 48, season reversion). Point-in-time: a prediction uses only games that kicked off earlier (tested by rewriting future scores).
+- `model/backtest.py`: walk-forward moneyline backtest. Bets at the earliest odds, best price across books, flat 1 unit, one bet per game when EV >= threshold; log loss, Brier, ROI with 95% bootstrap interval, CLV.
+- Verified over real stdio subprocesses as well as the in-memory client. 72 tests pass; ruff clean.
+- First backtest on synthetic 2023: 272 games, log loss 0.641 (coin flip = 0.693), 211 bets, ROI -7.7% (95% interval -26% to +13%), CLV -1.1 points. That is the expected shape: the model has real signal but no edge over the market.
+
+**Decisions made**
+- The installed SDK is `mcp` 2.x, where `FastMCP` is now `MCPServer` (`from mcp.server.mcpserver import MCPServer`). The README and plan say FastMCP; this is the same idea under a new name.
+- Plain exceptions are hidden from the caller by `MCPServer` (it returns only "Error executing tool X"), so every tool is wrapped with `@tool_errors`. New tools must use it.
+- Tool arguments are nested under a `request` key, e.g. `{"request": {"game_id": "..."}}`.
+- `result_source` is `fixture` for synthetic rows and `cache` for real rows served from the local database (`live` is reserved for real Odds API calls).
+
+**Known issues**
+- Backtest supports moneyline only; `predict` returns a margin but no total.
+- Betting 211 of 272 games at a 3% threshold shows the Elo model is noisier than the market. The threshold and a calibration step belong to the Evaluation owner.
+- `model_info` returns no metrics yet (the `model_versions` table is not populated).
+- `mcp>=1.0` in `pyproject.toml` is too loose: v1 code does not run on 2.x. Pin to `mcp>=2.3,<3` once the team agrees.
+- Last push: (set after push).
+
+**Next steps**
+1. Minimal orchestrator with the Claude Agent SDK that connects to these three servers and answers one question end to end, with decision-log hooks.
+2. Pin the `mcp` version; add a context/RAG tool server.
+3. Evaluation: logistic regression, spread/total markets, calibration.
+
+---
+
 ## 2026-10-27 — Synthetic data generator
 
 **What was done**
