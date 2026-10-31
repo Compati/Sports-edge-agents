@@ -29,13 +29,17 @@ def run_backtest(
     end_season: int,
     ev_threshold: float = 0.03,
     seed: int = 0,
+    probs: dict[str, float] | None = None,
+    model_version: str = MODEL_VERSION,
 ) -> BacktestResponse:
-    probs = walk_forward(conn)
+    """Walk-forward backtest. `probs` maps game_id to a pre-game home-win probability (default: Elo)."""
+    probs = walk_forward(conn) if probs is None else probs
     games = conn.execute(
         "SELECT game_id, home_score, away_score, is_synthetic FROM games "
         "WHERE status = 'final' AND season BETWEEN ? AND ? AND home_score IS NOT NULL",
         [start_season, end_season],
     ).fetchall()
+    games = [g for g in games if g[0] in probs]
     if not games:
         raise ValueError(f"No finished games in seasons {start_season}-{end_season}")
 
@@ -102,7 +106,7 @@ def run_backtest(
 
     all_synth = all(g[3] for g in games)
     return BacktestResponse(
-        model_version=MODEL_VERSION,
+        model_version=model_version,
         n_games=len(games),
         n_bets=len(profits),
         log_loss=float(np.mean(ll)),

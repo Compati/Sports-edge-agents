@@ -5,6 +5,42 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-10-31 (night) — Point-in-time features and logistic regression
+
+**What was done**
+- `model/features.py`: one pass over games in kickoff order; each game's features come from state built only from earlier games, then its own result is added. Features (home minus away): Elo log-odds, exponentially weighted offensive EPA, EPA allowed, point margin, rest days, playoff flag. Averages shrink by half between seasons.
+- `model/logreg.py`: `logreg_v1`, standardised logistic regression (C=0.3), walk-forward by season (train on all earlier seasons, predict the next; first test season 2020).
+- `run_backtest` now accepts `probs` and `model_version`, so any model plugs into the same betting backtest.
+- Leakage test: rewriting a game's result and box score and everything after it leaves that game's features and all earlier ones unchanged, while later games do change. 100 tests pass; ruff clean.
+
+**Results (real data, 2020-2025 test seasons, 1,795 games with a line, moneyline)**
+
+| model | log loss |
+|---|---|
+| logreg_v1 | 0.6358 |
+| elo_v1 | 0.6381 |
+| de-vigged market close | 0.6102 |
+
+- logreg beats Elo in 4 of 6 full seasons but by about 0.002, which is noise-sized. Both are far from the market (0.025 behind).
+- Betting where logreg shows EV >= 3%: 1,220 bets, ROI -9.5% (95% interval -16.8% to -2.0%). At 6%: 1,037 bets, -11.2%. Same shape as Elo; more selective thresholds do not help because the model is mostly noisier than the market, not biased in a useful direction.
+- Standardised coefficients (fit through 2024): Elo 0.55, offensive EPA 0.24, rest 0.06, EPA allowed 0.07, margin 0.03. Elo dominates; EPA adds a little.
+
+**Decisions made**
+- The model is deliberately independent of the market. Feeding it the line would mostly reproduce the line and make a backtest meaningless.
+- Not registered in the model MCP server yet; `predict` still serves Elo.
+
+**Known issues**
+- No quarterback signal. The market prices the starting QB heavily, and that is the most likely source of the gap. Needs the pre-game starter (nflverse schedule has `home_qb_id` / `away_qb_id`, not ingested yet) and a rolling QB EPA.
+- No injuries, weather, travel or coaching features. No hyperparameter search (tuning on test seasons would leak).
+- Conclusion for now: with public box-score data we do not beat the closing line. The write-up should say so plainly.
+
+**Next steps**
+1. Ingest starting QBs; add a rolling QB EPA feature and re-run.
+2. Serve `logreg_v1` from model-mcp (persist a fitted model, fill `model_versions`).
+3. Odds API for open lines and CLV.
+
+---
+
 ## 2026-10-31 (evening) — Real data from nflverse
 
 **What was done**

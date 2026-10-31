@@ -40,9 +40,9 @@ The README describes *what* we're building; this file tracks *what's left*.
 
 ## Phase 1: Vertical slice (Weeks 2–3). Gate: one question runs end to end to a ranked pick
 - [x] D `stats-mcp`, `odds-mcp`, `model-mcp` over the database (done 2026-10-27; MCPServer from mcp 2.x; odds read from the `odds` table, live Odds API ingest still Phase 2)
-- [~] C Elo baseline `elo_v1` done (`model/elo.py`); logistic regression on point-in-time features still to do
+- [x] C Elo baseline `elo_v1` and logistic regression `logreg_v1` (`model/features.py`, `model/logreg.py`); neither beats the market close (log loss 0.636 vs 0.610); QB features next
 - [~] C Walk-forward moneyline backtest done (`model/backtest.py`: log loss, Brier, ROI + bootstrap CI, CLV); spread/total markets still to do
-- [ ] B Point-in-time feature pipeline (+ leakage test)
+- [x] B Point-in-time feature pipeline (+ leakage test) (`model/features.py`, 2026-10-31)
 - [ ] B RAG index on placeholder text (injury/news/pick notes)
 - [~] A Orchestrator (single session + decision-log hooks written, live run unverified) + Stats/Odds/Model/Context agents; hand-offs and prompts
 - [~] A Guardrail: `agents/guardrail.py` checks picks against logged tool calls (done, tested); wired into the orchestrator via `agents/picks.py` (live run unverified)
