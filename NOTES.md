@@ -5,6 +5,24 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-10-31 (later) — Grading job and Streamlit shell
+
+**What was done**
+- `model/grading.py`: `python -m model.grading` fills `pick_outcomes` for picks on final games: win/loss/push at the pick's line (moneyline, spread, total), flat 1-unit profit, closing line and best closing price, and CLV (mean no-vig closing probability across books minus implied probability at pick time). CLV is left empty for spread/total when the closing line differs from the pick's line. Re-running grades nothing twice.
+- `app/main.py`: Streamlit page with a question box (runs the orchestrator), the answer and caveats, a run selector, ranked pick cards (EV, edge, model vs fair, reasoning, graded result), a "DEMO DATA" warning for synthetic picks, and an expander listing the tool calls behind the run. Reads the database with short read-only connections.
+- 13 new tests (grading cases, grade-once, app render via Streamlit AppTest). 92 pass; ruff clean.
+
+**Known issues**
+- Neither the app's "Run agents" button nor the orchestrator has run live (no working API login yet).
+- Spread/total CLV ignores line movement; a line-aware CLV is still to do.
+
+**Next steps**
+1. Live run (needs `ANTHROPIC_API_KEY`), then check `tool_calls` and `picks` fill.
+2. Feature pipeline + logistic regression; spread/total backtest.
+3. Real data ingest (nflverse) and `name_map`.
+
+---
+
 ## 2026-10-31 — Orchestrator and decision log (uncommitted)
 
 **What was done**

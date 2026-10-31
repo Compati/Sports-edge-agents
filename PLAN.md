@@ -47,7 +47,7 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [~] A Orchestrator (single session + decision-log hooks written, live run unverified) + Stats/Odds/Model/Context agents; hand-offs and prompts
 - [~] A Guardrail: `agents/guardrail.py` checks picks against logged tool calls (done, tested); wired into the orchestrator via `agents/picks.py` (live run unverified)
 - [ ] A Decision-log hooks: every run writes `agent_runs`, `tool_calls`, `picks`
-- [ ] D Streamlit shell showing ranked picks, edge size and reasoning
+- [x] D Streamlit shell showing ranked picks, edge size and reasoning (done 2026-10-31, `app/main.py`; run button untested live)
 - [ ] C Synthetic-data version of the offline demo model (see Demo mode below)
 
 ## Phase 2: Real data (Week 4). Gate: a past-slate agent run matches the backtest numbers
@@ -55,7 +55,7 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [ ] B Odds API ingest with caching; credit budget tracked (D)
 - [ ] B News/injury RSS to RAG index
 - [ ] C Retrain on real data, rerun walk-forward backtest, reconcile with an agent run
-- [ ] C Grading job: fill `pick_outcomes` (result, closing line, CLV, profit)
+- [x] C Grading job: fill `pick_outcomes` (done 2026-10-31, `model/grading.py`)
 - [ ] A Prompt tuning on real data; collect failure cases
 - [ ] A/C Memory tool, read-only `recall_lessons` over `lessons` (confirmed lessons only)
 
