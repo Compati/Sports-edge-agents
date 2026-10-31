@@ -1,9 +1,11 @@
-"""Logistic regression home-win model (`logreg_v1`), evaluated walk-forward by season.
+"""Logistic regression home-win model (`logreg_v2`), evaluated walk-forward by season.
 
 For each test season S the model is fit on the features of every finished game in earlier seasons
 and predicts season S. The features themselves are point-in-time (see model/features.py).
 """
 from __future__ import annotations
+
+from datetime import datetime
 
 import duckdb
 import numpy as np
@@ -13,10 +15,12 @@ from sklearn.preprocessing import StandardScaler
 
 from model.features import FEATURES, build_features, load_games
 
-MODEL_VERSION = "logreg_v1"
+MODEL_VERSION = "logreg_v2"
+FEATURE_VERSION = "feat_v2"  # model/features.py FEATURES, incl. the starting-QB term
 C = 0.3  # inverse regularisation; small samples, so keep the model tame
 FIRST_TEST_SEASON = 2020  # needs at least two seasons of training data
 PROB_FLOOR = 0.02
+MIN_TRAIN_GAMES = 200  # about one season
 
 
 def _fit(train):
@@ -44,3 +48,48 @@ def coefficients(conn: duckdb.DuckDBPyConnection, through_season: int) -> dict[s
     train = feats[(feats.season <= through_season) & feats.y.notna()]
     clf = _fit(train)[-1]
     return dict(zip(FEATURES, clf.coef_[0].round(3), strict=True))
+
+
+def predict_game(
+    conn: duckdb.DuckDBPyConnection, game_id: str, as_of: datetime | None = None
+) -> float:
+    """Home-win probability for one game, point-in-time.
+
+    Uses only games that kicked off before the game (and before `as_of`) for the features, and a
+    model fit on finished games from earlier seasons only, i.e. the same setup as `walk_forward`.
+    The game's own result is never read.
+    """
+    games = load_games(conn)
+    row = games[games.game_id == game_id]
+    if row.empty:
+        raise ValueError(f"Unknown game_id '{game_id}'")
+    cutoff = min([t for t in (as_of, row.iloc[0].kickoff) if t is not None])
+    seen = games[(games.kickoff < cutoff) | (games.game_id == game_id)]
+    feats = build_features(seen)
+    season = int(row.iloc[0].season)
+    train = feats[(feats.season < season) & feats.y.notna()]
+    if len(train) < MIN_TRAIN_GAMES or train.y.nunique() < 2:
+        raise ValueError(
+            f"Not enough earlier-season history to fit {MODEL_VERSION} for season {season} "
+            f"({len(train)} games); use elo_v1"
+        )
+    x = feats[feats.game_id == game_id][FEATURES]
+    return float(np.clip(_fit(train).predict_proba(x)[0, 1], PROB_FLOOR, 1 - PROB_FLOOR))
+
+
+def metrics(conn: duckdb.DuckDBPyConnection) -> dict[str, float]:
+    """Walk-forward log loss and Brier over every finished test-season game (ties excluded)."""
+    probs = walk_forward(conn)
+    games = conn.execute(
+        "SELECT game_id, home_score > away_score FROM games"
+        " WHERE status = 'final' AND home_score <> away_score"
+    ).fetchall()
+    pairs = [(probs[g], float(w)) for g, w in games if g in probs]
+    if not pairs:
+        return {}
+    p, y = np.array(pairs).T
+    return {
+        "log_loss": float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))),
+        "brier": float(np.mean((p - y) ** 2)),
+        "n_games": float(len(p)),
+    }

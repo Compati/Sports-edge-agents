@@ -5,6 +5,31 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 (later) — logreg_v2 served by model-mcp
+
+**What was done**
+- `mcp_servers/model.py` now serves `logreg_v2` (the default when no `model_version` is given) and `elo_v1`. `VERSIONS` lists them; add new models there.
+- `predict`: rebuilds point-in-time features from games that kicked off before the game (and before `as_of`), fits on finished games from earlier seasons, predicts. Same setup as the walk-forward backtest, and it never reads the game's own result. About 0.13 s per call on the real database. `pred_margin` is empty for logreg (Elo still returns one).
+- `backtest` with logreg runs `logreg.walk_forward` from the requested start season through the existing betting backtest. `model_info` reports kind, `feat_v2`, training cutoff and walk-forward log loss / Brier / game count (0.632 / 0.221 / 1,795 on the real data).
+- A model needs at least ~200 finished games from earlier seasons; otherwise the tool says to use `elo_v1` (first season of a database).
+- 106 tests pass; ruff clean. Existing Elo tests now ask for `elo_v1` explicitly; new tests cover default version, history requirement, no-lookahead (rewriting later scores leaves the prediction unchanged) and the backtest.
+
+**Decisions made**
+- The model is refit per call rather than pickled to an artifact: no stale or version-fragile files, and the fit is cheap. Revisit if latency or data size grows.
+- `model_versions` and `predictions` tables are still not written; `model_info` computes its numbers on demand.
+
+**Known issues**
+- Upcoming games without a listed starter use an average QB, so their `d_qb` is 0 (probabilities lean on Elo and team form).
+- Live agent run still unverified (needs `ANTHROPIC_API_KEY` or a fresh Claude Code login). To use real data: `DB_PATH=var/nfl.duckdb`.
+- The model has no edge over the closing line, so the agent should usually return no picks; that is the correct answer, not a bug.
+
+**Next steps**
+1. Live agent run on `var/nfl.duckdb`; confirm `tool_calls` and the guardrail with a real model.
+2. Odds API for per-book prices, open lines and CLV.
+3. Context/RAG server for injury and news text.
+
+---
+
 ## 2026-11-01 — Starting-QB feature
 
 **What was done**

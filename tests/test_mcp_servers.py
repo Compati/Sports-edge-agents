@@ -119,15 +119,15 @@ def test_implied_prob():
 
 def test_predict_is_a_probability(db):
     gid = a_game(db, season=2023, week=10)
-    r = model_srv.predict(db, PredictRequest(game_id=gid))
+    r = model_srv.predict(db, PredictRequest(game_id=gid, model_version="elo_v1"))
     assert 0 < r.home_win_prob < 1 and r.pred_margin is not None and r.model_version == "elo_v1"
-    up = model_srv.predict(db, PredictRequest(game_id=a_game(db, season=2023, week=18)))
+    up = model_srv.predict(db, PredictRequest(game_id=a_game(db, season=2023, week=18), model_version="elo_v1"))
     assert 0 < up.home_win_prob < 1  # upcoming slate works
 
 
 def test_predict_with_no_history_is_home_advantage_only(db):
     gid = a_game(db, season=2023, week=10)
-    r = model_srv.predict(db, PredictRequest(game_id=gid, as_of=datetime(2000, 1, 1)))
+    r = model_srv.predict(db, PredictRequest(game_id=gid, as_of=datetime(2000, 1, 1), model_version="elo_v1"))
     assert r.home_win_prob == pytest.approx(1 / (1 + 10 ** (-HOME_ADV / 400)))
     assert r.pred_margin == pytest.approx(HOME_ADV / 25)
 
@@ -138,10 +138,11 @@ def test_predict_ignores_the_future():
     load(conn, generate(seed=3, seasons=(2023,), weeks=8, upcoming_last_week=False))
     d = Database(conn=conn)
     gid = a_game(d, season=2023, week=5)
-    before = model_srv.predict(d, PredictRequest(game_id=gid)).home_win_prob
+    req = PredictRequest(game_id=gid, model_version="elo_v1")
+    before = model_srv.predict(d, req).home_win_prob
     ko = conn.execute("SELECT kickoff FROM games WHERE game_id = ?", [gid]).fetchone()[0]
     conn.execute("UPDATE games SET home_score = 0, away_score = 60 WHERE kickoff >= ?", [ko])
-    assert model_srv.predict(d, PredictRequest(game_id=gid)).home_win_prob == before
+    assert model_srv.predict(d, req).home_win_prob == before
     conn.close()
 
 
@@ -153,17 +154,19 @@ def test_unknown_game_and_version(db):
 
 
 def test_model_info(db):
-    r = model_srv.model_info(db, ModelInfoRequest())
+    r = model_srv.model_info(db, ModelInfoRequest(model_version="elo_v1"))
     assert r.kind == "elo" and r.is_synthetic and r.trained_through is not None
 
 
 def test_backtest_beats_coin_flip_on_synthetic(db):
-    r = model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023))
+    r = model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023, model_version="elo_v1"))
     assert r.n_games == 17 * 16  # final week is the upcoming slate
     assert r.log_loss < 0.693 and r.brier < 0.25
     assert r.n_bets > 0 and r.roi_ci_low <= r.roi <= r.roi_ci_high
     assert r.avg_clv is not None
-    assert r == model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023))  # deterministic
+    assert r == model_srv.backtest(
+        db, BacktestRequest(start_season=2023, end_season=2023, model_version="elo_v1")
+    )  # deterministic
 
 
 def test_backtest_rejects_bad_requests(db):
@@ -173,6 +176,38 @@ def test_backtest_rejects_bad_requests(db):
         model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2022))
     with pytest.raises(ValueError):
         model_srv.backtest(db, BacktestRequest(start_season=1990, end_season=1990))
+
+
+def test_logreg_is_the_default_model(db):
+    gid = a_game(db, season=2023, week=10)
+    r = model_srv.predict(db, PredictRequest(game_id=gid))
+    assert r.model_version == "logreg_v2" and 0 < r.home_win_prob < 1
+    info = model_srv.model_info(db, ModelInfoRequest())
+    assert info.kind == "logreg" and info.feature_version == "feat_v2"
+    assert 0 < info.metrics["log_loss"] < 0.8 and info.metrics["n_games"] > 0
+
+
+def test_logreg_needs_history(db):
+    with pytest.raises(ValueError, match="elo_v1"):  # first synthetic season has no earlier data
+        model_srv.predict(db, PredictRequest(game_id=a_game(db, season=2022, week=3)))
+
+
+def test_logreg_ignores_the_future():
+    conn = connect(":memory:")
+    init_schema(conn)
+    load(conn, generate(seed=5, seasons=(2022, 2023), weeks=14, upcoming_last_week=False))
+    d = Database(conn=conn)
+    gid = a_game(d, season=2023, week=9)
+    before = model_srv.predict(d, PredictRequest(game_id=gid)).home_win_prob
+    ko = conn.execute("SELECT kickoff FROM games WHERE game_id = ?", [gid]).fetchone()[0]
+    conn.execute("UPDATE games SET home_score = 0, away_score = 60 WHERE kickoff >= ?", [ko])
+    assert model_srv.predict(d, PredictRequest(game_id=gid)).home_win_prob == before
+    conn.close()
+
+
+def test_logreg_backtest_uses_walk_forward_probs(db):
+    r = model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023))
+    assert r.model_version == "logreg_v2" and r.n_games == 17 * 16 and r.log_loss < 0.75
 
 
 # ---------------------------------------------------------------- server wiring
