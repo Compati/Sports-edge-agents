@@ -44,8 +44,8 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [~] C Walk-forward moneyline backtest done (`model/backtest.py`: log loss, Brier, ROI + bootstrap CI, CLV); spread/total markets still to do
 - [ ] B Point-in-time feature pipeline (+ leakage test)
 - [ ] B RAG index on placeholder text (injury/news/pick notes)
-- [ ] A Orchestrator + Stats/Odds/Model/Context agents; hand-offs and prompts
-- [ ] A Guardrail: reject any number that doesn't trace to a tool call
+- [~] A Orchestrator (single session + decision-log hooks written, live run unverified) + Stats/Odds/Model/Context agents; hand-offs and prompts
+- [~] A Guardrail: `agents/guardrail.py` checks picks against logged tool calls (done, tested); wired into the orchestrator via `agents/picks.py` (live run unverified)
 - [ ] A Decision-log hooks: every run writes `agent_runs`, `tool_calls`, `picks`
 - [ ] D Streamlit shell showing ranked picks, edge size and reasoning
 - [ ] C Synthetic-data version of the offline demo model (see Demo mode below)

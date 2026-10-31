@@ -5,6 +5,27 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-10-31 — Orchestrator and decision log (uncommitted)
+
+**What was done**
+- `agents/decision_log.py`: `DecisionLog` writes `agent_runs` and `tool_calls`. Each write opens and closes its own connection, because the MCP servers hold read-only connections in other processes and DuckDB does not allow a writer and readers on one file together.
+- `agents/orchestrator.py`: one Claude Agent SDK session (`claude-sonnet-5-5`) with the stats, odds and model servers over stdio, no built-in tools, and Pre/PostToolUse hooks feeding the decision log. Run with `python -m agents.orchestrator "question"`.
+- `tests/test_decision_log.py`: 2 tests.
+- `agents/guardrail.py`: `check_picks` accepts a `Pick` only if every `trace_call_id` is a successful call of the same run and its `price_american`, `model_p` and `fair_p` appear as numbers in the cited results (tolerance 5e-4). 3 tests (accept, fabricated number, unknown/failed call). 77 pass in total; ruff clean. Probabilities may also match as their complement (away/under).
+- `agents/picks.py`: the model returns a `DraftAnswer` (summary + draft picks with game, side, price, model_p, fair_p, reasoning). Code computes edge and EV, attaches `trace_call_ids` by finding logged calls that mention the game and carry one of the numbers, validates with `Pick`, runs the guardrail, stores survivors in `picks` (best EV first) and lists drops as caveats. The orchestrator now uses a JSON-schema `output_format` and returns an `OrchestratorAnswer`. 2 tests; 79 pass. Live path still unverified (see above).
+
+**Known issues**
+- NOT verified end to end: the live run failed with "OAuth session expired" (the SDK uses the Claude Code login). Set `ANTHROPIC_API_KEY` in `.env` (or log in again) and rerun against `var/sea.duckdb` (`python -m data.synthetic --db var/sea.duckdb --seed 42`).
+- Hook payload field names (`tool_name`, `tool_input`, `tool_response`, `error`) come from the SDK types, not from a real run yet.
+- No sub-agents, guardrail or `picks` extraction yet; the answer is free text.
+
+**Next steps**
+1. Get a live run working; check that `tool_calls` fills.
+2. Guardrail: reject numbers not traceable to `tool_calls`; produce validated `Pick`s.
+3. Add the context/RAG tool server.
+
+---
+
 ## 2026-10-27 (later) — MCP servers and Elo baseline
 
 **What was done**

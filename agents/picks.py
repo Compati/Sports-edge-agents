@@ -1,0 +1,115 @@
+"""Turn the model's draft picks into validated, guardrail-checked, stored Picks.
+
+The LLM supplies only what it read from tools (game, market, side, line, price, model_p, fair_p)
+plus reasoning. Code computes edge and EV, attaches trace_call_ids by finding the logged calls
+whose results contain those numbers, and drops anything that fails Pick validation or the guardrail.
+"""
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import UTC, datetime
+
+from pydantic import BaseModel, Field, ValidationError
+
+from agents.guardrail import ABS_TOL, check_pick, load_run_calls, numbers_in
+from contracts.agents import OrchestratorAnswer
+from contracts.odds import expected_value
+from contracts.pick import Pick
+from data.db import connect, init_schema
+
+DEFAULT_THRESHOLD = 0.03
+
+
+class DraftPick(BaseModel):
+    game_id: str
+    market: str
+    side: str
+    line: float | None = None
+    price_american: int
+    model_p: float  # probability the picked side wins, as returned by predict
+    fair_p: float  # no-vig probability of the picked side
+    reasoning: str
+
+
+class DraftAnswer(BaseModel):
+    summary: str
+    picks: list[DraftPick] = Field(default_factory=list)
+    caveats: list[str] = Field(default_factory=list)
+
+
+def _has(numbers: list[float], value: float) -> bool:
+    return any(abs(n - value) <= ABS_TOL or abs((1 - n) - value) <= ABS_TOL for n in numbers)
+
+
+def _trace(draft: DraftPick, calls: dict[str, dict]) -> list[str]:
+    """Successful calls that mention the game and carry one of the pick's numbers."""
+    ids = []
+    for cid, c in calls.items():
+        if c["error"] or draft.game_id not in c["result"]:
+            continue
+        nums = numbers_in(c["result"])
+        if _has(nums, draft.model_p) or _has(nums, draft.fair_p) or _has(nums, draft.price_american):
+            ids.append(cid)
+    return ids
+
+
+def build_picks(
+    answer: DraftAnswer,
+    run_id: str,
+    db_path: str | None,
+    model_version: str = "elo_v1",
+    threshold: float = DEFAULT_THRESHOLD,
+    is_synthetic: bool = False,
+) -> tuple[list[Pick], list[str]]:
+    """Returns (accepted picks sorted best EV first, rejection reasons)."""
+    calls = load_run_calls(db_path, run_id)
+    accepted, rejected = [], []
+    for d in answer.picks:
+        try:
+            pick = Pick(
+                run_id=run_id, game_id=d.game_id, market=d.market, side=d.side, line=d.line,
+                price_american=d.price_american, model_p=d.model_p, fair_p=d.fair_p,
+                edge=d.model_p - d.fair_p, ev=expected_value(d.model_p, d.price_american),
+                threshold=threshold, reasoning=d.reasoning, trace_call_ids=_trace(d, calls) or [""],
+                model_version=model_version, created_at=datetime.now(UTC).replace(tzinfo=None),
+                is_synthetic=is_synthetic,
+            )
+        except (ValidationError, ValueError) as exc:
+            rejected.append(f"{d.game_id} {d.market} {d.side}: {exc.errors()[0]['msg'] if isinstance(exc, ValidationError) else exc}")
+            continue
+        verdict = check_pick(pick, calls)
+        if verdict.ok:
+            accepted.append(pick.model_copy(update={"pick_id": uuid.uuid4().hex[:12]}))
+        else:
+            rejected.append(f"{d.game_id} {d.market} {d.side}: " + "; ".join(verdict.problems))
+    accepted.sort(key=lambda p: p.ev, reverse=True)
+    return accepted, rejected
+
+
+def store_picks(picks: list[Pick], db_path: str | None) -> None:
+    conn = connect(db_path)
+    try:
+        init_schema(conn)
+        for p in picks:
+            conn.execute(
+                "INSERT INTO picks (pick_id, run_id, game_id, market, side, line, price_american,"
+                " model_p, fair_p, edge, ev, threshold, reasoning, context_doc_ids, trace_call_ids,"
+                " model_version, created_at, is_synthetic) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [
+                    p.pick_id, p.run_id, p.game_id, str(p.market), str(p.side), p.line,
+                    p.price_american, p.model_p, p.fair_p, p.edge, p.ev, p.threshold, p.reasoning,
+                    json.dumps(p.context_doc_ids), json.dumps(p.trace_call_ids), p.model_version,
+                    p.created_at, p.is_synthetic,
+                ],
+            )
+    finally:
+        conn.close()
+
+
+def to_answer(question: str, run_id: str, draft: DraftAnswer, picks: list[Pick],
+              rejected: list[str]) -> OrchestratorAnswer:
+    caveats = list(draft.caveats) + [f"Dropped by guardrail: {r}" for r in rejected]
+    return OrchestratorAnswer(
+        run_id=run_id, question=question, picks=picks, summary=draft.summary, caveats=caveats,
+    )
