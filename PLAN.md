@@ -51,7 +51,7 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [ ] C Synthetic-data version of the offline demo model (see Demo mode below)
 
 ## Phase 2: Real data (Week 4). Gate: a past-slate agent run matches the backtest numbers
-- [ ] B nflverse (or `nba_api`) historical ingest + `name_map` across sources
+- [~] B nflverse historical ingest done 2026-10-31 (`data/nflverse.py`, 2018-2026); `name_map` has teams only, players/other sources still to do
 - [ ] B Odds API ingest with caching; credit budget tracked (D)
 - [ ] B News/injury RSS to RAG index
 - [ ] C Retrain on real data, rerun walk-forward backtest, reconcile with an agent run

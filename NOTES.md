@@ -5,6 +5,38 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-10-31 (evening) — Real data from nflverse
+
+**What was done**
+- `data/nflverse.py`: `python -m data.nflverse --db var/nfl.duckdb --start 2018 --end 2026` loads schedules/results, team stats (points, rest, yards, turnovers, offensive EPA per play; defensive EPA is the opponent's offensive EPA), QB game logs, odds and the team `name_map`. About 20 seconds. A rerun replaces nflverse rows for the loaded seasons in one transaction and leaves synthetic rows, other odds sources and the decision log alone.
+- Result in `var/nfl.duckdb`: 2,499 games (2018-2026; 2026 is in progress, 108 final + the rest scheduled), 4,998 team-stat rows, 5,283 QB logs, 14,178 odds rows (2,363 games have a line), 33 name_map rows. All `is_synthetic = FALSE`.
+- 2025/2026 data is missing from `nfl_data_py` (HTTP 404 / library NameError), so `_pbp` and `_weekly` fall back to the nflverse release parquet files. The newer player-stats file carries its own `game_id`, which is dropped before mapping.
+- 97 tests pass (offline: odds signs, contract fit, EPA wiring, OAK to LV, idempotent reload).
+
+**First real backtest (Elo `elo_v1`, 2019-2025, 1,960 games, moneyline)**
+- Log loss 0.636 against 0.608 for the de-vigged market close on the same games. Brier 0.222.
+- 1,425 bets at a 3% EV threshold: ROI -8.9%, 95% interval -15.6% to -1.9%. CLV not available (see below).
+- Reading: Elo is clearly worse than the market and the losing ROI is statistically distinguishable from zero. There is no edge here. This is the honest baseline to beat.
+
+**Decisions made**
+- Real data goes in its own file (`var/nfl.duckdb`), separate from `var/sea.duckdb` (synthetic), so a real model can never be trained on or evaluated with fake rows.
+- Franchise moves are canonicalised (OAK to LV, SD to LAC, STL/LAR to LA) in team columns; `game_id` keeps nflverse's spelling. Every mapping is in `name_map`.
+- Spread: nflverse `spread_line` is positive when home is favoured, so home handicap = -spread_line.
+
+**Known issues**
+- nflverse has ONE consensus line per game, no per-book prices and no open/close history. So CLV is empty on real data and "best price across books" has nothing to choose from. The Odds API (Phase 2) is needed for both.
+- 2018-2019: 8 games per season have no play-by-play EPA.
+- 2026 games already played have partial EPA (216 of 544 team rows at load time; reload to refresh).
+- The orchestrator's MCP servers can already read `var/nfl.duckdb` (`DB_PATH`), but the live agent run is still unverified.
+- Player name matching for injuries/news (RSS to RAG) is not done; `name_map` has teams only.
+
+**Next steps**
+1. Logistic regression on point-in-time features (team EPA, rest, QB), judged against the 0.608 market log loss.
+2. Odds API ingest for open/close and per-book prices.
+3. Live agent run on real data.
+
+---
+
 ## 2026-10-31 (later) — Grading job and Streamlit shell
 
 **What was done**
