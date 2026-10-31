@@ -55,3 +55,19 @@ def test_walk_forward_trains_only_on_earlier_seasons():
     assert all(0 < p < 1 for p in probs.values())
     r = run_backtest(conn, 2020, 2021, probs=probs, model_version="logreg_v1")
     assert r.model_version == "logreg_v1" and r.n_games == len(probs)
+
+
+def test_qb_feature_uses_only_prior_games_and_shrinks_new_qbs():
+    g = _games(12)
+    g["h_qb"], g["a_qb"] = "QH", "QA"
+    g["h_qb_epa"], g["a_qb_epa"] = 20.0, -20.0
+    g["h_qb_db"], g["a_qb_db"] = 40.0, 40.0
+    f = build_features(g)
+    assert f.loc[0, "d_qb"] == 0  # nobody has history before the first game
+    assert f.loc[1, "d_qb"] != 0 and f.loc[11, "d_qb"] > f.loc[1, "d_qb"] > 0
+    assert f.loc[11, "d_qb"] < 1.0  # shrunk: 0.5 EPA/dropback raw, prior pulls it down
+    # Rewriting game 6's own QB stats must not change game 6's feature, only later ones.
+    g2 = g.copy()
+    g2.loc[6, "h_qb_epa"] = -50.0
+    f2 = build_features(g2)
+    assert f2.loc[6, "d_qb"] == f.loc[6, "d_qb"] and f2.loc[7, "d_qb"] != f.loc[7, "d_qb"]

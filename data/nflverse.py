@@ -143,6 +143,19 @@ def build_qb_logs(weekly: pd.DataFrame, sched: pd.DataFrame) -> pd.DataFrame:
     }).drop_duplicates(["game_id", "player_id"])
 
 
+def build_game_qbs(sched: pd.DataFrame) -> pd.DataFrame:
+    """Starting QB per team per game, where nflverse lists one."""
+    parts = []
+    for side, is_home in (("home", True), ("away", False)):
+        d = sched[["game_id", f"{side}_team", f"{side}_qb_id", f"{side}_qb_name"]].copy()
+        d.columns = ["game_id", "raw_team", "player_id", "player_name"]
+        d["team"] = d["raw_team"].map(canon)
+        d["is_home"] = is_home
+        parts.append(d[d["player_id"].notna()])
+    return pd.concat(parts, ignore_index=True)[
+        ["game_id", "team", "is_home", "player_id", "player_name"]]
+
+
 def _insert(conn, table: str, df: pd.DataFrame, extra: dict | None = None) -> None:
     df = df.copy()
     for k, v in (extra or {}).items():
@@ -160,6 +173,7 @@ def load(conn, sched, pbp, weekly, now: datetime | None = None) -> dict[str, int
     games = build_games(sched)
     stats = build_team_stats(sched, pbp)
     logs = build_qb_logs(weekly, sched) if weekly is not None else pd.DataFrame()
+    qbs = build_game_qbs(sched)
     odds = build_odds(sched, now)
     teams = sorted({t for col in ("home_team", "away_team") for t in sched[col].unique()})
     name_map = pd.DataFrame({
@@ -169,7 +183,7 @@ def load(conn, sched, pbp, weekly, now: datetime | None = None) -> dict[str, int
     conn.execute("BEGIN")
     try:
         in_season = f"(SELECT game_id FROM games WHERE season IN ({ids}) AND NOT is_synthetic)"
-        for table in ("team_stats", "player_logs"):
+        for table in ("team_stats", "player_logs", "game_qbs"):
             conn.execute(f"DELETE FROM {table} WHERE game_id IN {in_season} AND NOT is_synthetic",
                          seasons)
         conn.execute(f"DELETE FROM odds WHERE source = ? AND game_id IN {in_season}",
@@ -178,6 +192,7 @@ def load(conn, sched, pbp, weekly, now: datetime | None = None) -> dict[str, int
         conn.execute("DELETE FROM name_map WHERE source = ?", [SOURCE])
         _insert(conn, "games", games, {"is_synthetic": False})
         _insert(conn, "team_stats", stats, {"is_synthetic": False})
+        _insert(conn, "game_qbs", qbs, {"is_synthetic": False})
         if len(logs):
             _insert(conn, "player_logs", logs, {"is_synthetic": False})
         _insert(conn, "name_map", name_map)
@@ -189,7 +204,7 @@ def load(conn, sched, pbp, weekly, now: datetime | None = None) -> dict[str, int
         conn.execute("ROLLBACK")
         raise
     return {"games": len(games), "team_stats": len(stats), "player_logs": len(logs),
-            "odds": len(odds), "name_map": len(name_map)}
+            "odds": len(odds), "name_map": len(name_map), "game_qbs": len(qbs)}
 
 
 RELEASES = "https://github.com/nflverse/nflverse-data/releases/download"

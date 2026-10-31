@@ -50,6 +50,18 @@ CREATE TABLE IF NOT EXISTS player_logs (
     PRIMARY KEY (game_id, player_id)
 );
 
+-- Starting quarterback of each team in each game (the pre-game starter, as nflverse lists it).
+-- game_id -> games, (game_id, player_id) -> player_logs when the QB threw a pass.
+CREATE TABLE IF NOT EXISTS game_qbs (
+    game_id        VARCHAR NOT NULL,
+    team           VARCHAR NOT NULL,
+    is_home        BOOLEAN NOT NULL,
+    player_id      VARCHAR NOT NULL,
+    player_name    VARCHAR,
+    is_synthetic   BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (game_id, team)
+);
+
 -- Maps each source's ids/names to our canonical ids. entity_type is 'team', 'player' or 'game'.
 CREATE TABLE IF NOT EXISTS name_map (
     source         VARCHAR NOT NULL,         -- 'nflverse', 'odds_api', 'rss', ...

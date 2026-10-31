@@ -5,6 +5,40 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 — Starting-QB feature
+
+**What was done**
+- New table `game_qbs` (game, team, starting QB id/name) in `contracts/schema.sql`; `data/nflverse.py` fills it from the schedule's `home_qb_id` / `away_qb_id` (4,726 rows, 151 QBs). Rerun `python -m data.nflverse` to refresh.
+- `model/features.py`: new feature `d_qb`, home QB minus away QB. Each QB carries a decayed (0.92 per game he plays) sum of passing EPA and dropbacks (attempts + sacks), shrunk toward an average QB with a 100-dropback prior, so a new starter starts near zero. State updates only after the game. A missing starter counts as an average QB.
+- Tests: schema, `game_qbs` ingest, and a QB leakage test (rewriting a game's own QB stats changes only later games). 102 pass; ruff clean.
+
+**Results (same test seasons, 2020-2025, 1,795 games with a line)**
+
+| model | log loss |
+|---|---|
+| logreg_v2 (with QB) | 0.6322 |
+| logreg_v1 | 0.6358 |
+| elo_v1 | 0.6381 |
+| de-vigged market close | 0.6102 |
+
+- QB gives about 0.0036 of log loss, better in 5 of 6 full seasons (e.g. 2021: 0.652 to 0.644). `d_qb` is the second-largest coefficient (0.30 standardised, after Elo 0.45), and it takes weight from the EPA team features.
+- The gap to the market is still 0.022. Betting at EV >= 3%: 1,183 bets, ROI -13.6% (95% interval -20.8% to -5.9%), worse than v1's -9.5%. Better probabilities did not turn into better bets; with intervals this wide the two ROIs are not distinguishable, but neither is anywhere near profit.
+
+**Decisions made**
+- The starter comes from the nflverse schedule, which lists the QB who actually started. That is knowable shortly before kickoff and the closing line reflects it, so it is a fair comparison, but it is not known days ahead. Do not use `d_qb` for bets placed before inactives are announced.
+- Not wired into model-mcp yet (it still serves Elo).
+
+**Known issues**
+- Upcoming games have no starter yet (272 team rows missing), so `d_qb` is 0 for them until nflverse lists one.
+- No injuries (other than the QB), weather, travel, coaching or market-aware features.
+
+**Next steps**
+1. Serve `logreg_v2` from model-mcp (persist a fitted model, fill `model_versions`) so the agent uses it.
+2. Odds API: open lines, per-book prices, CLV.
+3. Live agent run (needs a working API login).
+
+---
+
 ## 2026-10-31 (night) — Point-in-time features and logistic regression
 
 **What was done**

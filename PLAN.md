@@ -40,7 +40,7 @@ The README describes *what* we're building; this file tracks *what's left*.
 
 ## Phase 1: Vertical slice (Weeks 2–3). Gate: one question runs end to end to a ranked pick
 - [x] D `stats-mcp`, `odds-mcp`, `model-mcp` over the database (done 2026-10-27; MCPServer from mcp 2.x; odds read from the `odds` table, live Odds API ingest still Phase 2)
-- [x] C Elo baseline `elo_v1` and logistic regression `logreg_v1` (`model/features.py`, `model/logreg.py`); neither beats the market close (log loss 0.636 vs 0.610); QB features next
+- [x] C Elo baseline `elo_v1` and logistic regression `logreg_v1` (`model/features.py`, `model/logreg.py`); with starting-QB feature `logreg_v2` log loss 0.632; none beats the market close (0.610)
 - [~] C Walk-forward moneyline backtest done (`model/backtest.py`: log loss, Brier, ROI + bootstrap CI, CLV); spread/total markets still to do
 - [x] B Point-in-time feature pipeline (+ leakage test) (`model/features.py`, 2026-10-31)
 - [ ] B RAG index on placeholder text (injury/news/pick notes)

@@ -4,7 +4,7 @@ import pandas as pd
 
 from contracts.tools import OddsQuote
 from data.db import connect, init_schema
-from data.nflverse import build_odds, build_qb_logs, build_team_stats, canon, load
+from data.nflverse import build_game_qbs, build_odds, build_qb_logs, build_team_stats, canon, load
 
 NOW = datetime(2024, 1, 1)
 
@@ -13,7 +13,9 @@ def _sched():
     base = dict(season=2023, game_type="REG", week=1, gameday="2023-09-07", gametime="20:20",
                 away_rest=7, home_rest=7, away_moneyline=164.0, home_moneyline=-198.0,
                 spread_line=4.0, away_spread_odds=-110.0, home_spread_odds=-110.0,
-                total_line=53.0, under_odds=-110.0, over_odds=-110.0)
+                total_line=53.0, under_odds=-110.0, over_odds=-110.0,
+                away_qb_id="q_det", home_qb_id="q_kc", away_qb_name="Jared Goff",
+                home_qb_name="Patrick Mahomes")
     final = dict(base, game_id="2023_01_DET_KC", away_team="DET", home_team="KC",
                  away_score=21.0, home_score=20.0)
     future = dict(base, game_id="2023_02_OAK_KC", away_team="OAK", home_team="KC",
@@ -73,3 +75,9 @@ def test_load_is_idempotent_and_spares_synthetic_rows():
     assert conn.execute("SELECT canonical_id FROM name_map WHERE source_name = 'OAK'"
                         ).fetchone()[0] == "LV"
     assert canon("KC") == "KC"
+
+
+def test_game_qbs_one_row_per_team_with_canonical_team():
+    q = build_game_qbs(_sched()).set_index(["game_id", "team"])
+    assert q.loc[("2023_01_DET_KC", "KC")].player_id == "q_kc" and q.loc[("2023_01_DET_KC", "KC")].is_home
+    assert ("2023_02_OAK_KC", "LV") in q.index and len(q) == 4
