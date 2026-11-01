@@ -71,3 +71,20 @@ def test_answer_carries_disclaimer():
 
 def test_agent_request():
     AgentRequest(run_id="r1", agent=AgentName.ODDS, task="Get odds", params={"week": 5})
+
+
+def test_datetimes_are_serialised_with_an_explicit_utc_offset():
+    """MCP clients (Claude Code) reject `date-time` strings without an offset."""
+    import json
+    from datetime import UTC, datetime
+
+    from contracts.tools import GetCurrentOddsResponse, OddsQuote
+
+    quote = OddsQuote(game_id="g", book="b", market="moneyline", side="home", line=None,
+                      price_american=-110, captured_at=datetime(2024, 1, 2, 3, 4, 5),
+                      is_closing=False, source="x", is_synthetic=False)
+    resp = GetCurrentOddsResponse(quotes=[quote], fetched_at=datetime(2024, 1, 2, tzinfo=UTC),
+                                  result_source="cache")
+    out = json.loads(resp.model_dump_json())
+    assert out["quotes"][0]["captured_at"] == "2024-01-02T03:04:05Z"
+    assert out["fetched_at"] == "2024-01-02T00:00:00Z"

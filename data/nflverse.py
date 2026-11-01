@@ -31,6 +31,17 @@ QB_STATS = ["completions", "attempts", "passing_yards", "passing_tds", "intercep
             "passing_epa", "carries", "rushing_yards", "rushing_tds"]
 
 
+def kickoff_utc(gameday, gametime):
+    """nflverse lists kickoff in US Eastern; the database stores naive UTC. Accepts Series or scalars."""
+    if isinstance(gameday, pd.Series):
+        local = pd.to_datetime(gameday + " " + gametime.fillna("13:00"), errors="coerce")
+        return (local.dt.tz_localize("America/New_York", ambiguous=True, nonexistent="shift_forward")
+                .dt.tz_convert("UTC").dt.tz_localize(None))
+    local = pd.to_datetime(f"{gameday} {gametime if isinstance(gametime, str) else '13:00'}")
+    return (local.tz_localize("America/New_York", ambiguous=True, nonexistent="shift_forward")
+            .tz_convert("UTC").tz_localize(None))
+
+
 def canon(team: str) -> str:
     return TEAM_ALIASES.get(team, team)
 
@@ -50,7 +61,7 @@ def _price(x) -> int | None:
 def build_games(sched: pd.DataFrame) -> pd.DataFrame:
     s = sched.copy()
     final = s["home_score"].notna() & s["away_score"].notna()
-    kick = pd.to_datetime(s["gameday"] + " " + s["gametime"].fillna("13:00"), errors="coerce")
+    kick = kickoff_utc(s["gameday"], s["gametime"])
     return pd.DataFrame({
         "game_id": s["game_id"], "season": s["season"], "week": s["week"],
         "game_type": s["game_type"], "kickoff": kick,
@@ -65,8 +76,7 @@ def build_odds(sched: pd.DataFrame, now: datetime) -> list[tuple]:
     out = []
     for r in sched.itertuples():
         final = pd.notna(r.home_score) and pd.notna(r.away_score)
-        when = pd.to_datetime(f"{r.gameday} {r.gametime if isinstance(r.gametime, str) else '13:00'}")
-        captured = when.to_pydatetime() if final else now
+        captured = kickoff_utc(r.gameday, r.gametime).to_pydatetime() if final else now
         spread = None if pd.isna(r.spread_line) else float(r.spread_line)
         total = None if pd.isna(r.total_line) else float(r.total_line)
         quotes = [

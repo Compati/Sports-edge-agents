@@ -9,7 +9,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
-from contracts.types import Market, ResultSource, Side
+from contracts.types import Market, ResultSource, Side, UtcDatetime
 
 # ---------------------------------------------------------------- shared row shapes
 
@@ -18,7 +18,7 @@ class Game(BaseModel):
     game_id: str
     season: int
     week: int
-    kickoff: datetime | None = None
+    kickoff: UtcDatetime | None = None
     home_team: str
     away_team: str
     home_score: int | None = None
@@ -33,7 +33,7 @@ class OddsQuote(BaseModel):
     side: Side
     line: float | None = None
     price_american: int
-    captured_at: datetime
+    captured_at: UtcDatetime
     is_closing: bool = False
     source: str
 
@@ -104,7 +104,7 @@ class GetCurrentOddsRequest(ToolRequest):
 
 class GetCurrentOddsResponse(ToolResponse):
     quotes: list[OddsQuote]
-    fetched_at: datetime
+    fetched_at: UtcDatetime
 
 
 class GetLineHistoryRequest(ToolRequest):

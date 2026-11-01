@@ -43,13 +43,20 @@ def _has(numbers: list[float], value: float) -> bool:
 
 
 def _trace(draft: DraftPick, calls: dict[str, dict]) -> list[str]:
-    """Successful calls that mention the game and carry one of the pick's numbers."""
+    """Successful calls that carry one of the pick's numbers.
+
+    model_p and price must come from a call that names the game. fair_p may come from any call:
+    it is usually the output of the odds math tool (`implied_prob`), which takes prices, not games.
+    """
     ids = []
     for cid, c in calls.items():
-        if c["error"] or draft.game_id not in c["result"]:
+        if c["error"]:
             continue
         nums = numbers_in(c["result"])
-        if _has(nums, draft.model_p) or _has(nums, draft.fair_p) or _has(nums, draft.price_american):
+        about_game = draft.game_id in c["result"]
+        if _has(nums, draft.fair_p) or (
+            about_game and (_has(nums, draft.model_p) or _has(nums, draft.price_american))
+        ):
             ids.append(cid)
     return ids
 

@@ -11,7 +11,8 @@ def _setup(tmp_path):
     run_id = log.start_run("q")
     for cid, res in (
         ("c_pred", {"game_id": "G1", "home_win_prob": 0.40}),
-        ("c_odds", {"game_id": "G1", "price_american": 150, "fair_p": 0.55}),
+        ("c_odds", {"game_id": "G1", "price_american": 150}),
+        ("c_math", {"fair_probs": [0.45, 0.55]}),  # odds math: no game id in the result
     ):
         log.tool_started(cid, "t", {})
         log.tool_finished(run_id, cid, [{"type": "text", "text": json.dumps(res)}])
@@ -29,7 +30,7 @@ def test_away_pick_traces_via_complements_and_is_stored(tmp_path):
     db, run_id = _setup(tmp_path)
     picks, rejected = build_picks(_draft(), run_id, db)
     assert not rejected and len(picks) == 1
-    assert set(picks[0].trace_call_ids) == {"c_pred", "c_odds"}
+    assert set(picks[0].trace_call_ids) == {"c_pred", "c_odds", "c_math"}
     assert abs(picks[0].ev - (0.6 * 1.5 - 0.4)) < 1e-9
     store_picks(picks, db)
     assert connect(db).execute("SELECT count(*) FROM picks").fetchone()[0] == 1

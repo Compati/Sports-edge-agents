@@ -5,6 +5,31 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 (night) — First live agent run, and three bugs it found
+
+**What was done**
+- Live run on `var/nfl.duckdb` works end to end (Claude Code login): the orchestrator called the odds, model and math tools, the hooks logged every call to `tool_calls` (with `result_source`), structured output validated, picks were traced, guardrail-checked and stored in `picks`, and the answer carried honest caveats. ~1 minute per run.
+- Bug 1, **timestamps**: Claude Code's MCP client rejects `date-time` strings without a timezone offset, so `get_current_odds` failed on every call. Bare-MCP tests missed it because that client does not validate. Fix: `UtcDatetime` in `contracts/types.py` serialises as `...Z`; naive database times are UTC by convention. `data/nflverse.py` now converts nflverse's Eastern kickoff times to UTC (`kickoff_utc`); real data reloaded.
+- Bug 2, **guardrail trace**: valid picks were dropped because `fair_p` comes from `implied_prob`, whose result names no game, so the trace step never attached it. `model_p` and price still need a call that names the game; `fair_p` may match any successful call in the run.
+- Change 3, **prompt**: the agent must call `backtest` (2020-2025) before listing picks and put ROI and its 95% interval in the caveats, saying so when the model has no demonstrated edge.
+- 108 tests pass; ruff clean.
+
+**Result of the live run (week 8, 2026, three games, run 3fd7851514af)**
+- Picks: BUF home -166 (EV +13.4%), DEN home -105 (+9.3%), ATL away +105 (+4.6%), all with `trace_call_ids`. The agent noted the backtest ROI of -13.6% (95% CI -20.8% to -5.9%), concluded no demonstrated edge, and said the picks are more likely noise than value. That is the correct reading; these are paper picks, not recommendations to bet.
+
+**Known issues**
+- `implied_prob` labels its result `result_source: live` although it is pure maths; the agent then wonders whether data is synthetic. Cosmetic; it should be `computed` or `fixture`-free.
+- The agent checks only the games it is asked to; no "scan the whole slate" tool yet, and a model-vs-market gap this large for one game (BUF 0.71 vs 0.60) is itself a warning sign of model error.
+- `nflverse` is one book, one consensus line; no line shopping or CLV.
+- Picks from this test run are in `var/nfl.duckdb` (gitignored); grade them after the games with `python -m model.grading --db var/nfl.duckdb`.
+
+**Next steps**
+1. Odds API (per-book prices, open lines, CLV) and a slate-scan tool.
+2. Context/RAG server for injuries and news.
+3. Guardrail end-to-end test with an injected fabricated number; demo mode (record and replay).
+
+---
+
 ## 2026-11-01 (later) — logreg_v2 served by model-mcp
 
 **What was done**

@@ -37,6 +37,9 @@ probabilities. Rules:
 - Final output: a summary plus draft picks. For each pick copy price_american, model_p and fair_p
   exactly from tool results; model_p and fair_p are for the side picked (use 1 - p for away/under).
   Only list picks whose EV clears 3%; an empty list is a fine answer. Do not compute edge or EV.
+- Before listing any pick, call backtest for the model over 2020-2025 and put its ROI and 95%
+  interval in caveats. If the interval's upper end is below 0, state that the model has no
+  demonstrated edge and that any flagged pick is more likely noise than value.
 - Recommend only; never place bets. End the answer with: {DISCLAIMER}"""
 
 

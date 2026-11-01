@@ -81,3 +81,11 @@ def test_game_qbs_one_row_per_team_with_canonical_team():
     q = build_game_qbs(_sched()).set_index(["game_id", "team"])
     assert q.loc[("2023_01_DET_KC", "KC")].player_id == "q_kc" and q.loc[("2023_01_DET_KC", "KC")].is_home
     assert ("2023_02_OAK_KC", "LV") in q.index and len(q) == 4
+
+
+def test_kickoff_is_converted_from_eastern_to_utc():
+    from data.nflverse import kickoff_utc
+
+    assert kickoff_utc("2023-09-07", "20:20") == pd.Timestamp("2023-09-08 00:20")  # EDT, UTC-4
+    assert kickoff_utc("2023-12-10", "13:00") == pd.Timestamp("2023-12-10 18:00")  # EST, UTC-5
+    assert kickoff_utc("2023-12-10", float("nan")) == pd.Timestamp("2023-12-10 18:00")
