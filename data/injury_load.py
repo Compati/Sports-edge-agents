@@ -118,9 +118,10 @@ def fetch_snaps(start: int, end: int) -> pd.DataFrame:
 def load(conn, load_df: pd.DataFrame) -> int:
     conn.execute("BEGIN")
     try:
-        conn.execute("DELETE FROM game_injuries WHERE NOT is_synthetic AND game_id IN"
-                     " (SELECT game_id FROM games WHERE NOT is_synthetic)")
+        # Replace only the games being loaded, so a one-season refresh keeps earlier seasons.
         conn.register("_inj", load_df)
+        conn.execute("DELETE FROM game_injuries WHERE NOT is_synthetic AND game_id IN"
+                     " (SELECT game_id FROM _inj)")
         conn.execute("INSERT INTO game_injuries (game_id, team, skill_load, ol_load, def_load, n_out)"
                      " SELECT game_id, team, skill_load, ol_load, def_load, n_out FROM _inj")
         conn.unregister("_inj")

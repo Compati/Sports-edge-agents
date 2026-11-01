@@ -23,9 +23,9 @@ labelled second opinion, and flags a bet only when a book's price beats the mark
 price source (nflverse) it returns no picks. README goal: a working demo; beating the market is a bonus.
 
 **Priorities, in order**
-1. **Weekly refresh job** (results, injuries, `injury_load`, news, grading). Every week missed loses
+1. ~~**Weekly refresh job**~~ DONE 2026-11-04 (`python -m data.refresh`; still to do: schedule it) (results, injuries, `injury_load`, news, grading). Every week missed loses
    news for good, and the demo needs current data.
-2. **Prospective evaluation log**: each week, store `scan_slate` (market, model, gap, assessment) before
+2. ~~**Prospective evaluation log**~~ DONE 2026-11-04 (`model.slate_log`, `model.slate_report`; evidence accrues weekly): each week, store `scan_slate` (market, model, gap, assessment) before
    kickoff, then grade it. This replaces "paper-trade picks" (there will be few picks) and tests the
    gap finding out of sample. It is also the Phase 4 weekly feedback report.
 3. **Demo mode**: frozen golden past slate, recorded agent transcript, offline run, "demo data" badge,
@@ -56,7 +56,7 @@ nightly scheduler beyond item 1.
 - Odds API key (for the Odds API ingest below).
 
 ## Parked items (now scheduled in the priorities above)
-- [ ] **Weekly refresh job**: one command to update nflverse results, injuries, `injury_load`, news, then grade finished picks. Without it the data and the news archive go stale (news cannot be backfilled; every missed run is lost).
+- [x] (done 2026-11-04, `data/refresh.py`) **Weekly refresh job**: one command to update nflverse results, injuries, `injury_load`, news, then grade finished picks. Without it the data and the news archive go stale (news cannot be backfilled; every missed run is lost).
 - [ ] **Spread and total markets**: extend `predict`, `backtest` and `scan_slate` beyond moneyline (needs a margin model).
 - [ ] Odds API ingest (per-book prices, open lines, CLV): blocked on a key.
 

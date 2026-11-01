@@ -5,6 +5,31 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-04 — Weekly refresh job and the prospective slate log
+
+**What was done**
+- `data/refresh.py`: `python -m data.refresh --db var/nfl.duckdb [--season 2026] [--only news,snapshot]` runs six steps in order, each isolated so one failing feed never blocks the rest: nflverse (results, odds, EPA, QBs), injury documents, injury load, news, grade picks, snapshot. It defaults to the season in progress (September to the following February), appends a summary to `var/refresh.log` and exits 1 if any step failed. First real run: all six ok in about 11 seconds, earlier seasons untouched.
+- Fix found on the way: `injury_load.load` deleted `game_injuries` for every season; it now replaces only the games it loads, so a one-season refresh keeps history.
+- `model/slate_log.py` (also the last refresh step): appends a snapshot of every unplayed game kicking off within 10 days, both sides of the moneyline as `scan_slate` sees them (market probability, model probability, gap, label, best price, EV). Games that already started are skipped. New table `slate_snapshots`. First snapshot: 56 rows (28 games, weeks 8 and 9).
+- `model/slate_report.py`: `python -m model.slate_report --db var/nfl.duckdb [--since-season 2026]` is the weekly feedback report. It takes the last pre-kickoff snapshot of each game, joins the result, and shows log loss of model vs market on the same games, outcomes by gap size and by label, the shrink-toward-market sweep, graded picks, and how many snapshotted games are still to be played. It says so when there are fewer than 50 games ("too few to draw a conclusion"). Synthetic snapshots are never graded.
+- 141 tests pass; ruff clean. New tests: season rollover, step isolation, snapshot sides and pre-kickoff filter, report uses the last pre-kickoff snapshot and ignores later ones and synthetic rows.
+
+**How to use**
+- Run `python -m data.refresh` at least twice a week, e.g. Thursday evening (before Thursday kickoff, injuries out) and Sunday morning (final injury designations). Every run also takes a snapshot, so the latest one before kickoff is what gets graded. After the games, run `python -m model.slate_report`.
+- Nothing is scheduled yet: this machine needs a Windows Task Scheduler entry (or run it by hand). News and snapshots cannot be backfilled, so missed runs are lost.
+
+**Known issues**
+- The first snapshot (week 8, taken after most of the games' kickoffs were still ahead only by hours) is thin; real evidence needs weeks of snapshots. About 15 games a week means roughly 3-4 weeks to reach the 50-game threshold the report requires.
+- nflverse overwrites upcoming-game odds on each refresh, so line movement is only visible through the snapshots.
+- Refresh refetches the whole current season (about 11 s), fine for now.
+
+**Next steps**
+1. Schedule the refresh (Task Scheduler) and let snapshots accumulate.
+2. Demo mode and the guardrail end-to-end test (PLAN priority 3).
+3. Odds API when a key is available.
+
+---
+
 ## 2026-11-03 — Market-anchored reframe
 
 **What was done**

@@ -75,6 +75,29 @@ CREATE TABLE IF NOT EXISTS game_injuries (
     PRIMARY KEY (game_id, team)
 );
 
+-- Prospective log of what the market and the model said before kickoff (model/slate_log.py).
+-- Append-only, one row per snapshot x game x side. Graded later by joining games.
+CREATE TABLE IF NOT EXISTS slate_snapshots (
+    snapshot_at        TIMESTAMP NOT NULL,
+    game_id            VARCHAR NOT NULL,
+    side               VARCHAR NOT NULL CHECK (side IN ('home', 'away')),
+    season             INTEGER NOT NULL,
+    week               INTEGER NOT NULL,
+    kickoff            TIMESTAMP NOT NULL,
+    model_version      VARCHAR NOT NULL,
+    book               VARCHAR NOT NULL,       -- book with the best price for this side
+    price_american     INTEGER NOT NULL,
+    fair_p             DOUBLE NOT NULL,        -- market no-vig probability of this side
+    model_p            DOUBLE NOT NULL,        -- the model's probability of this side
+    gap                DOUBLE NOT NULL,        -- model_p - fair_p
+    assessment         VARCHAR NOT NULL,       -- agrees | model_disagrees | late_season_model_unreliable
+    estimate_p         DOUBLE NOT NULL,        -- the system's market-anchored probability
+    ev                 DOUBLE NOT NULL,        -- best price vs estimate_p
+    ev_if_model_right  DOUBLE NOT NULL,
+    is_synthetic       BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (snapshot_at, game_id, side)
+);
+
 -- Maps each source's ids/names to our canonical ids. entity_type is 'team', 'player' or 'game'.
 CREATE TABLE IF NOT EXISTS name_map (
     source         VARCHAR NOT NULL,         -- 'nflverse', 'odds_api', 'rss', ...
