@@ -21,7 +21,12 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [ ] Get The Odds API key and confirm free-tier terms (does it include historical NFL?)
 
 ## Blocked / waiting on
-- Nothing yet.
+- Odds API key (for the Odds API ingest below).
+
+## Parked: circle back after the big-gap investigation (parked 2026-11-02)
+- [ ] **Weekly refresh job**: one command to update nflverse results, injuries, `injury_load`, news, then grade finished picks. Without it the data and the news archive go stale (news cannot be backfilled; every missed run is lost).
+- [ ] **Spread and total markets**: extend `predict`, `backtest` and `scan_slate` beyond moneyline (needs a margin model).
+- [ ] Odds API ingest (per-book prices, open lines, CLV): blocked on a key.
 
 ---
 

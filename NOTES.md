@@ -5,6 +5,29 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-02 (late) — Investigation: are the big model-vs-market gaps value or error?
+
+**Answer: error.** Where the model and the market disagree, the market is right, and nothing we have adds information beyond the closing price. Reproduce with `python -m model.gap_analysis --db var/nfl.duckdb` (`model/gap_analysis.py`, 3 helper tests).
+
+**What was done**: walk-forward analysis of `logreg_v3` against the de-vigged closing moneyline, 1,688 finished games, 2020-2025.
+1. **Outcomes follow the market, not the model.** corr(model - market, outcome - market) = -0.012. For the side the model likes more than the market, by size of gap (model / market / actual win rate): gap 3-6% = 0.514 / 0.470 / 0.436; 6-10% = 0.527 / 0.448 / 0.438; 10-15% = 0.538 / 0.417 / 0.339; 15%+ = 0.583 / 0.383 / 0.455. Actual never beats the market's price in any bucket. (Rates sit a few points under the market everywhere; at these sample sizes that is within noise, about 2 points standard error per bucket.)
+2. **Shrinking toward the market only hurts.** Log loss of market + w x (model - market): w=0 0.6070 (market), 0.25 0.6091, 0.50 0.6136, 1.0 0.6296 (model). A walk-forward logit blend gives the model a weight of 0.03-0.07.
+3. **No feature explains outcomes beyond the price.** Adding one feature to the market's own logit (regular season, walk-forward) changes log loss by between -0.0005 and +0.0015; only the injury skill and line loads are even slightly negative, by amounts well inside noise. All features at once: +0.0054 (overfitting). Our public data is already in the line.
+4. **Where gaps come from.** In the 200 largest gaps the logit contributions are Elo (0.29), starting QB (0.21), skill-position injuries (0.14), then small terms. Weeks 17-18 and playoffs are 15% of games but 29% of the 100 largest gaps: teams rest starters or have clinched, the market prices it, the model does not (e.g. 2020 week 17 KC at home vs LAC: model 0.78, market 0.28, KC lost).
+5. **The missing-QB hypothesis is false for week 8, 2026**: all 26 starters are listed. The current outliers (LA -265 model 0.80 vs market 0.70; PHI +210) come from Elo and QB history plus injuries the position-group totals only partly capture, not from missing data.
+
+**Consequences**
+- A moneyline "edge" from this model is a flag that the model is wrong about something, not a flag for value. Flagged picks are not worth betting, and the agent has been saying so; the honest default answer to "what are the best moneyline bets?" is "none".
+- Nothing here changes the earlier conclusion that public box-score data does not beat the closing line, but it removes the hope that a larger gap means a larger edge: the gap carries no information.
+- Late-season games (weeks 17+, playoffs) need a rest/clinch signal before any model number is shown for them; the market's own price is the better estimate there.
+
+**Options (not done; need a decision)**
+1. Reframe the product: the system reports the market's no-vig probability as its base estimate, uses model/injury/news context only as explanation, and labels model-vs-market gaps "likely model error" (a `gap` field and warning in `scan_slate`, a stricter agent prompt).
+2. Look for edges that do not depend on out-predicting the line: line shopping and arbitrage across books, which needs the Odds API (parked), closing-line value tracking, spreads and totals (parked), or props.
+3. Keep the model as is and finish the Phase 3-4 work (demo mode, guardrail tests, paper trading) with an honest write-up that includes this result.
+
+---
+
 ## 2026-11-02 (night) — Injury features (logreg_v3) and the news ingest
 
 **What was done**
