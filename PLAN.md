@@ -8,6 +8,44 @@ The README describes *what* we're building; this file tracks *what's left*.
 
 ---
 
+## Next session (planned 2026-11-05)
+
+**Before anything else (10 minutes):** `git pull`, `python -m data.collect import --db var/nfl.duckdb`,
+`python -m data.refresh --db var/nfl.duckdb`, `python -m model.slate_report --db var/nfl.duckdb`. Week 8
+games will have been played, so this gives the first graded snapshots (still under the 50-game bar).
+
+**Decisions to make first (answers shape the work)**
+1. Is "multi-agent" a graded requirement? If yes, build real sub-agents (item 1). If not, document the
+   single-agent design in the README and skip it.
+2. When is the demo? (README assumed week 6, about 7 December.)
+3. Can you get an Odds API key (free tier, 500 credits a month)? It unlocks picks, CLV and spreads.
+4. Solo or a team of four? It decides whether the contract review and staffing items are dropped.
+
+**Work, in order**
+1. **Sub-agents (if required).** Use the Agent SDK's `agents=` definitions: a market/odds analyst, a model
+   analyst and a context analyst, with the orchestrator delegating and combining. Log which agent made
+   each tool call (`tool_calls.agent`), keep the guardrail and pick tracing unchanged. Done when a live
+   run shows delegations, the log attributes calls, and tests cover the attribution.
+2. **Demo mode.** A committed golden fixture (one past week of real data in a small database slice), a
+   recorded agent run (final answer plus tool-call log) that replays with no model and no network, a
+   `DEMO` switch and badge in the app, and the guardrail end-to-end test (inject a fabricated number,
+   confirm it is dropped and reported). Done when the app runs the whole demo offline.
+3. **App and Docker.** Point the app at the real database, add a "Weekly report" tab (slate report) and a
+   market-view table, run the "Run agents" button live, and build the Docker image once with
+   `ANTHROPIC_API_KEY` passed through. Done when a fresh clone demonstrates the app.
+4. **README and docs.** Rewrite the README for the market-anchored design and the real architecture;
+   split NOTES.md (keep the latest entries, archive the rest) so it can be scanned.
+5. **Cleanups** (small): drop or document the unused tables, fix the `implied_prob` source label, rename
+   or document `Pick.model_p`, resolve the stale PLAN decisions.
+
+**If a key arrives:** Odds API ingest as a new step in `data.refresh` and the cloud workflow (key as a
+repository secret), then multi-book `scan_slate` rows, CLV, and spreads and totals.
+
+**Checkpoints:** about 22 November, the slate report passes 50 games, so read the first verdict (does the
+market win when the model disagrees?). Code freeze a few days before the demo.
+
+---
+
 ## Where we are (re-planned 2026-11-01)
 
 **Built and verified:** contracts and schema, synthetic + real nflverse data (2018-2026), 4 MCP servers

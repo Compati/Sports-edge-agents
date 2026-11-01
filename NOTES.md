@@ -5,6 +5,28 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-05 (review) — Where the project stands, and what is weak
+
+**Size and health**: about 6,900 lines across 19 test files and 146 tests, CI green on every push, 26 commits, a scheduled cloud job collecting data. Real data flows end to end and live agent runs work.
+
+**Solid**
+- Data and leakage discipline: real nflverse data in its own database, synthetic data flagged and walled off, point-in-time features with leakage tests, point-in-time retrieval for injuries and news.
+- An honest negative result, reproducible (`model.gap_analysis`), and a product design that follows from it (market-anchored). The prospective slate log plus a cloud collector produce out-of-sample evidence without anyone running anything.
+- Traceability: every tool call is logged; picks must trace to calls; invented document ids are dropped.
+
+**Gaps and risks, most important first**
+1. **It is one agent, not a multi-agent system.** The README and PLAN promise an orchestrator delegating to Stats/Odds/Model/Context agents. What exists is a single Claude session with four tool servers. `AgentRequest`/`AgentResponse` in `contracts/agents.py` are unused, and `tool_calls.agent` is always "orchestrator". If the class grades "multi-agent", this is the largest scope gap. Decision needed (see plan).
+2. **No demo path.** Nothing runs offline or without a model login, there is no golden slate or recorded transcript, and the Streamlit "Run agents" button has never been used live. The guardrail has no end-to-end test with an injected fabricated number.
+3. **The app was built for synthetic data.** `app/main.py` defaults to `var/sea.duckdb`, shows no weekly report, and the Docker image has no way to authenticate (a container has no Claude Code login; it needs `ANTHROPIC_API_KEY`). The Docker build has never been tried.
+4. **README is stale**: still says "flags bets with positive EV", "NFL or NBA", pgvector/Postgres, nightly ingest, FastMCP. It contradicts the market-anchored design.
+5. **Only one price source.** Without the Odds API the product returns no picks, and CLV, line shopping, spreads and totals are unavailable. Blocked on a key.
+6. **Evidence is thin so far**: 28 snapshotted games (weeks 8-9), none graded yet. The report refuses a verdict under 50 games; at roughly 14 games a week that arrives around week 11 (about 22 November).
+7. **Smaller debt**: tables `features`, `predictions`, `model_versions`, `lessons` and the `embedding` column are unused; `implied_prob` reports `result_source: live`; `Pick.model_p` actually holds the market-anchored estimate; the guardrail checks numbers, not claims; NOTES.md is 540 lines and hard to scan; the contract review and staffing decisions in PLAN were never made.
+
+**Not verified**: Docker build, the Streamlit run button, the agent on a machine other than this one, any week of results.
+
+---
+
 ## 2026-11-05 — Scheduled refresh on GitHub Actions
 
 **What was done**
