@@ -11,6 +11,7 @@ from datetime import datetime
 
 from mcp.server.mcpserver import MCPServer
 
+from contracts.odds import american_to_decimal, devig_two_way
 from contracts.tools import (
     BacktestRequest,
     BacktestResponse,
@@ -18,6 +19,9 @@ from contracts.tools import (
     ModelInfoResponse,
     PredictRequest,
     PredictResponse,
+    ScanSlateRequest,
+    ScanSlateResponse,
+    SlateRow,
 )
 from contracts.types import Market
 from mcp_servers.common import Database, require_game, rows, source_of, tool_errors
@@ -59,6 +63,72 @@ def predict(db: Database, req: PredictRequest) -> PredictResponse:
             pred_margin=elo.pred_margin(home, away),
             result_source=source_of([game]),
         )
+
+
+def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
+    """Model vs market for every game of a week: best price per side, no-vig fair probability, EV."""
+    version = _resolve_version(req.model_version)
+    status_filter = "" if req.include_final else " AND status <> 'final'"
+    with db.session() as conn:
+        games = rows(
+            conn,
+            "SELECT game_id, home_team, away_team, kickoff, is_synthetic FROM games"
+            f" WHERE season = ? AND week = ?{status_filter} ORDER BY kickoff, game_id",
+            [req.season, req.week],
+        )
+        if not games:
+            kind = "" if req.include_final else "unplayed "
+            raise ValueError(f"No {kind}games for season {req.season} week {req.week}")
+        ids = [g["game_id"] for g in games]
+        if version == logreg.MODEL_VERSION:
+            probs = logreg.predict_games(conn, ids)
+        else:
+            probs = {
+                g["game_id"]: ratings_before(conn, g["kickoff"], req.season).home_win_prob(
+                    g["home_team"], g["away_team"])
+                for g in games
+            }
+        quotes = rows(
+            conn,
+            """SELECT o.game_id, o.book, o.side, o.price_american FROM odds o
+               WHERE o.market = 'moneyline' AND o.game_id IN (SELECT game_id FROM games
+                     WHERE season = ? AND week = ?)
+               QUALIFY row_number() OVER (PARTITION BY o.game_id, o.book, o.side
+                                          ORDER BY o.captured_at DESC) = 1""",
+            [req.season, req.week],
+        )
+    by_game: dict[str, dict[str, dict[str, int]]] = {}  # game -> book -> side -> price
+    for q in quotes:
+        by_game.setdefault(q["game_id"], {}).setdefault(q["book"], {})[q["side"]] = q["price_american"]
+
+    out, skipped = [], []
+    for g in games:
+        gid = g["game_id"]
+        books = {b: s for b, s in by_game.get(gid, {}).items() if "home" in s and "away" in s}
+        if gid not in probs:
+            skipped.append(f"{gid}: no model probability (not enough earlier-season history)")
+            continue
+        if not books:
+            skipped.append(f"{gid}: no two-sided moneyline")
+            continue
+        fair_home = sum(devig_two_way(s["home"], s["away"])[0] for s in books.values()) / len(books)
+        for side, model_p, fair_p in (("home", probs[gid], fair_home),
+                                      ("away", 1 - probs[gid], 1 - fair_home)):
+            book, price = max(((b, s[side]) for b, s in books.items()),
+                              key=lambda bp: american_to_decimal(bp[1]))
+            ev = model_p * (american_to_decimal(price) - 1) - (1 - model_p)
+            out.append(SlateRow(
+                game_id=gid, home_team=g["home_team"], away_team=g["away_team"],
+                kickoff=g["kickoff"], side=side, book=book, price_american=price,
+                model_p=model_p, fair_p=fair_p, edge=model_p - fair_p, ev=ev,
+                clears_threshold=ev >= req.ev_threshold,
+            ))
+    out.sort(key=lambda r: r.ev, reverse=True)
+    return ScanSlateResponse(
+        model_version=version, season=req.season, week=req.week, n_games=len(games),
+        n_scanned=len(games) - len(skipped), ev_threshold=req.ev_threshold,
+        rows=out[: req.limit], skipped=skipped, result_source=source_of(games),
+    )
 
 
 def backtest(db: Database, req: BacktestRequest) -> BacktestResponse:
@@ -106,6 +176,18 @@ def build_server(db: Database | None = None) -> MCPServer:
     @tool_errors
     def _predict(request: PredictRequest) -> PredictResponse:
         return predict(db, request)
+
+    @server.tool(
+        name="scan_slate",
+        description=(
+            "Rank every moneyline side of a week by model-vs-market EV (best price across books, "
+            "no-vig fair probability). Use it to find candidates across the whole slate; every "
+            "number in a pick can be copied from its rows."
+        ),
+    )
+    @tool_errors
+    def _scan(request: ScanSlateRequest) -> ScanSlateResponse:
+        return scan_slate(db, request)
 
     @server.tool(name="backtest", description="Walk-forward moneyline backtest: log loss, Brier, ROI with CI, CLV.")
     @tool_errors

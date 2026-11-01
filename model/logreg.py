@@ -77,6 +77,20 @@ def predict_game(
     return float(np.clip(_fit(train).predict_proba(x)[0, 1], PROB_FLOOR, 1 - PROB_FLOOR))
 
 
+def predict_games(conn: duckdb.DuckDBPyConnection, game_ids: list[str]) -> dict[str, float]:
+    """`predict_game` for many games in one feature pass. Games without enough history are omitted."""
+    feats = build_features(load_games(conn))
+    wanted = feats[feats.game_id.isin(game_ids)]
+    out: dict[str, float] = {}
+    for season, rows in wanted.groupby("season"):
+        train = feats[(feats.season < season) & feats.y.notna()]
+        if len(train) < MIN_TRAIN_GAMES or train.y.nunique() < 2:
+            continue
+        probs = np.clip(_fit(train).predict_proba(rows[FEATURES])[:, 1], PROB_FLOOR, 1 - PROB_FLOOR)
+        out.update(zip(rows.game_id, probs, strict=True))
+    return out
+
+
 def metrics(conn: duckdb.DuckDBPyConnection) -> dict[str, float]:
     """Walk-forward log loss and Brier over every finished test-season game (ties excluded)."""
     probs = walk_forward(conn)

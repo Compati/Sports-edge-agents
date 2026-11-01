@@ -4,7 +4,7 @@ from datetime import datetime
 import pytest
 from mcp.client import Client
 
-from contracts.odds import american_to_implied
+from contracts.odds import american_to_decimal, american_to_implied
 from contracts.tools import (
     TOOLS,
     BacktestRequest,
@@ -16,6 +16,7 @@ from contracts.tools import (
     ImpliedProbRequest,
     ModelInfoRequest,
     PredictRequest,
+    ScanSlateRequest,
 )
 from contracts.types import Market, ResultSource, Side
 from data.db import connect, init_schema
@@ -257,3 +258,57 @@ def test_missing_database_gives_actionable_error(tmp_path):
 
     res = asyncio.run(go())
     assert res.is_error and "python -m data.synthetic" in res.content[0].text
+
+
+# ---------------------------------------------------------------- scan_slate
+
+
+def test_scan_slate_ranks_by_ev_and_matches_predict(db):
+    r = model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=18, limit=50))
+    assert r.model_version == "logreg_v2" and r.n_games == r.n_scanned == 16 and not r.skipped
+    assert len(r.rows) == 32  # both sides of each game
+    evs = [x.ev for x in r.rows]
+    assert evs == sorted(evs, reverse=True)
+    for x in r.rows:
+        assert x.edge == pytest.approx(x.model_p - x.fair_p)
+        dec = american_to_decimal(x.price_american)
+        assert x.ev == pytest.approx(x.model_p * (dec - 1) - (1 - x.model_p))
+        assert x.clears_threshold == (x.ev >= r.ev_threshold)
+    top = r.rows[0]
+    p = model_srv.predict(db, PredictRequest(game_id=top.game_id)).home_win_prob
+    assert top.model_p == pytest.approx(p if top.side == "home" else 1 - p)  # same model as predict
+
+
+def test_scan_slate_best_price_and_limit(db):
+    r = model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=18, limit=3))
+    assert len(r.rows) == 3
+    x = r.rows[0]
+    with db.session() as conn:
+        prices = [p for (p,) in conn.execute(
+            "SELECT price_american FROM odds WHERE game_id = ? AND market = 'moneyline' AND side = ?"
+            " QUALIFY row_number() OVER (PARTITION BY book ORDER BY captured_at DESC) = 1",
+            [x.game_id, x.side]).fetchall()]  # latest quote per book
+    assert x.price_american == max(prices, key=american_to_decimal)
+
+
+def test_scan_slate_respects_final_games_and_errors(db):
+    with pytest.raises(ValueError, match="unplayed"):
+        model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=5))  # all played
+    replay = model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=5, include_final=True))
+    assert replay.n_games == 16
+    elo = model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=18, model_version="elo_v1"))
+    assert elo.model_version == "elo_v1" and elo.rows
+    first_season = model_srv.scan_slate(
+        db, ScanSlateRequest(season=2022, week=5, include_final=True))
+    assert first_season.n_scanned == 0 and len(first_season.skipped) == 16  # no history: skipped
+
+
+def test_predict_games_equals_predict_game(db):
+    from model import logreg
+
+    with db.session() as conn:
+        ids = [r[0] for r in conn.execute(
+            "SELECT game_id FROM games WHERE season = 2023 AND week IN (3, 12) LIMIT 8").fetchall()]
+        many = logreg.predict_games(conn, ids)
+        for gid in ids:
+            assert many[gid] == pytest.approx(logreg.predict_game(conn, gid))

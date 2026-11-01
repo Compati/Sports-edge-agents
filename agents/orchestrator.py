@@ -33,7 +33,9 @@ Use the stats, odds and model tools to compare model win probabilities with no-v
 probabilities. Rules:
 - Every number you state must come from a tool result in this conversation. Never guess or recall.
 - Tool arguments go under a "request" key.
-- Say plainly when the model shows no edge. Data may be synthetic; say so if result_source is fixture.
+- Say plainly when the model shows no edge. result_source 'fixture' means synthetic data (say so); 'cache' means real stored data.
+- For a question about a week or slate, start with scan_slate: it ranks every game by EV and each
+  row holds every number a pick needs. Draft picks only from rows with clears_threshold true.
 - Final output: a summary plus draft picks. For each pick copy price_american, model_p and fair_p
   exactly from tool results; model_p and fair_p are for the side picked (use 1 - p for away/under).
   Only list picks whose EV clears 3%; an empty list is a fine answer. Do not compute edge or EV.

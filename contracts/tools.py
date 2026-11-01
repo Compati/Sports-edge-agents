@@ -147,6 +147,43 @@ class PredictResponse(ToolResponse):
     pred_total: float | None = None
 
 
+class ScanSlateRequest(ToolRequest):
+    """Rank every moneyline side of a week's games by expected value."""
+
+    season: int
+    week: int
+    model_version: str | None = None  # default: latest
+    ev_threshold: float = 0.03
+    limit: int = Field(default=10, ge=1, le=50)
+    include_final: bool = False  # also scan games already played (for replays)
+
+
+class SlateRow(BaseModel):
+    game_id: str
+    home_team: str
+    away_team: str
+    kickoff: UtcDatetime | None = None
+    side: Side  # home or away (moneyline)
+    book: str  # book offering the best price for this side
+    price_american: int
+    model_p: float  # the model's win probability for THIS side
+    fair_p: float  # no-vig market probability for this side (mean over books quoting both sides)
+    edge: float  # model_p - fair_p
+    ev: float  # expected profit per unit at the best price
+    clears_threshold: bool
+
+
+class ScanSlateResponse(ToolResponse):
+    model_version: str
+    season: int
+    week: int
+    n_games: int  # games in the slate
+    n_scanned: int  # games with both a model probability and a two-sided moneyline
+    ev_threshold: float
+    rows: list[SlateRow]  # best EV first, at most `limit`
+    skipped: list[str] = Field(default_factory=list)  # game_id: reason
+
+
 class BacktestRequest(ToolRequest):
     model_version: str | None = None
     start_season: int
@@ -235,6 +272,7 @@ TOOLS: dict[str, ToolSpec] = {
         _spec("get_line_history", "odds", GetLineHistoryRequest, GetLineHistoryResponse),
         _spec("implied_prob", "odds", ImpliedProbRequest, ImpliedProbResponse),
         _spec("predict", "model", PredictRequest, PredictResponse),
+        _spec("scan_slate", "model", ScanSlateRequest, ScanSlateResponse),
         _spec("backtest", "model", BacktestRequest, BacktestResponse),
         _spec("model_info", "model", ModelInfoRequest, ModelInfoResponse),
         _spec("recall_lessons", "memory", RecallLessonsRequest, RecallLessonsResponse),

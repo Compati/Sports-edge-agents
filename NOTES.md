@@ -5,6 +5,28 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-02 — Slate-scan tool
+
+**What was done**
+- New model-mcp tool `scan_slate(season, week, model_version?, ev_threshold=0.03, limit=10, include_final=false)`: for every unplayed game of a week it takes the best moneyline price per side across books, the no-vig fair probability (mean over books quoting both sides) and the model's probability for that side, and returns rows ranked by EV with `edge`, `book`, `clears_threshold`, plus `n_games`, `n_scanned` and `skipped` (with reasons). 0.16 s for a 13-game slate. Every number a pick needs is in one row, so the guardrail traces a pick to a single call.
+- `logreg.predict_games`: one feature pass for many games (equal to `predict_game`, tested). Elo is also supported via `model_version="elo_v1"`.
+- Orchestrator prompt: start with `scan_slate` for week questions, draft picks only from rows that clear the threshold; `fixture` means synthetic, `cache` means real stored data.
+- Live run on week 8, 2026 (run d70adebc6f99): 13 games scanned, six sides cleared 3% EV, all six stored with traces and none dropped by the guardrail. The agent again reported the -13.6% backtest ROI (CI -20.8% to -5.9%) and called the picks more likely noise than value; it flagged PHI +210 (model 41.1% vs market 30.9%, EV +27.5%) as a likely model error.
+- 112 tests pass; ruff clean.
+
+**Known issues**
+- The largest "edges" are probably model mistakes, not value. PHI/WAS is the example; a backup QB that nflverse does not yet list (so `d_qb` is 0) is the first thing to check.
+- Moneyline only; spread and total scanning needs the margin model.
+- One book (nflverse) so "best price across books" is trivial until the Odds API is added.
+- `implied_prob` still reports `result_source: live` (it is pure maths).
+
+**Next steps**
+1. Investigate the large-gap games (QB data for upcoming games) and consider shrinking model probabilities toward the market.
+2. Odds API for real multi-book prices and CLV.
+3. Context/RAG server for injuries and news.
+
+---
+
 ## 2026-11-01 (night) — First live agent run, and three bugs it found
 
 **What was done**
