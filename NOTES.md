@@ -5,6 +5,34 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-05 — Scheduled refresh on GitHub Actions
+
+**What was done**
+- `.github/workflows/refresh.yml` runs `data.refresh` in the cloud on Thursday 23:00, Saturday 18:00 and Sunday 14:00 UTC (6 p.m. Thursday, 1 p.m. Saturday and 9 a.m. Sunday US Eastern after the clocks change; an hour later in summer), and on demand (`gh workflow run refresh.yml`). The runner rebuilds the reproducible data from nflverse (2018 onward), refreshes injuries and news, takes the pre-kickoff snapshot, and commits only what cannot be rebuilt to `collected/`. A failed refresh step fails the run (GitHub emails you) after the collected data is still saved.
+- `data/collect.py` moves the two append-only tables, news stories (`collected/news.csv`) and slate snapshots (`collected/slate_snapshots.csv`), in and out of the database as CSV. Export writes in key order and is byte-identical when nothing changed, so commits only appear when something is new. Import skips rows already present. Tested with quotes, commas, newlines, unicode, NULLs, synthetic rows and out-of-order inserts.
+- `data.refresh` gained `--from-season` (a fresh database needs `--from-season 2018`).
+- First verified run (manual dispatch): 1 min 49 s. It imported 168 stories and 56 snapshots, rebuilt 2,499 games, 4,998 team-stat rows and 4,552 injury documents, found 1 new story, added a 56-row snapshot, and committed `ecf6d78`. A local `data.collect import` then brought in the new rows.
+- 146 tests pass; ruff clean.
+
+**How to use**
+- You do nothing for collection. Before looking at results or running the agent locally: `git pull`, then `python -m data.collect import --db var/nfl.duckdb`, then `python -m data.refresh --db var/nfl.duckdb` if you want fresh nflverse data, and `python -m model.slate_report --db var/nfl.duckdb` after games are played.
+- Only the workflow commits to `collected/`. Do not export locally and commit, or the files will conflict. Local refresh runs still work; their extra snapshots stay in your database only.
+- Bot commits land on `main`, so `git pull` before you push your own work.
+
+**Known issues**
+- Scheduled runs can start some minutes late; the Sunday run leaves several hours before the earliest kickoff.
+- GitHub pauses scheduled workflows after 60 days without repository activity.
+- The runner uses about 2 minutes per run (about 25 minutes a month of the private-repo allowance).
+- GitHub warns that the checkout and setup-python actions run on Node 20, now forced to Node 24, and that `ubuntu-latest` moves to Ubuntu 26 in late 2026. Nothing broke; revisit if a run starts failing.
+- Cloud snapshots use the model fitted on the freshly rebuilt data, which equals the local one for the same inputs.
+
+**Next steps**
+1. Demo mode and the guardrail end-to-end test (PLAN priority 3).
+2. Odds API when a key is available: add it as a repository secret and a step in this workflow.
+3. Read the first weekly report once games have been played.
+
+---
+
 ## 2026-11-04 — Weekly refresh job and the prospective slate log
 
 **What was done**

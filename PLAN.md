@@ -23,7 +23,7 @@ labelled second opinion, and flags a bet only when a book's price beats the mark
 price source (nflverse) it returns no picks. README goal: a working demo; beating the market is a bonus.
 
 **Priorities, in order**
-1. ~~**Weekly refresh job**~~ DONE 2026-11-04 (`python -m data.refresh`; still to do: schedule it) (results, injuries, `injury_load`, news, grading). Every week missed loses
+1. ~~**Weekly refresh job**~~ DONE 2026-11-04 (`python -m data.refresh`; scheduled on GitHub Actions 2026-11-05: `.github/workflows/refresh.yml`, `data/collect.py`) (results, injuries, `injury_load`, news, grading). Every week missed loses
    news for good, and the demo needs current data.
 2. ~~**Prospective evaluation log**~~ DONE 2026-11-04 (`model.slate_log`, `model.slate_report`; evidence accrues weekly): each week, store `scan_slate` (market, model, gap, assessment) before
    kickoff, then grade it. This replaces "paper-trade picks" (there will be few picks) and tests the
