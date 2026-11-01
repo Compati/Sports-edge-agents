@@ -8,13 +8,13 @@ The README describes *what* we're building; this file tracks *what's left*.
 
 ---
 
-## Next session (planned 2026-11-05; demo 30 Nov, freeze 25 Nov)
+## Next session (planned 2026-11-01; demo 30 Nov, freeze 25 Nov)
 
 **Before anything else (10 minutes):** `git pull`, `python -m data.collect import --db var/nfl.duckdb`,
 `python -m data.refresh --db var/nfl.duckdb`, `python -m model.slate_report --db var/nfl.duckdb`. Week 8
 games will have been played, so this gives the first graded snapshots (still under the 50-game bar).
 
-**Decisions (answered 2026-11-05)**
+**Decisions (answered 2026-11-01)**
 1. Multi-agent is **required**: build real sub-agents. It is now the top engineering item.
 2. Demo is **Monday 30 November**. Code freeze **Wednesday 25 November**; 26-29 is buffer (US holiday on
    the 26th). That is about three weeks of build time, so scope is cut accordingly (see Schedule).
@@ -85,9 +85,9 @@ labelled second opinion, and flags a bet only when a book's price beats the mark
 price source (nflverse) it returns no picks. README goal: a working demo; beating the market is a bonus.
 
 **Priorities, in order**
-1. ~~**Weekly refresh job**~~ DONE 2026-11-04 (`python -m data.refresh`; scheduled on GitHub Actions 2026-11-05: `.github/workflows/refresh.yml`, `data/collect.py`) (results, injuries, `injury_load`, news, grading). Every week missed loses
+1. ~~**Weekly refresh job**~~ DONE 2026-11-01 (`python -m data.refresh`; scheduled on GitHub Actions 2026-11-01: `.github/workflows/refresh.yml`, `data/collect.py`) (results, injuries, `injury_load`, news, grading). Every week missed loses
    news for good, and the demo needs current data.
-2. ~~**Prospective evaluation log**~~ DONE 2026-11-04 (`model.slate_log`, `model.slate_report`; evidence accrues weekly): each week, store `scan_slate` (market, model, gap, assessment) before
+2. ~~**Prospective evaluation log**~~ DONE 2026-11-01 (`model.slate_log`, `model.slate_report`; evidence accrues weekly): each week, store `scan_slate` (market, model, gap, assessment) before
    kickoff, then grade it. This replaces "paper-trade picks" (there will be few picks) and tests the
    gap finding out of sample. It is also the Phase 4 weekly feedback report.
 3. **Demo mode**: frozen golden past slate, recorded agent transcript, offline run, "demo data" badge,
@@ -111,14 +111,14 @@ nightly scheduler beyond item 1.
   - Current odds: The Odds API free tier (500 credits/month), cached aggressively, 1–2 NFL pulls/day
   - Demo: frozen past-slate fixtures, no credits needed
   - Upgrade option: The Odds API $30 tier if we need line history for CLV (decide after the Week 4 data pull)
-- [x] Staffing: team of four, user doing most of the work for now (2026-11-05); owners per area not assigned
+- [x] Staffing: team of four, user doing most of the work for now (2026-11-01); owners per area not assigned
 - [~] Get The Odds API key and confirm free-tier terms (does it include historical NFL?) (user to do)
 
 ## Blocked / waiting on
-- Odds API key: the user is getting one (2026-11-05). Ingest starts the moment it exists.
+- Odds API key: the user is getting one (2026-11-01). Ingest starts the moment it exists.
 
 ## Parked items (now scheduled in the priorities above)
-- [x] (done 2026-11-04, `data/refresh.py`) **Weekly refresh job**: one command to update nflverse results, injuries, `injury_load`, news, then grade finished picks. Without it the data and the news archive go stale (news cannot be backfilled; every missed run is lost).
+- [x] (done 2026-11-01, `data/refresh.py`) **Weekly refresh job**: one command to update nflverse results, injuries, `injury_load`, news, then grade finished picks. Without it the data and the news archive go stale (news cannot be backfilled; every missed run is lost).
 - [ ] **Spread and total markets**: extend `predict`, `backtest` and `scan_slate` beyond moneyline (needs a margin model).
 - [ ] Odds API ingest (per-book prices, open lines, CLV): blocked on a key.
 
@@ -133,7 +133,7 @@ nightly scheduler beyond item 1.
 - [x] A Agent I/O (`contracts/agents.py`) and the validated `Pick` (`contracts/pick.py`) (done 2026-10-26, pending contract review)
 - [x] B Synthetic data generator `data/synthetic.py` (done 2026-10-27): 3 seasons x 18 weeks, 32 teams, team stats, QB logs, 2 books x open/close odds on 3 markets, RAG text, upcoming slate; deterministic by seed; `python -m data.synthetic`
 - [~] B Odds math: conversions, two-way vig removal and EV done in `contracts/odds.py` with tests; still to do: multi-way markets, alternative de-vig methods, odds-mcp wiring
-- [x] C Metric definitions: log loss, Brier, CLV, flat-stake ROI + bootstrap CI (`model/backtest.py`, market baseline added 2026-11-03); CLV empty on real data until the Odds API gives open lines
+- [x] C Metric definitions: log loss, Brier, CLV, flat-stake ROI + bootstrap CI (`model/backtest.py`, market baseline added 2026-11-01); CLV empty on real data until the Odds API gives open lines
 - [ ] ? `docs/CONTRIBUTING.md` and a one-page brief per area (what exists, what's stubbed, definition of done)
 - [ ] ? 45-minute contract review with everyone before code depends on the contracts
 
@@ -142,7 +142,7 @@ nightly scheduler beyond item 1.
 - [x] C Elo baseline `elo_v1` and logistic regression `logreg_v1` (`model/features.py`, `model/logreg.py`); `logreg_v3` (QB + injury burden) log loss 0.631; none beats the market close (0.610)
 - [~] C Walk-forward moneyline backtest done (`model/backtest.py`: log loss, Brier, ROI + bootstrap CI, CLV); spread/total markets still to do
 - [x] B Point-in-time feature pipeline (+ leakage test) (`model/features.py`, 2026-10-31)
-- [x] B RAG index: real nflverse injury reports (`data/injuries.py`, `rag/index.py`, context-mcp), TF-IDF retrieval, point-in-time (2026-11-02); news/embeddings still to do
+- [x] B RAG index: real nflverse injury reports (`data/injuries.py`, `rag/index.py`, context-mcp), TF-IDF retrieval, point-in-time (2026-10-31); news/embeddings still to do
 - [x] A Orchestrator (single session, live run verified 2026-11-01) + Stats/Odds/Model/Context agents; hand-offs and prompts
 - [~] A Guardrail: `agents/guardrail.py` checks picks against logged tool calls (done, tested); wired into the orchestrator via `agents/picks.py`, verified in a live run
 - [x] A Decision-log hooks: every run writes `agent_runs`, `tool_calls`, `picks` (`agents/decision_log.py`, verified live)

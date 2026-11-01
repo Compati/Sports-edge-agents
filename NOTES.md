@@ -5,7 +5,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-05 (review) — Where the project stands, and what is weak
+## 2026-11-01 01:36 — Where the project stands, and what is weak
 
 **Size and health**: about 6,900 lines across 19 test files and 146 tests, CI green on every push, 26 commits, a scheduled cloud job collecting data. Real data flows end to end and live agent runs work.
 
@@ -27,7 +27,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-05 — Scheduled refresh on GitHub Actions
+## 2026-11-01 01:31 — Scheduled refresh on GitHub Actions
 
 **What was done**
 - `.github/workflows/refresh.yml` runs `data.refresh` in the cloud on Thursday 23:00, Saturday 18:00 and Sunday 14:00 UTC (6 p.m. Thursday, 1 p.m. Saturday and 9 a.m. Sunday US Eastern after the clocks change; an hour later in summer), and on demand (`gh workflow run refresh.yml`). The runner rebuilds the reproducible data from nflverse (2018 onward), refreshes injuries and news, takes the pre-kickoff snapshot, and commits only what cannot be rebuilt to `collected/`. A failed refresh step fails the run (GitHub emails you) after the collected data is still saved.
@@ -55,7 +55,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-04 — Weekly refresh job and the prospective slate log
+## 2026-11-01 01:08 — Weekly refresh job and the prospective slate log
 
 **What was done**
 - `data/refresh.py`: `python -m data.refresh --db var/nfl.duckdb [--season 2026] [--only news,snapshot]` runs six steps in order, each isolated so one failing feed never blocks the rest: nflverse (results, odds, EPA, QBs), injury documents, injury load, news, grade picks, snapshot. It defaults to the season in progress (September to the following February), appends a summary to `var/refresh.log` and exits 1 if any step failed. First real run: all six ok in about 11 seconds, earlier seasons untouched.
@@ -80,7 +80,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-03 — Market-anchored reframe
+## 2026-11-01 00:58 — Market-anchored reframe
 
 **What was done**
 - `model/anchor.py` holds the policy: the system's probability for a side is `fair_p + MODEL_WEIGHT * (model_p - fair_p)` with `MODEL_WEIGHT = 0.0`, i.e. the market's no-vig probability. Each game is labelled `agrees` (|gap| < 3 points), `model_disagrees`, or `late_season_model_unreliable` (week 17+ and playoffs, where teams rest starters and the market prices it). Raise the weight only if `python -m model.gap_analysis` shows a model adding information beyond the price.
@@ -109,7 +109,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-02 (late) — Investigation: are the big model-vs-market gaps value or error?
+## 2026-10-31 23:49 — Investigation: are the big model-vs-market gaps value or error?
 
 **Answer: error.** Where the model and the market disagree, the market is right, and nothing we have adds information beyond the closing price. Reproduce with `python -m model.gap_analysis --db var/nfl.duckdb` (`model/gap_analysis.py`, 3 helper tests).
 
@@ -132,7 +132,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-02 (night) — Injury features (logreg_v3) and the news ingest
+## 2026-10-31 23:29 — Injury features (logreg_v3) and the news ingest
 
 **What was done**
 - `data/injury_load.py`: `python -m data.injury_load --db var/nfl.duckdb --start 2018 --end 2026` builds `game_injuries` (new table), one row per team per game: sum over the injury report of P(miss) (Out 1.0, Doubtful 0.75, Questionable 0.25) times the player's average snap share over his previous 6 games (strictly earlier weeks, from nflverse snap counts), split into `skill_load` (WR/TE/RB/FB), `ol_load` (T/G/C) and `def_load`, plus `n_out`. QBs are excluded (`d_qb` covers them). Players are matched by gsis-to-pfr id, then by name + team; an unmatched player (rookie) counts 0, which under-counts rather than invents. 4,998 rows. Weeks with no report yet (most of the rest of 2026) are 0, i.e. unknown.
@@ -174,7 +174,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-02 (later) — Context server and injury reports (RAG)
+## 2026-10-31 22:59 — Context server and injury reports (RAG)
 
 **What was done**
 - `data/injuries.py`: `python -m data.injuries --db var/nfl.duckdb --start 2018 --end 2026` turns nflverse injury reports into `rag_docs` (kind `injury`), one document per team per week (4,552 documents). Players listed Out / Doubtful / Questionable by position and injury; the title flags a quarterback (e.g. `PHI injuries, 2018 week 1: 3 out | QB OUT: Carson Wentz`). Each document carries the `game_id` of that team's game. Rerun replaces injury documents for the loaded seasons; synthetic documents are untouched.
@@ -200,7 +200,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-02 — Slate-scan tool
+## 2026-10-31 22:40 — Slate-scan tool
 
 **What was done**
 - New model-mcp tool `scan_slate(season, week, model_version?, ev_threshold=0.03, limit=10, include_final=false)`: for every unplayed game of a week it takes the best moneyline price per side across books, the no-vig fair probability (mean over books quoting both sides) and the model's probability for that side, and returns rows ranked by EV with `edge`, `book`, `clears_threshold`, plus `n_games`, `n_scanned` and `skipped` (with reasons). 0.16 s for a 13-game slate. Every number a pick needs is in one row, so the guardrail traces a pick to a single call.
@@ -222,7 +222,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-01 (night) — First live agent run, and three bugs it found
+## 2026-10-31 22:32 — First live agent run, and three bugs it found
 
 **What was done**
 - Live run on `var/nfl.duckdb` works end to end (Claude Code login): the orchestrator called the odds, model and math tools, the hooks logged every call to `tool_calls` (with `result_source`), structured output validated, picks were traced, guardrail-checked and stored in `picks`, and the answer carried honest caveats. ~1 minute per run.
@@ -247,7 +247,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-01 (later) — logreg_v2 served by model-mcp
+## 2026-10-31 15:56 — logreg_v2 served by model-mcp
 
 **What was done**
 - `mcp_servers/model.py` now serves `logreg_v2` (the default when no `model_version` is given) and `elo_v1`. `VERSIONS` lists them; add new models there.
@@ -272,7 +272,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-01 — Starting-QB feature
+## 2026-10-31 15:32 — Starting-QB feature
 
 **What was done**
 - New table `game_qbs` (game, team, starting QB id/name) in `contracts/schema.sql`; `data/nflverse.py` fills it from the schedule's `home_qb_id` / `away_qb_id` (4,726 rows, 151 QBs). Rerun `python -m data.nflverse` to refresh.
@@ -306,7 +306,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-10-31 (night) — Point-in-time features and logistic regression
+## 2026-10-31 15:20 — Point-in-time features and logistic regression
 
 **What was done**
 - `model/features.py`: one pass over games in kickoff order; each game's features come from state built only from earlier games, then its own result is added. Features (home minus away): Elo log-odds, exponentially weighted offensive EPA, EPA allowed, point margin, rest days, playoff flag. Averages shrink by half between seasons.
@@ -342,7 +342,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-10-31 (evening) — Real data from nflverse
+## 2026-10-31 14:57 — Real data from nflverse
 
 **What was done**
 - `data/nflverse.py`: `python -m data.nflverse --db var/nfl.duckdb --start 2018 --end 2026` loads schedules/results, team stats (points, rest, yards, turnovers, offensive EPA per play; defensive EPA is the opponent's offensive EPA), QB game logs, odds and the team `name_map`. About 20 seconds. A rerun replaces nflverse rows for the loaded seasons in one transaction and leaves synthetic rows, other odds sources and the decision log alone.
@@ -374,7 +374,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-10-31 (later) — Grading job and Streamlit shell
+## 2026-10-31 14:51 — Grading job and Streamlit shell
 
 **What was done**
 - `model/grading.py`: `python -m model.grading` fills `pick_outcomes` for picks on final games: win/loss/push at the pick's line (moneyline, spread, total), flat 1-unit profit, closing line and best closing price, and CLV (mean no-vig closing probability across books minus implied probability at pick time). CLV is left empty for spread/total when the closing line differs from the pick's line. Re-running grades nothing twice.
@@ -392,7 +392,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-10-31 — Orchestrator and decision log (uncommitted)
+## 2026-10-31 14:50 — Orchestrator and decision log
 
 **What was done**
 - `agents/decision_log.py`: `DecisionLog` writes `agent_runs` and `tool_calls`. Each write opens and closes its own connection, because the MCP servers hold read-only connections in other processes and DuckDB does not allow a writer and readers on one file together.
