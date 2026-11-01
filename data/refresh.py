@@ -12,7 +12,9 @@ Run the same day each week and again before each slate (e.g. Thursday and Sunday
 archive and the pre-kickoff snapshots only exist if this has run. A summary line is appended to
 `var/refresh.log`; the exit code is 1 if any step failed.
 
-Run:  python -m data.refresh --db var/nfl.duckdb [--season 2026] [--only news,snapshot]
+Run:  python -m data.refresh --db var/nfl.duckdb [--season 2026] [--from-season 2018] [--only news,snapshot]
+
+The scheduled GitHub Actions run (.github/workflows/refresh.yml) does this for you; see data/collect.py.
 """
 from __future__ import annotations
 
@@ -55,13 +57,17 @@ def run_steps(steps: list[tuple[str, Callable[[], str]]]) -> list[StepResult]:
     return results
 
 
-def default_steps(db: str | None, season: int) -> list[tuple[str, Callable[[], str]]]:
+def default_steps(
+    db: str | None, season: int, first_season: int | None = None
+) -> list[tuple[str, Callable[[], str]]]:
+    """Steps for `first_season`..`season` (just `season` by default; a fresh database needs 2018 on)."""
+    first = first_season or season
     shared: dict = {}
 
     def nflverse() -> str:
         from data import nflverse as nv
 
-        sched, pbp, weekly = nv.fetch(season, season)
+        sched, pbp, weekly = nv.fetch(first, season)
         conn = connect(db)
         try:
             init_schema(conn)
@@ -72,7 +78,7 @@ def default_steps(db: str | None, season: int) -> list[tuple[str, Callable[[], s
     def injuries() -> str:
         from data import injuries as inj
 
-        shared["inj"] = inj.fetch(season, season)
+        shared["inj"] = inj.fetch(first, season)
         conn = connect(db)
         try:
             init_schema(conn)
@@ -88,14 +94,14 @@ def default_steps(db: str | None, season: int) -> list[tuple[str, Callable[[], s
 
         inj = shared.get("inj")
         if inj is None:
-            inj = fetch_injuries(season, season)
-        snaps = il.fetch_snaps(season - 1, season)  # one earlier season so week 1 has history
+            inj = fetch_injuries(first, season)
+        snaps = il.fetch_snaps(first - 1, season)  # one earlier season so week 1 has history
         conn = connect(db)
         try:
             init_schema(conn)
             games = conn.execute(
                 "SELECT game_id, season, week, home_team, away_team FROM games"
-                " WHERE NOT is_synthetic AND season = ?", [season]).df()
+                " WHERE NOT is_synthetic AND season BETWEEN ? AND ?", [first, season]).df()
             return f"{il.load(conn, il.build_load(inj, snaps, nfl.import_ids(), games)):,} rows"
         finally:
             conn.close()
@@ -141,10 +147,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=None)
     ap.add_argument("--season", type=int, default=None)
+    ap.add_argument("--from-season", type=int, default=None,
+                    help="rebuild from this season (a fresh database needs 2018)")
     ap.add_argument("--only", default=None, help="comma-separated step names")
     args = ap.parse_args()
     season = args.season or current_season()
-    steps = default_steps(args.db, season)
+    steps = default_steps(args.db, season, args.from_season)
     if args.only:
         wanted = set(args.only.split(","))
         unknown = wanted - {n for n, _ in steps}

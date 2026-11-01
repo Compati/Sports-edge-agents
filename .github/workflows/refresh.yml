@@ -1,0 +1,57 @@
+name: Refresh data
+
+# Rebuilds the reproducible data from nflverse, collects what cannot be rebuilt (news stories and
+# pre-kickoff slate snapshots) and commits it to collected/. Locally: git pull, then
+#   python -m data.collect import --db var/nfl.duckdb
+# Times are UTC (US Eastern is UTC-4 until early November, UTC-5 after):
+#   Thu 23:00 = evening before the Thursday-night game, Sat 18:00 = backstop,
+#   Sun 14:00 = before the 1 p.m. ET kickoffs (final injury designations are out).
+on:
+  schedule:
+    - cron: "0 23 * * 4"
+    - cron: "0 18 * * 6"
+    - cron: "0 14 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Load previously collected news and snapshots
+        run: python -m data.collect import --db var/ci.duckdb
+      - name: Refresh (nflverse, injuries, news, snapshot)
+        id: refresh
+        continue-on-error: true
+        run: python -m data.refresh --db var/ci.duckdb --from-season 2018
+      - name: Export collected data
+        run: python -m data.collect export --db var/ci.duckdb
+      - name: Commit collected data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add collected
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Collected data $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
+      - name: Fail the run if a refresh step failed
+        if: steps.refresh.outcome == 'failure'
+        run: |
+          echo "A refresh step failed; see the Refresh step above." >&2
+          exit 1

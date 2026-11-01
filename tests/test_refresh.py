@@ -78,3 +78,11 @@ def test_report_uses_the_last_pre_kickoff_snapshot_and_skips_synthetic():
     expected = sum(-math.log(0.6 if won else 0.4) for *_, won in played) / 2
     assert rep["n_games"] == 2 and rep["market_log_loss"] == pytest.approx(expected)
     assert not rep["enough_games"] and "too few to draw a conclusion" in format_report(evaluate(conn))
+
+
+def test_default_steps_cover_a_range_of_seasons_without_running_them():
+    from data.refresh import default_steps
+
+    names = [n for n, _ in default_steps(None, 2026, 2018)]
+    assert names == ["nflverse", "injuries", "injury_load", "news", "grade", "snapshot"]
+    assert [n for n, _ in default_steps(None, 2026)] == names  # single-season default still works
