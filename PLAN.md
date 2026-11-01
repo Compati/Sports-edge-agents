@@ -8,21 +8,45 @@ The README describes *what* we're building; this file tracks *what's left*.
 
 ---
 
-## Next session (planned 2026-11-05)
+## Next session (planned 2026-11-05; demo 30 Nov, freeze 25 Nov)
 
 **Before anything else (10 minutes):** `git pull`, `python -m data.collect import --db var/nfl.duckdb`,
 `python -m data.refresh --db var/nfl.duckdb`, `python -m model.slate_report --db var/nfl.duckdb`. Week 8
 games will have been played, so this gives the first graded snapshots (still under the 50-game bar).
 
-**Decisions to make first (answers shape the work)**
-1. Is "multi-agent" a graded requirement? If yes, build real sub-agents (item 1). If not, document the
-   single-agent design in the README and skip it.
-2. When is the demo? (README assumed week 6, about 7 December.)
-3. Can you get an Odds API key (free tier, 500 credits a month)? It unlocks picks, CLV and spreads.
-4. Solo or a team of four? It decides whether the contract review and staffing items are dropped.
+**Decisions (answered 2026-11-05)**
+1. Multi-agent is **required**: build real sub-agents. It is now the top engineering item.
+2. Demo is **Monday 30 November**. Code freeze **Wednesday 25 November**; 26-29 is buffer (US holiday on
+   the 26th). That is about three weeks of build time, so scope is cut accordingly (see Schedule).
+3. The **Odds API key** will be obtained by the user. It unlocks multi-book prices, line shopping, closing
+   line value and the only realistic source of picks.
+4. **Team of four, but the user is doing most of the work.** Keep tasks small and well documented so
+   teammates can take pieces (see "Hand to teammates").
+
+**Schedule (freeze 25 Nov, demo 30 Nov)**
+- **Week of 2 Nov:** sync and first graded week; sub-agents (item 1); Odds API key and ingest the moment it
+  exists (it is a new step in `data.refresh` and the cloud workflow).
+- **Week of 9 Nov:** demo mode and the guardrail end-to-end test (item 2); app on the real database with
+  the weekly report tab; Docker build check (item 3).
+- **Week of 16 Nov:** multi-book scan, line shopping, CLV (needs the key); README and notes cleanup
+  (item 4); first read of the slate report once it passes 50 games (about 22 Nov).
+- **23-25 Nov:** freeze work only: rehearsal on the golden slate, backup video, bug fixes. No new features
+  after the 25th.
+
+**Cut to fit three weeks:** spread and total markets, model improvements (late-season feature, opponent
+adjustment), the memory tool and lessons, embeddings. They stay in the parked list for after the demo.
+
+**Hand to teammates (small, independent, no deep context needed)**
+- Sign up for the Odds API, confirm the free tier covers NFL, put the key in `.env` and add it as the GitHub
+  repository secret `ODDS_API_KEY` (Settings, Secrets and variables, Actions).
+- Slides and the write-up: the material is in NOTES.md (gap analysis, design, results) and the README once
+  rewritten. The honest-negative-result story is the core of the talk.
+- Run the app from a fresh clone on another machine and report what breaks; try the Docker image.
+- Demo rehearsal and a screen-recorded backup video once demo mode exists.
+- Review the rewritten README for accuracy; do the 45-minute contract review (or formally drop it).
 
 **Work, in order**
-1. **Sub-agents (if required).** Use the Agent SDK's `agents=` definitions: a market/odds analyst, a model
+1. **Sub-agents (required).** Use the Agent SDK's `agents=` definitions: a market/odds analyst, a model
    analyst and a context analyst, with the orchestrator delegating and combining. Log which agent made
    each tool call (`tool_calls.agent`), keep the guardrail and pick tracing unchanged. Done when a live
    run shows delegations, the log attributes calls, and tests cover the attribution.
@@ -87,11 +111,11 @@ nightly scheduler beyond item 1.
   - Current odds: The Odds API free tier (500 credits/month), cached aggressively, 1–2 NFL pulls/day
   - Demo: frozen past-slate fixtures, no credits needed
   - Upgrade option: The Odds API $30 tier if we need line history for CLV (decide after the Week 4 data pull)
-- [ ] Staffing variant (A / B / C above) and the owner for each area
-- [ ] Get The Odds API key and confirm free-tier terms (does it include historical NFL?)
+- [x] Staffing: team of four, user doing most of the work for now (2026-11-05); owners per area not assigned
+- [~] Get The Odds API key and confirm free-tier terms (does it include historical NFL?) (user to do)
 
 ## Blocked / waiting on
-- Odds API key (for the Odds API ingest below).
+- Odds API key: the user is getting one (2026-11-05). Ingest starts the moment it exists.
 
 ## Parked items (now scheduled in the priorities above)
 - [x] (done 2026-11-04, `data/refresh.py`) **Weekly refresh job**: one command to update nflverse results, injuries, `injury_load`, news, then grade finished picks. Without it the data and the news archive go stale (news cannot be backfilled; every missed run is lost).
