@@ -264,20 +264,36 @@ def test_missing_database_gives_actionable_error(tmp_path):
 # ---------------------------------------------------------------- scan_slate
 
 
-def test_scan_slate_ranks_by_ev_and_matches_predict(db):
+def test_scan_slate_is_market_anchored_and_ranked_by_line_shopping_value(db):
     r = model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=18, limit=50))
     assert r.model_version == "logreg_v3" and r.n_games == r.n_scanned == 16 and not r.skipped
     assert len(r.rows) == 32  # both sides of each game
     evs = [x.ev for x in r.rows]
     assert evs == sorted(evs, reverse=True)
     for x in r.rows:
-        assert x.edge == pytest.approx(x.model_p - x.fair_p)
         dec = american_to_decimal(x.price_american)
-        assert x.ev == pytest.approx(x.model_p * (dec - 1) - (1 - x.model_p))
+        assert x.estimate_p == pytest.approx(x.fair_p)  # MODEL_WEIGHT is 0: the market is the estimate
+        assert x.edge == pytest.approx(0) and x.gap == pytest.approx(x.model_p - x.fair_p)
+        assert x.ev == pytest.approx(x.fair_p * (dec - 1) - (1 - x.fair_p))  # price vs the consensus
+        assert x.ev_if_model_right == pytest.approx(x.model_p * (dec - 1) - (1 - x.model_p))
+        assert x.assessment == "late_season_model_unreliable"  # week 18
         assert x.clears_threshold == (x.ev >= r.ev_threshold)
     top = r.rows[0]
     p = model_srv.predict(db, PredictRequest(game_id=top.game_id)).home_win_prob
     assert top.model_p == pytest.approx(p if top.side == "home" else 1 - p)  # same model as predict
+
+
+def test_scan_slate_flags_disagreements_in_regular_season(db):
+    r = model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=5, include_final=True, limit=50))
+    kinds = {x.assessment for x in r.rows}
+    assert kinds <= {"agrees", "model_disagrees"}
+    for x in r.rows:
+        assert (x.assessment == "agrees") == (abs(x.gap) < 0.03)
+
+
+def test_backtest_reports_the_market_bar_to_beat(db):
+    r = model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023))
+    assert r.market_log_loss is not None and 0 < r.market_log_loss < 0.8
 
 
 def test_scan_slate_best_price_and_limit(db):

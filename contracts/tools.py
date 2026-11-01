@@ -159,6 +159,8 @@ class ScanSlateRequest(ToolRequest):
 
 
 class SlateRow(BaseModel):
+    """One side of one game. The system's probability is the market's (see model/anchor.py)."""
+
     game_id: str
     home_team: str
     away_team: str
@@ -166,11 +168,15 @@ class SlateRow(BaseModel):
     side: Side  # home or away (moneyline)
     book: str  # book offering the best price for this side
     price_american: int
-    model_p: float  # the model's win probability for THIS side
     fair_p: float  # no-vig market probability for this side (mean over books quoting both sides)
-    edge: float  # model_p - fair_p
-    ev: float  # expected profit per unit at the best price
-    clears_threshold: bool
+    model_p: float  # the raw model's win probability for THIS side: a second opinion, not the estimate
+    gap: float  # model_p - fair_p
+    assessment: str  # agrees | model_disagrees | late_season_model_unreliable
+    estimate_p: float  # the system's probability: fair_p + MODEL_WEIGHT * gap (equals fair_p today)
+    edge: float  # estimate_p - fair_p
+    ev: float  # expected profit per unit at the best price, using estimate_p: the line-shopping value
+    ev_if_model_right: float  # same, using the raw model_p; informational only, history says do not trust it
+    clears_threshold: bool  # ev >= ev_threshold
 
 
 class ScanSlateResponse(ToolResponse):
@@ -180,7 +186,7 @@ class ScanSlateResponse(ToolResponse):
     n_games: int  # games in the slate
     n_scanned: int  # games with both a model probability and a two-sided moneyline
     ev_threshold: float
-    rows: list[SlateRow]  # best EV first, at most `limit`
+    rows: list[SlateRow]  # best ev (market-anchored) first, at most `limit`
     skipped: list[str] = Field(default_factory=list)  # game_id: reason
 
 
@@ -198,6 +204,7 @@ class BacktestResponse(ToolResponse):
     n_bets: int
     log_loss: float
     brier: float
+    market_log_loss: float | None = None  # de-vigged closing line on the same games: the bar to beat
     roi: float  # flat 1-unit stake
     roi_ci_low: float
     roi_ci_high: float

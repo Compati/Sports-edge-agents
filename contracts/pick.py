@@ -19,6 +19,8 @@ class Pick(BaseModel):
     side: Side
     line: float | None = None
     price_american: int
+    # The probability the system stands behind: the market-anchored estimate (model/anchor.py),
+    # not the raw model output. The column name is kept for the database.
     model_p: float = Field(gt=0, lt=1)
     fair_p: float = Field(gt=0, lt=1)
     edge: float

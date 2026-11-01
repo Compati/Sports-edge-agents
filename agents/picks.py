@@ -1,6 +1,6 @@
 """Turn the model's draft picks into validated, guardrail-checked, stored Picks.
 
-The LLM supplies only what it read from tools (game, market, side, line, price, model_p, fair_p)
+The LLM supplies only what it read from tools (game, market, side, line, price, estimate_p, fair_p)
 plus reasoning. Code computes edge and EV, attaches trace_call_ids by finding the logged calls
 whose results contain those numbers, and drops anything that fails Pick validation or the guardrail.
 """
@@ -27,7 +27,7 @@ class DraftPick(BaseModel):
     side: str
     line: float | None = None
     price_american: int
-    model_p: float  # probability the picked side wins, as returned by predict
+    estimate_p: float  # the system's probability for the picked side (scan_slate `estimate_p`)
     fair_p: float  # no-vig probability of the picked side
     reasoning: str
     context_doc_ids: list[str] = Field(default_factory=list)  # doc_ids from context tools
@@ -46,7 +46,7 @@ def _has(numbers: list[float], value: float) -> bool:
 def _trace(draft: DraftPick, calls: dict[str, dict]) -> list[str]:
     """Successful calls that carry one of the pick's numbers.
 
-    model_p and price must come from a call that names the game. fair_p may come from any call:
+    estimate_p and price must come from a call that names the game. fair_p may come from any call:
     it is usually the output of the odds math tool (`implied_prob`), which takes prices, not games.
     """
     ids = []
@@ -56,7 +56,7 @@ def _trace(draft: DraftPick, calls: dict[str, dict]) -> list[str]:
         nums = numbers_in(c["result"])
         about_game = draft.game_id in c["result"]
         if _has(nums, draft.fair_p) or (
-            about_game and (_has(nums, draft.model_p) or _has(nums, draft.price_american))
+            about_game and (_has(nums, draft.estimate_p) or _has(nums, draft.price_american))
         ):
             ids.append(cid)
     return ids
@@ -82,8 +82,8 @@ def build_picks(
         try:
             pick = Pick(
                 run_id=run_id, game_id=d.game_id, market=d.market, side=d.side, line=d.line,
-                price_american=d.price_american, model_p=d.model_p, fair_p=d.fair_p,
-                edge=d.model_p - d.fair_p, ev=expected_value(d.model_p, d.price_american),
+                price_american=d.price_american, model_p=d.estimate_p, fair_p=d.fair_p,
+                edge=d.estimate_p - d.fair_p, ev=expected_value(d.estimate_p, d.price_american),
                 threshold=threshold, reasoning=d.reasoning, trace_call_ids=_trace(d, calls) or [""],
                 context_doc_ids=[i for i in d.context_doc_ids if _retrieved(i, calls)],
                 model_version=model_version, created_at=datetime.now(UTC).replace(tzinfo=None),

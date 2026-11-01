@@ -104,6 +104,7 @@ def run_backtest(
     else:
         roi = lo = hi = 0.0
 
+    market_ll = _market_log_loss(games, by_game)
     all_synth = all(g[3] for g in games)
     return BacktestResponse(
         model_version=model_version,
@@ -111,9 +112,27 @@ def run_backtest(
         n_bets=len(profits),
         log_loss=float(np.mean(ll)),
         brier=float(np.mean(br)),
+        market_log_loss=market_ll,
         roi=roi,
         roi_ci_low=lo,
         roi_ci_high=hi,
         avg_clv=float(np.mean(clvs)) if clvs else None,
         result_source=ResultSource.FIXTURE if all_synth else ResultSource.CACHE,
     )
+
+
+def _market_log_loss(games: list[tuple], by_game: dict) -> float | None:
+    """Log loss of the de-vigged closing moneyline (mean over books) on the games that have one."""
+    losses = []
+    for gid, hs, as_, _syn in games:
+        if hs == as_:
+            continue
+        fair = []
+        for b in by_game.get(gid, {}).values():
+            if "close" in b.get("home", {}) and "close" in b.get("away", {}):
+                fair.append(devig_two_way(b["home"]["close"], b["away"]["close"])[0])
+        if fair:
+            p = sum(fair) / len(fair)
+            y = 1.0 if hs > as_ else 0.0
+            losses.append(-(y * math.log(p) + (1 - y) * math.log(1 - p)))
+    return float(np.mean(losses)) if losses else None

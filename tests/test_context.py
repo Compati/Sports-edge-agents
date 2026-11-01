@@ -113,7 +113,7 @@ def test_picks_only_cite_documents_the_run_actually_retrieved(tmp_path):
         log.tool_started(cid, "t", {})
         log.tool_finished(run_id, cid, [{"type": "text", "text": str(res).replace("'", '"')}])
     draft = DraftAnswer(summary="s", picks=[DraftPick(
-        game_id="G1", market="moneyline", side="away", price_american=150, model_p=0.6, fair_p=0.45,
+        game_id="G1", market="moneyline", side="away", price_american=150, estimate_p=0.6, fair_p=0.45,
         reasoning="r", context_doc_ids=["inj:2024:05:LV", "inj:1999:01:ZZZ"])])
     picks, rejected = build_picks(draft, run_id, db)
     assert not rejected and picks[0].context_doc_ids == ["inj:2024:05:LV"]  # invented id dropped

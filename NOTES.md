@@ -5,6 +5,35 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-03 — Market-anchored reframe
+
+**What was done**
+- `model/anchor.py` holds the policy: the system's probability for a side is `fair_p + MODEL_WEIGHT * (model_p - fair_p)` with `MODEL_WEIGHT = 0.0`, i.e. the market's no-vig probability. Each game is labelled `agrees` (|gap| < 3 points), `model_disagrees`, or `late_season_model_unreliable` (week 17+ and playoffs, where teams rest starters and the market prices it). Raise the weight only if `python -m model.gap_analysis` shows a model adding information beyond the price.
+- `scan_slate` rows now carry `fair_p` (market), `model_p` (second opinion), `gap`, `assessment`, `estimate_p`, `edge`, `ev` and `ev_if_model_right`. `ev` is the best price against the market estimate, so it only turns positive when a book beats the consensus (line shopping); rows are ranked by it and `clears_threshold` uses it. The old model-based EV survives as `ev_if_model_right`, informational only.
+- A pick stores the market-anchored estimate in `Pick.model_p` (column name kept for the database; documented in `contracts/pick.py`). `DraftPick.model_p` became `estimate_p`; the guardrail still checks it appears in a cited tool result.
+- `backtest` now returns `market_log_loss` (de-vigged closing line on the same games), the bar to beat. Real data: model 0.6296, market 0.6070 over 1,693 games.
+- The agent prompt was rewritten: report the market first, treat `model_p` gaps as probable model error, pick only rows that clear the threshold (rare with one book), always compare model and market log loss, use injuries/news to explain disagreements and never to override the market.
+- App label "Model vs fair" is now "Our estimate / market".
+- 137 tests pass; ruff clean. New tests: anchor policy, anchored scan rows, disagreement flag, `market_log_loss`.
+
+**Live result (week 8, 2026)**: the agent summarised the slate by market probability and price, listed the largest model gaps (LA over LAC 0.80 vs 0.70, BUF 0.67 vs 0.60, ATL, LV) as probable model error with the injury and news context that may explain them, noted the model is worse than the market (0.6296 vs 0.6070), and recommended passing on every moneyline. No picks, 6 tool calls (scan_slate, 4 x get_game_context, backtest).
+
+**Decisions made**
+- With one book the product will normally return no picks. That is the honest output until a second source of prices (Odds API, parked) enables line shopping.
+- The model, features and gap analysis are untouched, so improving the model (late-season rest/clinch feature first, opponent-adjusted EPA, weather) stays possible; promotion is by `MODEL_WEIGHT` once the gap analysis supports it.
+
+**Known issues**
+- The agent checked injury and news context for four of 13 games; the prompt asks for every game it discusses, but it chose to limit itself.
+- The guardrail checks that numbers trace to tool calls, not that the reasoning is sound.
+- Old `picks` rows in `var/nfl.duckdb` from earlier runs used the model-based `model_p`; they are test data.
+
+**Next steps**
+1. Parked list in PLAN.md: weekly refresh job, spread and total markets, Odds API ingest (needs a key).
+2. Model improvement ideas (late-season rest/clinch, opponent adjustment) judged by `model.gap_analysis`.
+3. Guardrail end-to-end test and demo mode.
+
+---
+
 ## 2026-11-02 (late) — Investigation: are the big model-vs-market gaps value or error?
 
 **Answer: error.** Where the model and the market disagree, the market is right, and nothing we have adds information beyond the closing price. Reproduce with `python -m model.gap_analysis --db var/nfl.duckdb` (`model/gap_analysis.py`, 3 helper tests).

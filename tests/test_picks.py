@@ -21,7 +21,7 @@ def _setup(tmp_path):
 
 def _draft(**kw):
     base = dict(game_id="G1", market="moneyline", side="away", price_american=150,
-                model_p=0.60, fair_p=0.45, reasoning="r")
+                estimate_p=0.60, fair_p=0.45, reasoning="r")
     base.update(kw)
     return DraftAnswer(summary="s", picks=[DraftPick(**base)])
 
@@ -38,8 +38,8 @@ def test_away_pick_traces_via_complements_and_is_stored(tmp_path):
 
 def test_fabricated_and_sub_threshold_picks_dropped(tmp_path):
     db, run_id = _setup(tmp_path)
-    fake = _draft(model_p=0.75)  # never returned by a tool
+    fake = _draft(estimate_p=0.75)  # never returned by a tool
     assert build_picks(fake, run_id, db)[0] == []
-    low = _draft(model_p=0.41, fair_p=0.40)  # EV below threshold (and untraceable)
+    low = _draft(estimate_p=0.41, fair_p=0.40)  # EV below threshold (and untraceable)
     picks, rejected = build_picks(low, run_id, db)
     assert picks == [] and rejected

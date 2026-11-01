@@ -25,7 +25,7 @@ from contracts.tools import (
 )
 from contracts.types import Market
 from mcp_servers.common import Database, require_game, rows, source_of, tool_errors
-from model import logreg
+from model import anchor, logreg
 from model.backtest import run_backtest
 from model.elo import MODEL_VERSION as ELO_VERSION
 from model.elo import ratings_before
@@ -73,7 +73,7 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
     with db.session() as conn:
         games = rows(
             conn,
-            "SELECT game_id, home_team, away_team, kickoff, is_synthetic FROM games"
+            "SELECT game_id, home_team, away_team, kickoff, week, game_type, is_synthetic FROM games"
             f" WHERE season = ? AND week = ?{status_filter} ORDER BY kickoff, game_id",
             [req.season, req.week],
         )
@@ -117,11 +117,17 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
                                       ("away", 1 - probs[gid], 1 - fair_home)):
             book, price = max(((b, s[side]) for b, s in books.items()),
                               key=lambda bp: american_to_decimal(bp[1]))
-            ev = model_p * (american_to_decimal(price) - 1) - (1 - model_p)
+            kind = anchor.assessment(fair_p, model_p, g["week"], g["game_type"])
+            weight = 0.0 if kind == anchor.LATE_SEASON else anchor.MODEL_WEIGHT
+            est = anchor.estimate(fair_p, model_p, weight)
+            dec = american_to_decimal(price)
+            ev = est * (dec - 1) - (1 - est)
             out.append(SlateRow(
                 game_id=gid, home_team=g["home_team"], away_team=g["away_team"],
                 kickoff=g["kickoff"], side=side, book=book, price_american=price,
-                model_p=model_p, fair_p=fair_p, edge=model_p - fair_p, ev=ev,
+                fair_p=fair_p, model_p=model_p, gap=model_p - fair_p, assessment=kind,
+                estimate_p=est, edge=est - fair_p, ev=ev,
+                ev_if_model_right=model_p * (dec - 1) - (1 - model_p),
                 clears_threshold=ev >= req.ev_threshold,
             ))
     out.sort(key=lambda r: r.ev, reverse=True)
@@ -182,9 +188,11 @@ def build_server(db: Database | None = None) -> MCPServer:
     @server.tool(
         name="scan_slate",
         description=(
-            "Rank every moneyline side of a week by model-vs-market EV (best price across books, "
-            "no-vig fair probability). Use it to find candidates across the whole slate; every "
-            "number in a pick can be copied from its rows."
+            "Every moneyline side of a week: the market's no-vig probability (fair_p, the system's "
+            "estimate), the model's second opinion (model_p, gap, assessment) and the best price. "
+            "Rows are ranked by ev, the value of the best price against the market estimate, so a "
+            "row clears the threshold only when a book beats the consensus. All pick numbers can "
+            "be copied from its rows."
         ),
     )
     @tool_errors

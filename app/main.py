@@ -68,7 +68,7 @@ def show_run(run_id: str) -> None:
                 c1, c2, c3 = st.columns(3)
                 c1.metric("EV per unit", f"{p['ev']:+.1%}")
                 c2.metric("Edge", f"{p['edge']:+.1%}")
-                c3.metric("Model vs fair", f"{p['model_p']:.1%} / {p['fair_p']:.1%}")
+                c3.metric("Our estimate / market", f"{p['model_p']:.1%} / {p['fair_p']:.1%}")
                 st.write(p["reasoning"])
                 if pd.notna(p["result"]):
                     st.caption(f"Graded: {p['result']} · {p['profit_units']:+.2f}u")
