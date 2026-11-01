@@ -46,7 +46,7 @@ adjustment), the memory tool and lessons, embeddings. They stay in the parked li
 - Review the rewritten README for accuracy; do the 45-minute contract review (or formally drop it).
 
 **Work, in order**
-1. **Sub-agents (required).** Use the Agent SDK's `agents=` definitions: a market/odds analyst, a model
+1. **[x] Sub-agents (required) — done 2026-11-01.** Use the Agent SDK's `agents=` definitions: a market/odds analyst, a model
    analyst and a context analyst, with the orchestrator delegating and combining. Log which agent made
    each tool call (`tool_calls.agent`), keep the guardrail and pick tracing unchanged. Done when a live
    run shows delegations, the log attributes calls, and tests cover the attribution.

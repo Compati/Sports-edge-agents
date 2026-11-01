@@ -21,7 +21,7 @@ class DecisionLog:
     def __init__(self, db_path: str | None = None, demo_mode: bool = False):
         self.db_path = db_path
         self.demo_mode = demo_mode
-        self._open_calls: dict[str, tuple[datetime, str, Any]] = {}
+        self._open_calls: dict[str, tuple[datetime, str, Any, str]] = {}
 
     def _write(self, sql: str, params: list[Any]) -> None:
         conn = connect(self.db_path)
@@ -46,8 +46,10 @@ class DecisionLog:
             [_now(), status, final_answer, run_id],
         )
 
-    def tool_started(self, tool_use_id: str, tool: str, args: Any) -> None:
-        self._open_calls[tool_use_id] = (_now(), tool, args)
+    def tool_started(
+        self, tool_use_id: str, tool: str, args: Any, agent: str = "orchestrator"
+    ) -> None:
+        self._open_calls[tool_use_id] = (_now(), tool, args, agent)
 
     def tool_finished(
         self, run_id: str, tool_use_id: str, result: Any, error: str | None = None
@@ -56,13 +58,13 @@ class DecisionLog:
         started = self._open_calls.pop(tool_use_id, None)
         if started is None:
             return None
-        t0, tool, args = started
+        t0, tool, args, agent = started
         latency = int((_now() - t0).total_seconds() * 1000)
         self._write(
             "INSERT INTO tool_calls (call_id, run_id, agent, tool, args, result, result_source,"
             " latency_ms, error, called_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
-                tool_use_id, run_id, "orchestrator", tool, json.dumps(args, default=str),
+                tool_use_id, run_id, agent, tool, json.dumps(args, default=str),
                 json.dumps(result, default=str), _source(result), latency, error, t0,
             ],
         )

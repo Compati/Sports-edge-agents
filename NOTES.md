@@ -5,6 +5,23 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 — Real sub-agents (multi-agent requirement)
+
+**What was done**
+- `agents/orchestrator.py`: `SUBAGENTS` defines `market_analyst` (odds tools), `model_analyst` (model + stats tools) and `context_analyst` (injuries/news) as Agent SDK `AgentDefinition`s. The orchestrator keeps only `Agent` and `scan_slate` and must delegate the rest; guardrail and pick tracing are unchanged.
+- `DecisionLog.tool_started` takes an `agent`; the hook passes the SDK's `agent_type`, so `tool_calls.agent` now says who made each call.
+- Live run on `var/nfl.duckdb` (Week 9): 2 delegations; calls attributed to context_analyst (3 get_game_context), model_analyst (backtest) and orchestrator (scan_slate). Answer correctly returned no picks (one book). 148 tests pass, ruff clean.
+
+**Known issues**
+- Run with `DB_PATH=var/nfl.duckdb`; the default database is still the synthetic one (PLAN item 3).
+- The market_analyst was not called in this run (single book, nothing to shop); it matters once the Odds API key exists.
+- `model_analyst` called backtest twice; harmless, could tighten the prompt.
+- `AgentRequest`/`AgentResponse` contracts remain unused (resolve in the cleanup item).
+
+**Next steps**: demo mode + guardrail end-to-end test (PLAN item 2).
+
+---
+
 ## 2026-11-01 01:36 â€” Where the project stands, and what is weak
 
 **Size and health**: about 6,900 lines across 19 test files and 146 tests, CI green on every push, 26 commits, a scheduled cloud job collecting data. Real data flows end to end and live agent runs work.

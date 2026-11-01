@@ -1,7 +1,7 @@
 """Minimal orchestrator: one Claude Agent SDK session wired to the stats, odds and model servers.
 
-Every tool call is written to the decision log through SDK hooks. Sub-agents, the guardrail and
-pick extraction come later (see PLAN.md Phase 1).
+Every tool call is written to the decision log through SDK hooks. Specialist sub-agents (market, model,
+context) are defined in SUBAGENTS; the log attributes each call to the agent that made it.
 
 Run:  python -m agents.orchestrator "Which Week 18 games have the best moneyline value?"
 """
@@ -13,6 +13,7 @@ import sys
 from typing import Any
 
 from claude_agent_sdk import (
+    AgentDefinition,
     AssistantMessage,
     ClaudeAgentOptions,
     HookMatcher,
@@ -26,6 +27,41 @@ from agents.picks import DraftAnswer, build_picks, store_picks, to_answer
 from contracts.agents import DISCLAIMER, OrchestratorAnswer
 
 SERVERS = ("stats", "odds", "model", "context")
+
+_NUMBERS_RULE = (
+    "Every number you report must come from a tool result in this conversation; never guess. "
+    "Tool arguments go under a \"request\" key. Report facts and ids exactly as returned (doc_ids, "
+    "game_ids, prices). Be brief: findings only, no recommendations to bet."
+)
+
+# Specialist sub-agents. The orchestrator delegates with the Agent tool; each specialist only sees
+# its own tool server(s). Tool calls are attributed to them in the decision log via the hook's
+# agent_type.
+SUBAGENTS: dict[str, AgentDefinition] = {
+    "market_analyst": AgentDefinition(
+        description="Reads prices: current odds per book, line history, implied probabilities.",
+        prompt=f"You are the market analyst. Use the odds tools to report current prices and line "
+        f"movement for the games you are asked about. {_NUMBERS_RULE}",
+        tools=["mcp__odds__*"],
+    ),
+    "model_analyst": AgentDefinition(
+        description="Runs the win-probability model: per-game predictions, backtest, model info, "
+        "plus team stats and rest days.",
+        prompt=f"You are the model analyst. Use the model and stats tools to report the model's "
+        f"probability and its track record versus the market (call backtest and report model log "
+        f"loss next to market_log_loss). The model is a second opinion, not an edge. {_NUMBERS_RULE}",
+        tools=["mcp__model__*", "mcp__stats__*"],
+    ),
+    "context_analyst": AgentDefinition(
+        description="Reads injury reports and news for the teams in a game.",
+        prompt=f"You are the context analyst. For each game you are given, call get_game_context "
+        f"and summarize what both teams' injury reports and news state, especially a quarterback or "
+        f"other key player Out/Doubtful. Never state an injury a document does not state. Return "
+        f"the doc_ids you used. {_NUMBERS_RULE}",
+        tools=["mcp__context__*"],
+    ),
+}
+ORCHESTRATOR_TOOLS = ["Agent", "mcp__model__scan_slate"]
 MODEL = "claude-sonnet-5-5"
 
 SYSTEM_PROMPT = f"""You are the analyst behind a market-anchored NFL betting tool.
@@ -33,6 +69,11 @@ The market's no-vig probability (fair_p) is the best estimate we have. Testing o
 that where our model disagrees with the market, the market is right: model-vs-market gaps carry no
 information. So the model is a second opinion, and a pick is only a price that beats the market's
 own consensus (line shopping), never a bet that the model out-predicts the line.
+You are the orchestrator of three specialists you reach with the Agent tool: market_analyst (prices
+and line history), model_analyst (model predictions, backtest, stats) and context_analyst (injuries
+and news). Call scan_slate yourself first, then delegate: context_analyst for every game you
+discuss, model_analyst for the backtest, market_analyst when you need line history or other books.
+Delegate in parallel when you can, then combine their findings. You cannot call their tools yourself.
 Rules:
 - Every number you state must come from a tool result in this conversation. Never guess or recall.
 - Tool arguments go under a "request" key.
@@ -44,9 +85,9 @@ Rules:
   are most likely model error (late_season_model_unreliable games especially: teams rest starters).
 - For each pick copy price_american, estimate_p and fair_p exactly from the row. Do not compute
   edge or EV.
-- Call backtest (2020-2025) once and put the model's log loss next to market_log_loss in caveats; if
+- Have model_analyst call backtest (2020-2025) once and put the model's log loss next to market_log_loss in caveats; if
   the model is worse than the market, say so.
-- For every game you discuss, call get_game_context and read both teams' injury reports and news.
+- For every game you discuss, have context_analyst read both teams' injury reports and news.
   State what they say (especially a quarterback or other key player Out/Doubtful) and copy the doc_ids
   you used into context_doc_ids. Use them to explain a model disagreement, never to override the
   market. Never state an injury a document does not state.
@@ -76,7 +117,10 @@ async def run(
     run_id = log.start_run(question)
 
     async def pre(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
-        log.tool_started(tool_use_id or "", inp["tool_name"], inp.get("tool_input"))
+        log.tool_started(
+            tool_use_id or "", inp["tool_name"], inp.get("tool_input"),
+            agent=inp.get("agent_type") or "orchestrator",
+        )
         return {}
 
     async def post(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
@@ -91,8 +135,9 @@ async def run(
         model=MODEL,
         system_prompt=SYSTEM_PROMPT,
         mcp_servers=mcp_config(db_path),
-        allowed_tools=[f"mcp__{s}__*" for s in SERVERS],
-        tools=[],  # no built-in file/shell tools
+        agents=SUBAGENTS,
+        allowed_tools=[*ORCHESTRATOR_TOOLS, *(t for a in SUBAGENTS.values() for t in a.tools)],
+        tools=["Agent"],  # no built-in file/shell tools except delegation
         max_turns=max_turns,
         output_format={"type": "json_schema", "schema": DraftAnswer.model_json_schema()},
         hooks={

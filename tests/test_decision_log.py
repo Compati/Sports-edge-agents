@@ -26,3 +26,26 @@ def test_mcp_config_covers_all_servers():
     assert set(cfg) == set(SERVERS)
     assert cfg["odds"]["args"] == ["-m", "mcp_servers.odds"]
     assert cfg["odds"]["env"] == {"DB_PATH": "x.duckdb"}
+
+
+def test_tool_calls_attributed_to_agent(tmp_path):
+    db = str(tmp_path / "t.duckdb")
+    log = DecisionLog(db)
+    run_id = log.start_run("q?")
+    log.tool_started("a", "mcp__model__scan_slate", {})
+    log.tool_started("b", "mcp__context__get_game_context", {}, agent="context_analyst")
+    log.tool_finished(run_id, "a", None)
+    log.tool_finished(run_id, "b", None)
+    got = connect(db).execute("SELECT tool, agent FROM tool_calls ORDER BY tool").fetchall()
+    assert got == [
+        ("mcp__context__get_game_context", "context_analyst"),
+        ("mcp__model__scan_slate", "orchestrator"),
+    ]
+
+
+def test_subagents_only_get_their_own_servers():
+    from agents.orchestrator import ORCHESTRATOR_TOOLS, SUBAGENTS
+
+    assert set(SUBAGENTS) == {"market_analyst", "model_analyst", "context_analyst"}
+    assert SUBAGENTS["context_analyst"].tools == ["mcp__context__*"]
+    assert not any("odds" in t or "context" in t for t in ORCHESTRATOR_TOOLS)
