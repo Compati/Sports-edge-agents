@@ -71,3 +71,15 @@ def test_qb_feature_uses_only_prior_games_and_shrinks_new_qbs():
     g2.loc[6, "h_qb_epa"] = -50.0
     f2 = build_features(g2)
     assert f2.loc[6, "d_qb"] == f.loc[6, "d_qb"] and f2.loc[7, "d_qb"] != f.loc[7, "d_qb"]
+
+
+def test_injury_features_are_home_minus_away_and_zero_without_a_report():
+    g = _games(6)
+    g["h_inj_skill"], g["a_inj_skill"] = 1.5, 0.5
+    g["h_inj_ol"], g["a_inj_ol"] = 0.0, 0.25
+    g["h_inj_def"], g["a_inj_def"] = None, 1.0  # no report row for the home side
+    f = build_features(g)
+    assert (f["d_inj_skill"] == 1.0).all() and (f["d_inj_ol"] == -0.25).all()
+    assert (f["d_inj_def"] == -1.0).all()
+    plain = build_features(_games(6))  # frames without injury columns (older databases)
+    assert (plain[["d_inj_skill", "d_inj_ol", "d_inj_def"]] == 0).all().all()

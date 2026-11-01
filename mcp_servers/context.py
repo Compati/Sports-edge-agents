@@ -18,6 +18,7 @@ from mcp_servers.common import Database, require_game, source_of, tool_errors
 from rag.index import candidates, rank
 
 GAME_KINDS = ["injury", "news"]
+MAX_NEWS_PER_TEAM = 3
 
 
 def _doc(row: dict, score: float) -> ContextDoc:
@@ -38,7 +39,7 @@ def search_context(db: Database, req: SearchContextRequest) -> SearchContextResp
 
 
 def get_game_context(db: Database, req: GetGameContextRequest) -> GetGameContextResponse:
-    """The newest report per team for this game's week that was published before kickoff / as_of."""
+    """Per team: this game's newest injury report and recent news, published before kickoff / as_of."""
     with db.session() as conn:
         game = require_game(conn, req.game_id)
         times = [t for t in (req.as_of, game["kickoff"]) if t is not None]
@@ -46,11 +47,12 @@ def get_game_context(db: Database, req: GetGameContextRequest) -> GetGameContext
         found, missing = [], []
         for team in (game["home_team"], game["away_team"]):
             pool = candidates(conn, team=team, kinds=GAME_KINDS, as_of=cutoff)
-            # Only this game's report: an older week's list of injuries would mislead.
+            # Only this game's documents: an older week's list of injuries would mislead.
             this_game = [d for d in pool if d["game_id"] == req.game_id]
-            if this_game:
-                found.append(this_game[0])
-            else:
+            injuries = [d for d in this_game if d["kind"] == "injury"][:1]  # newest report only
+            news = [d for d in this_game if d["kind"] == "news"][:MAX_NEWS_PER_TEAM]
+            found += injuries + news
+            if not injuries:
                 missing.append(team)
     return GetGameContextResponse(
         game_id=req.game_id, as_of=cutoff, home_team=game["home_team"], away_team=game["away_team"],
@@ -82,7 +84,8 @@ def build_server(db: Database | None = None) -> MCPServer:
     @server.tool(
         name="get_game_context",
         description=(
-            "The pre-game injury report for both teams of a game (newest published before kickoff). "
+            "The pre-game injury report (newest published before kickoff) and up to three recent news stories "
+            "for each team of a game. "
             "Titles flag a quarterback who is Out/Doubtful/Questionable."
         ),
     )

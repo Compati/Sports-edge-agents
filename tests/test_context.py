@@ -117,3 +117,81 @@ def test_picks_only_cite_documents_the_run_actually_retrieved(tmp_path):
         reasoning="r", context_doc_ids=["inj:2024:05:LV", "inj:1999:01:ZZZ"])])
     picks, rejected = build_picks(draft, run_id, db)
     assert not rejected and picks[0].context_doc_ids == ["inj:2024:05:LV"]  # invented id dropped
+
+
+# ---------------------------------------------------------------- news
+
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>Eagles lose DeVonta Smith for Sunday</title><link>https://x.test/1</link>
+<description>&lt;p&gt;Philadelphia WR is out with a hamstring.&lt;/p&gt;</description>
+<pubDate>Fri, 04 Oct 2024 15:00:00 GMT</pubDate></item>
+<item><title>UNC nearly upsets No. 1 Miami</title><link>https://x.test/2</link>
+<description>College football recap.</description><pubDate>Sat, 05 Oct 2024 02:00:00 GMT</pubDate></item>
+<item><title>Raiders and Broncos prepare for Sunday</title><link>https://x.test/3</link>
+<description>Preview.</description><pubDate>Fri, 04 Oct 2024 12:00:00 -0400</pubDate></item>
+<item><title>No date on this one</title><link>https://x.test/4</link></item>
+</channel></rss>"""
+
+
+def test_parse_feed_cleans_html_normalises_to_utc_and_skips_undated():
+    from data.news import parse_feed
+
+    items = parse_feed(RSS, "espn")
+    assert [i["link"] for i in items] == ["https://x.test/1", "https://x.test/2", "https://x.test/3"]
+    assert items[0]["summary"] == "Philadelphia WR is out with a hamstring."
+    assert items[0]["published"] == datetime(2024, 10, 4, 15, 0)
+    assert items[2]["published"] == datetime(2024, 10, 4, 16, 0)  # -0400 converted to UTC
+
+
+def test_team_tagging_ignores_bare_city_names():
+    from data.news import teams_in
+
+    assert teams_in("Raiders and Broncos prepare") == ["LV", "DEN"]
+    assert teams_in("UNC nearly upsets No. 1 Miami") == []  # a college story, not the Dolphins
+    assert teams_in("Packers visit Kansas City") == ["GB", "KC"]
+
+
+def _news_games():
+    return pd.DataFrame([
+        dict(game_id="2024_05_DEN_LV", kickoff=pd.Timestamp("2024-10-06 20:05"), home_team="LV", away_team="DEN"),
+        dict(game_id="2024_01_LV_KC", kickoff=pd.Timestamp("2024-09-08 17:00"), home_team="KC", away_team="LV"),
+    ])
+
+
+def test_news_docs_link_to_the_next_game_and_dedupe_across_feeds():
+    from data.news import build_docs, parse_feed
+
+    items = parse_feed(RSS, "espn") + parse_feed(RSS, "yahoo")  # same stories from two feeds
+    docs = build_docs(items, _news_games()).set_index("doc_id")
+    ids = set(docs.index)
+    assert len(docs) == len(ids) == 4  # PHI story, untagged college story, LV + DEN preview (no repeats)
+    lv = docs[docs.team == "LV"].iloc[0]
+    assert lv.game_id == "2024_05_DEN_LV" and lv.kind == "news" and lv.source_url == "https://x.test/3"
+    assert lv.body.startswith("[espn]")  # first feed wins
+    assert docs[docs.team.isna()].iloc[0].title == "UNC nearly upsets No. 1 Miami"
+
+
+def test_news_load_only_adds_new_stories_and_never_deletes():
+    from data.news import build_docs, load, parse_feed
+
+    conn = _db()
+    docs = build_docs(parse_feed(RSS, "espn"), _news_games())
+    first = load(conn, docs)
+    assert first == len(docs) and load(conn, docs) == 0
+    before = conn.execute("SELECT count(*) FROM rag_docs").fetchone()[0]
+    load(conn, docs.iloc[:0])
+    assert conn.execute("SELECT count(*) FROM rag_docs").fetchone()[0] == before
+
+
+def test_game_context_includes_recent_news_before_kickoff():
+    from data.news import build_docs, load, parse_feed
+
+    conn = _db()
+    load(conn, build_docs(parse_feed(RSS, "espn"), _news_games()))
+    conn.execute("UPDATE rag_docs SET game_id = '2024_05_DEN_LV' WHERE kind = 'news' AND team IN ('LV', 'DEN')")
+    r = ctx.get_game_context(Database(conn=conn), GetGameContextRequest(game_id="2024_05_DEN_LV"))
+    kinds = sorted(d.kind for d in r.docs)
+    assert kinds.count("news") == 2 and kinds.count("injury") == 2
+    early = ctx.get_game_context(Database(conn=conn), GetGameContextRequest(
+        game_id="2024_05_DEN_LV", as_of=datetime(2024, 10, 4, 13, 0)))
+    assert "news" not in {d.kind for d in early.docs}  # stories published after as_of are hidden

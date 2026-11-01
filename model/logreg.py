@@ -13,22 +13,31 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from model.features import FEATURES, build_features, load_games
+from model.features import FEATURES_V2, FEATURES_V3, build_features, load_games
 
-MODEL_VERSION = "logreg_v2"
-FEATURE_VERSION = "feat_v2"  # model/features.py FEATURES, incl. the starting-QB term
+# version -> (feature columns, feature_version). The first entry is the default model.
+FEATURE_SETS = {
+    "logreg_v3": (FEATURES_V3, "feat_v3"),  # v2 + injury burden by position group
+    "logreg_v2": (FEATURES_V2, "feat_v2"),  # Elo, EPA, margin, rest, starting QB
+}
+MODEL_VERSION = next(iter(FEATURE_SETS))
+FEATURES = FEATURE_SETS[MODEL_VERSION][0]
+FEATURE_VERSION = FEATURE_SETS[MODEL_VERSION][1]
 C = 0.3  # inverse regularisation; small samples, so keep the model tame
 FIRST_TEST_SEASON = 2020  # needs at least two seasons of training data
 PROB_FLOOR = 0.02
 MIN_TRAIN_GAMES = 200  # about one season
 
 
-def _fit(train):
+def _fit(train, features=None):
+    features = features or FEATURES
     model = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=1000))
-    return model.fit(train[FEATURES], train["y"])
+    return model.fit(train[features], train["y"])
 
 
-def walk_forward(conn: duckdb.DuckDBPyConnection, first_test: int = FIRST_TEST_SEASON) -> dict[str, float]:
+def walk_forward(
+    conn: duckdb.DuckDBPyConnection, first_test: int = FIRST_TEST_SEASON, features: list[str] | None = None
+) -> dict[str, float]:
     """Pre-game home-win probability for every finished game from `first_test` on."""
     feats = build_features(load_games(conn))
     out: dict[str, float] = {}
@@ -37,7 +46,8 @@ def walk_forward(conn: duckdb.DuckDBPyConnection, first_test: int = FIRST_TEST_S
         test = feats[(feats.season == season) & (feats.status == "final")]
         if test.empty or train.empty:
             continue
-        p = _fit(train).predict_proba(test[FEATURES])[:, 1]
+        cols = features or FEATURES
+        p = _fit(train, cols).predict_proba(test[cols])[:, 1]
         out.update(zip(test.game_id, np.clip(p, PROB_FLOOR, 1 - PROB_FLOOR), strict=True))
     return out
 
@@ -51,7 +61,8 @@ def coefficients(conn: duckdb.DuckDBPyConnection, through_season: int) -> dict[s
 
 
 def predict_game(
-    conn: duckdb.DuckDBPyConnection, game_id: str, as_of: datetime | None = None
+    conn: duckdb.DuckDBPyConnection, game_id: str, as_of: datetime | None = None,
+    features: list[str] | None = None,
 ) -> float:
     """Home-win probability for one game, point-in-time.
 
@@ -73,11 +84,14 @@ def predict_game(
             f"Not enough earlier-season history to fit {MODEL_VERSION} for season {season} "
             f"({len(train)} games); use elo_v1"
         )
-    x = feats[feats.game_id == game_id][FEATURES]
-    return float(np.clip(_fit(train).predict_proba(x)[0, 1], PROB_FLOOR, 1 - PROB_FLOOR))
+    cols = features or FEATURES
+    x = feats[feats.game_id == game_id][cols]
+    return float(np.clip(_fit(train, cols).predict_proba(x)[0, 1], PROB_FLOOR, 1 - PROB_FLOOR))
 
 
-def predict_games(conn: duckdb.DuckDBPyConnection, game_ids: list[str]) -> dict[str, float]:
+def predict_games(
+    conn: duckdb.DuckDBPyConnection, game_ids: list[str], features: list[str] | None = None
+) -> dict[str, float]:
     """`predict_game` for many games in one feature pass. Games without enough history are omitted."""
     feats = build_features(load_games(conn))
     wanted = feats[feats.game_id.isin(game_ids)]
@@ -86,14 +100,15 @@ def predict_games(conn: duckdb.DuckDBPyConnection, game_ids: list[str]) -> dict[
         train = feats[(feats.season < season) & feats.y.notna()]
         if len(train) < MIN_TRAIN_GAMES or train.y.nunique() < 2:
             continue
-        probs = np.clip(_fit(train).predict_proba(rows[FEATURES])[:, 1], PROB_FLOOR, 1 - PROB_FLOOR)
+        cols = features or FEATURES
+        probs = np.clip(_fit(train, cols).predict_proba(rows[cols])[:, 1], PROB_FLOOR, 1 - PROB_FLOOR)
         out.update(zip(rows.game_id, probs, strict=True))
     return out
 
 
-def metrics(conn: duckdb.DuckDBPyConnection) -> dict[str, float]:
+def metrics(conn: duckdb.DuckDBPyConnection, features: list[str] | None = None) -> dict[str, float]:
     """Walk-forward log loss and Brier over every finished test-season game (ties excluded)."""
-    probs = walk_forward(conn)
+    probs = walk_forward(conn, features=features)
     games = conn.execute(
         "SELECT game_id, home_score > away_score FROM games"
         " WHERE status = 'final' AND home_score <> away_score"

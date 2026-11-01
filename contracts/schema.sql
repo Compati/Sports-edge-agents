@@ -62,6 +62,19 @@ CREATE TABLE IF NOT EXISTS game_qbs (
     PRIMARY KEY (game_id, team)
 );
 
+-- Injury burden per team per game: sum over players on the report of P(miss) x average snap share
+-- over his previous games, by position group (QBs excluded: see game_qbs). game_id -> games.
+CREATE TABLE IF NOT EXISTS game_injuries (
+    game_id        VARCHAR NOT NULL,
+    team           VARCHAR NOT NULL,
+    skill_load     DOUBLE NOT NULL DEFAULT 0,   -- WR / TE / RB / FB
+    ol_load        DOUBLE NOT NULL DEFAULT 0,   -- T / G / C
+    def_load       DOUBLE NOT NULL DEFAULT 0,   -- front seven and secondary
+    n_out          INTEGER NOT NULL DEFAULT 0,  -- players ruled Out (excluding QB and specialists)
+    is_synthetic   BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (game_id, team)
+);
+
 -- Maps each source's ids/names to our canonical ids. entity_type is 'team', 'player' or 'game'.
 CREATE TABLE IF NOT EXISTS name_map (
     source         VARCHAR NOT NULL,         -- 'nflverse', 'odds_api', 'rss', ...

@@ -24,7 +24,11 @@ REST_CAP = 14
 QB_DECAY = 0.92  # per game that QB plays: older games count a little less
 QB_PRIOR_DROPBACKS = 100.0  # shrinkage toward the prior; a new QB starts as an average one
 QB_PRIOR_EPA = 0.0  # prior EPA per dropback
-FEATURES = ["elo_logit", "d_off_epa", "d_def_epa", "d_margin", "d_rest", "d_qb", "playoff"]
+FEATURES_V2 = ["elo_logit", "d_off_epa", "d_def_epa", "d_margin", "d_rest", "d_qb", "playoff"]
+# Home minus away injury burden (see data/injury_load.py); higher = more of that team is missing.
+INJURY_FEATURES = ["d_inj_skill", "d_inj_ol", "d_inj_def"]
+FEATURES_V3 = FEATURES_V2 + INJURY_FEATURES
+FEATURES = FEATURES_V3
 
 
 @dataclass
@@ -102,6 +106,8 @@ def load_games(conn: duckdb.DuckDBPyConnection) -> pd.DataFrame:
                h.off_epa_per_play AS h_off, h.def_epa_per_play AS h_def, h.rest_days AS h_rest,
                a.off_epa_per_play AS a_off, a.def_epa_per_play AS a_def, a.rest_days AS a_rest,
                hq.player_id AS h_qb, aq.player_id AS a_qb,
+               hi.skill_load AS h_inj_skill, hi.ol_load AS h_inj_ol, hi.def_load AS h_inj_def,
+               ai.skill_load AS a_inj_skill, ai.ol_load AS a_inj_ol, ai.def_load AS a_inj_def,
                try_cast(json_extract_string(hl.stats, '$.passing_epa') AS DOUBLE) AS h_qb_epa,
                try_cast(json_extract_string(hl.stats, '$.attempts') AS DOUBLE)
                  + coalesce(try_cast(json_extract_string(hl.stats, '$.sacks') AS DOUBLE), 0) AS h_qb_db,
@@ -111,6 +117,8 @@ def load_games(conn: duckdb.DuckDBPyConnection) -> pd.DataFrame:
         FROM games g
         LEFT JOIN team_stats h ON h.game_id = g.game_id AND h.is_home
         LEFT JOIN team_stats a ON a.game_id = g.game_id AND NOT a.is_home
+        LEFT JOIN game_injuries hi ON hi.game_id = g.game_id AND hi.team = g.home_team
+        LEFT JOIN game_injuries ai ON ai.game_id = g.game_id AND ai.team = g.away_team
         LEFT JOIN game_qbs hq ON hq.game_id = g.game_id AND hq.is_home
         LEFT JOIN game_qbs aq ON aq.game_id = g.game_id AND NOT aq.is_home
         LEFT JOIN player_logs hl ON hl.game_id = g.game_id AND hl.player_id = hq.player_id
@@ -136,6 +144,9 @@ def build_features(games: pd.DataFrame) -> pd.DataFrame:
             "d_margin": home.margin - away.margin,
             "d_rest": _rest(g.h_rest) - _rest(g.a_rest),
             "d_qb": h_qb.value() - a_qb.value(),
+            "d_inj_skill": _z(_get(g, "h_inj_skill")) - _z(_get(g, "a_inj_skill")),
+            "d_inj_ol": _z(_get(g, "h_inj_ol")) - _z(_get(g, "a_inj_ol")),
+            "d_inj_def": _z(_get(g, "h_inj_def")) - _z(_get(g, "a_inj_def")),
             "playoff": float(g.game_type != "REG"),
             "y": (float(g.home_score > g.away_score) if g.status == "final"
                   and g.home_score != g.away_score else float("nan")),
@@ -153,6 +164,11 @@ def build_features(games: pd.DataFrame) -> pd.DataFrame:
 
 def _nan(x):
     return None if x is None or pd.isna(x) else float(x)
+
+
+def _z(x) -> float:
+    """Injury load, 0 when there is no report row (older databases, synthetic data)."""
+    return 0.0 if x is None or pd.isna(x) else float(x)
 
 
 def _get(row, name):

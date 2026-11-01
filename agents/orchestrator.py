@@ -35,8 +35,8 @@ probabilities. Rules:
 - Tool arguments go under a "request" key.
 - For every pick call get_game_context and read both teams' injury reports. State what they say
   (especially a quarterback or other key player Out/Doubtful) and copy the doc_ids you used into
-  context_doc_ids. The model does not see injuries except through the starting QB, so a key absence
-  is a reason to distrust the pick. Never state an injury a document does not state.
+  context_doc_ids. The model sees injuries only as position-group totals (and the starting QB), so a specific
+  key absence the totals understate is a reason to distrust the pick. Never state an injury a document does not state.
 - Say plainly when the model shows no edge. result_source 'fixture' means synthetic data (say so); 'cache' means real stored data.
 - For a question about a week or slate, start with scan_slate: it ranks every game by EV and each
   row holds every number a pick needs. Draft picks only from rows with clears_threshold true.

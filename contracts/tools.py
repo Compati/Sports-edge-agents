@@ -255,8 +255,8 @@ class GetGameContextResponse(ToolResponse):
     as_of: UtcDatetime | None = None
     home_team: str
     away_team: str
-    docs: list[ContextDoc]  # newest injury/news document for each team, if any
-    missing_teams: list[str] = Field(default_factory=list)  # teams with nothing published yet
+    docs: list[ContextDoc]  # per team: newest injury report, then up to 3 news stories
+    missing_teams: list[str] = Field(default_factory=list)  # teams with no injury report published yet
 
 
 # ---------------------------------------------------------------- memory (Phase 2+)

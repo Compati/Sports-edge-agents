@@ -183,9 +183,9 @@ def test_backtest_rejects_bad_requests(db):
 def test_logreg_is_the_default_model(db):
     gid = a_game(db, season=2023, week=10)
     r = model_srv.predict(db, PredictRequest(game_id=gid))
-    assert r.model_version == "logreg_v2" and 0 < r.home_win_prob < 1
+    assert r.model_version == "logreg_v3" and 0 < r.home_win_prob < 1
     info = model_srv.model_info(db, ModelInfoRequest())
-    assert info.kind == "logreg" and info.feature_version == "feat_v2"
+    assert info.kind == "logreg" and info.feature_version == "feat_v3"
     assert 0 < info.metrics["log_loss"] < 0.8 and info.metrics["n_games"] > 0
 
 
@@ -209,7 +209,7 @@ def test_logreg_ignores_the_future():
 
 def test_logreg_backtest_uses_walk_forward_probs(db):
     r = model_srv.backtest(db, BacktestRequest(start_season=2023, end_season=2023))
-    assert r.model_version == "logreg_v2" and r.n_games == 17 * 16 and r.log_loss < 0.75
+    assert r.model_version == "logreg_v3" and r.n_games == 17 * 16 and r.log_loss < 0.75
 
 
 # ---------------------------------------------------------------- server wiring
@@ -266,7 +266,7 @@ def test_missing_database_gives_actionable_error(tmp_path):
 
 def test_scan_slate_ranks_by_ev_and_matches_predict(db):
     r = model_srv.scan_slate(db, ScanSlateRequest(season=2023, week=18, limit=50))
-    assert r.model_version == "logreg_v2" and r.n_games == r.n_scanned == 16 and not r.skipped
+    assert r.model_version == "logreg_v3" and r.n_games == r.n_scanned == 16 and not r.skipped
     assert len(r.rows) == 32  # both sides of each game
     evs = [x.ev for x in r.rows]
     assert evs == sorted(evs, reverse=True)
@@ -313,3 +313,11 @@ def test_predict_games_equals_predict_game(db):
         many = logreg.predict_games(conn, ids)
         for gid in ids:
             assert many[gid] == pytest.approx(logreg.predict_game(conn, gid))
+
+
+def test_logreg_v2_is_still_selectable(db):
+    gid = a_game(db, season=2023, week=10)
+    v2 = model_srv.predict(db, PredictRequest(game_id=gid, model_version="logreg_v2"))
+    assert v2.model_version == "logreg_v2" and 0 < v2.home_win_prob < 1
+    info = model_srv.model_info(db, ModelInfoRequest(model_version="logreg_v2"))
+    assert info.feature_version == "feat_v2"

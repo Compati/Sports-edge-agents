@@ -5,6 +5,48 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-02 (night) — Injury features (logreg_v3) and the news ingest
+
+**What was done**
+- `data/injury_load.py`: `python -m data.injury_load --db var/nfl.duckdb --start 2018 --end 2026` builds `game_injuries` (new table), one row per team per game: sum over the injury report of P(miss) (Out 1.0, Doubtful 0.75, Questionable 0.25) times the player's average snap share over his previous 6 games (strictly earlier weeks, from nflverse snap counts), split into `skill_load` (WR/TE/RB/FB), `ol_load` (T/G/C) and `def_load`, plus `n_out`. QBs are excluded (`d_qb` covers them). Players are matched by gsis-to-pfr id, then by name + team; an unmatched player (rookie) counts 0, which under-counts rather than invents. 4,998 rows. Weeks with no report yet (most of the rest of 2026) are 0, i.e. unknown.
+- `model/features.py`: `d_inj_skill`, `d_inj_ol`, `d_inj_def` (home minus away). `FEATURES_V3 = V2 + injuries`.
+- `logreg_v3` is now the default model (`feat_v3`); `logreg_v2` and `elo_v1` remain selectable. The server resolves a version through `logreg.FEATURE_SETS`.
+- `data/news.py`: `python -m data.news --db var/nfl.duckdb` reads four public RSS feeds (ESPN, CBS, Pro Football Talk, Yahoo) into `rag_docs` kind `news`: headline + the feed's own short summary + link only, one document per story and team named, `game_id` = that team's next game within 10 days, same headline from two feeds stored once, existing stories never re-inserted or deleted. First run: 138 feed items to 166 documents (134 linked to a game).
+- Team tagging uses nicknames and multi-word cities only. A bare city is ambiguous with colleges (a "UNC nearly upsets No. 1 Miami" story would have been tagged Dolphins), so such stories get no team.
+- `get_game_context` now returns, per team, the newest injury report plus up to 3 news stories before kickoff. The agent prompt tells it to use them.
+- 130 tests pass; ruff clean (new: injury-load maths and point-in-time, v3 features, RSS parsing/tagging/dedupe/load, news in game context).
+
+**Results (real data, 2020-2025 test seasons, 1,795 games with a line)**
+
+| model | log loss |
+|---|---|
+| logreg_v3 (with injuries) | 0.6307 |
+| logreg_v2 | 0.6322 |
+| elo_v1 | 0.6381 |
+| de-vigged market close | 0.6102 |
+
+- Injuries help a little: 0.0015 of log loss, better in 5 of 6 test seasons (2022 worse). Coefficients have the right signs: more of the home skill group missing lowers home win probability (-0.14 standardised, the biggest of the three), then defence (-0.06) and line (-0.02).
+- Betting at EV >= 3%: 1,213 bets, ROI -8.3% (95% interval -15.8% to -0.9%), against -13.6% for v2. Still negative with the whole interval below zero.
+- Live effect: week-8 PHI at +210 fell from EV +27.5% (v2) to +10.5% (v3) because three missing receivers are now in the model. The gap to the market remains about 0.02 log loss. Public box scores plus injuries still do not beat the closing line.
+
+**Decisions made**
+- Injury snap share uses games strictly before the report week. The report itself is treated as known pre-game (2018-2024 timestamps; 2025+ approximated at kickoff minus 26 h).
+- News cannot be backfilled (an RSS feed only shows the latest items), so it exists only from the first ingest. It is context for the agent, not a model feature or a backtest input.
+- Retrieval stays TF-IDF: no embeddings model. News headlines and summaries are short; adding a heavy model dependency was not justified. `rag_docs.embedding` remains empty.
+
+**Known issues**
+- Run `python -m data.news` regularly (every few hours) or the news archive goes stale; nothing schedules it yet.
+- Feeds publish headlines, so tagging by team name misses stories that use only a player name and mislabels rare cases (e.g. "Giants" baseball). Documents with no team are league news only.
+- Injury load treats all positions in a group equally apart from snap share (a kicker-only absence is ignored, an edge rusher and a safety weigh the same per snap).
+- 2026 `game_injuries` for games whose week has no report yet are 0 (unknown), which can bias those predictions toward "healthy". Refresh the injury ingest and `injury_load` each week.
+
+**Next steps**
+1. Weekly refresh job: nflverse schedule/results, injuries, injury_load, news, then grade picks.
+2. Odds API: multi-book prices, open lines, CLV (needs a key).
+3. Spread and total markets; guardrail end-to-end test; demo mode.
+
+---
+
 ## 2026-11-02 (later) — Context server and injury reports (RAG)
 
 **What was done**
