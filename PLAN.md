@@ -43,7 +43,7 @@ The README describes *what* we're building; this file tracks *what's left*.
 - [x] C Elo baseline `elo_v1` and logistic regression `logreg_v1` (`model/features.py`, `model/logreg.py`); with starting-QB feature `logreg_v2` log loss 0.632; none beats the market close (0.610)
 - [~] C Walk-forward moneyline backtest done (`model/backtest.py`: log loss, Brier, ROI + bootstrap CI, CLV); spread/total markets still to do
 - [x] B Point-in-time feature pipeline (+ leakage test) (`model/features.py`, 2026-10-31)
-- [ ] B RAG index on placeholder text (injury/news/pick notes)
+- [x] B RAG index: real nflverse injury reports (`data/injuries.py`, `rag/index.py`, context-mcp), TF-IDF retrieval, point-in-time (2026-11-02); news/embeddings still to do
 - [x] A Orchestrator (single session, live run verified 2026-11-01) + Stats/Odds/Model/Context agents; hand-offs and prompts
 - [~] A Guardrail: `agents/guardrail.py` checks picks against logged tool calls (done, tested); wired into the orchestrator via `agents/picks.py`, verified in a live run
 - [ ] A Decision-log hooks: every run writes `agent_runs`, `tool_calls`, `picks`
@@ -53,7 +53,7 @@ The README describes *what* we're building; this file tracks *what's left*.
 ## Phase 2: Real data (Week 4). Gate: a past-slate agent run matches the backtest numbers
 - [~] B nflverse historical ingest done 2026-10-31 (`data/nflverse.py`, 2018-2026); `name_map` has teams only, players/other sources still to do
 - [ ] B Odds API ingest with caching; credit budget tracked (D)
-- [ ] B News/injury RSS to RAG index
+- [~] B Injury reports to RAG index done; news RSS still to do
 - [ ] C Retrain on real data, rerun walk-forward backtest, reconcile with an agent run
 - [x] C Grading job: fill `pick_outcomes` (done 2026-10-31, `model/grading.py`)
 - [ ] A Prompt tuning on real data; collect failure cases

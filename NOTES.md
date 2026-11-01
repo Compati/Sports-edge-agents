@@ -5,6 +5,32 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-02 (later) — Context server and injury reports (RAG)
+
+**What was done**
+- `data/injuries.py`: `python -m data.injuries --db var/nfl.duckdb --start 2018 --end 2026` turns nflverse injury reports into `rag_docs` (kind `injury`), one document per team per week (4,552 documents). Players listed Out / Doubtful / Questionable by position and injury; the title flags a quarterback (e.g. `PHI injuries, 2018 week 1: 3 out | QB OUT: Carson Wentz`). Each document carries the `game_id` of that team's game. Rerun replaces injury documents for the loaded seasons; synthetic documents are untouched.
+- `published_at` (for point-in-time retrieval): newest `date_modified` capped at kickoff for 2018-2024. The 2025+ files have no timestamp, so those documents use kickoff minus 26 hours (about the Friday report) and say "report time approximate" in the body. The approximation could let a late-week change leak in or hide one; it is flagged, not fixed.
+- `rag/index.py`: filter (team, game, kind, as_of) then rank by TF-IDF cosine similarity; newest first with no query. No embeddings model: the corpus is short structured reports, so keyword matching is enough and everything stays offline and deterministic.
+- New `context` MCP server (`python -m mcp_servers.context`): `search_context(query, team, game_id, kinds, as_of, limit)` and `get_game_context(game_id, as_of=kickoff)` (the newest report per team for that game, nothing published after kickoff, `missing_teams` when a report is not out yet).
+- Agent: `context` added to the orchestrator's servers; the prompt requires `get_game_context` for each pick, stating what the reports say and citing `doc_id`s; picks keep only document ids that actually appeared in a tool result of the run (invented ids are dropped).
+- 120 tests pass; ruff clean. New tests cover document building (grouping, QB flag, status filter, timestamps), idempotent load, point-in-time and per-game retrieval, ranking, and the citation filter.
+
+**Live run (week 8, 2026, run 823a3c88e895)**
+- The agent scanned the slate, pulled injury reports for the top three, and cited them. Finding: PHI (the +27.5% EV outlier) is missing three wide receivers (DeVonta Smith, Britain Covey, Dontayvion Wicks) and the model, which only sees injuries through the starting QB, cannot know. The agent said the model likely overstates PHI. So the model-versus-market gaps are partly explained by injuries the model ignores.
+
+**Known issues**
+- Injuries only. No news/RSS ingest yet, so there are no free-text documents and no embeddings.
+- The model still ignores non-QB injuries. A numeric injury-impact feature (e.g. weighted count of Out starters by position) is the natural next model improvement, and the new documents are the data for it (needs a starter definition).
+- The agent checked injuries for only the top three picks and listed the other three candidates as unreviewed.
+- Report timing for 2025+ is approximate (see above).
+
+**Next steps**
+1. Injury-impact features in the model (position-weighted Out/Doubtful starters), test against the market's 0.610 log loss.
+2. News/RSS ingest and embeddings.
+3. Odds API for multi-book prices and CLV.
+
+---
+
 ## 2026-11-02 — Slate-scan tool
 
 **What was done**

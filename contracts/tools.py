@@ -217,6 +217,48 @@ class ModelInfoResponse(ToolResponse):
     is_synthetic: bool = False
 
 
+# ---------------------------------------------------------------- context-mcp (RAG)
+
+
+class ContextDoc(BaseModel):
+    doc_id: str  # cite this in a pick's context_doc_ids
+    kind: str  # injury | news | team_note | pick_writeup
+    team: str | None = None
+    game_id: str | None = None
+    published_at: UtcDatetime | None = None
+    title: str | None = None
+    body: str
+    source_url: str | None = None
+    score: float = 0.0  # text similarity to the query (0 when there was no query)
+
+
+class SearchContextRequest(ToolRequest):
+    query: str = ""  # keywords; empty returns the newest matching documents
+    team: str | None = None
+    game_id: str | None = None
+    kinds: list[str] | None = None
+    as_of: datetime | None = None  # point-in-time cutoff: documents published later are never returned
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class SearchContextResponse(ToolResponse):
+    docs: list[ContextDoc]
+
+
+class GetGameContextRequest(ToolRequest):
+    game_id: str
+    as_of: datetime | None = None  # default: kickoff
+
+
+class GetGameContextResponse(ToolResponse):
+    game_id: str
+    as_of: UtcDatetime | None = None
+    home_team: str
+    away_team: str
+    docs: list[ContextDoc]  # newest injury/news document for each team, if any
+    missing_teams: list[str] = Field(default_factory=list)  # teams with nothing published yet
+
+
 # ---------------------------------------------------------------- memory (Phase 2+)
 
 
@@ -275,6 +317,8 @@ TOOLS: dict[str, ToolSpec] = {
         _spec("scan_slate", "model", ScanSlateRequest, ScanSlateResponse),
         _spec("backtest", "model", BacktestRequest, BacktestResponse),
         _spec("model_info", "model", ModelInfoRequest, ModelInfoResponse),
+        _spec("search_context", "context", SearchContextRequest, SearchContextResponse),
+        _spec("get_game_context", "context", GetGameContextRequest, GetGameContextResponse),
         _spec("recall_lessons", "memory", RecallLessonsRequest, RecallLessonsResponse),
         _spec("propose_lesson", "memory", ProposeLessonRequest, ProposeLessonResponse),
     ]

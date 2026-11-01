@@ -21,6 +21,7 @@ from contracts.tools import (
 from contracts.types import Market, ResultSource, Side
 from data.db import connect, init_schema
 from data.synthetic import generate, load
+from mcp_servers import context as context_srv
 from mcp_servers import model as model_srv
 from mcp_servers import odds as odds_srv
 from mcp_servers import stats as stats_srv
@@ -213,7 +214,7 @@ def test_logreg_backtest_uses_walk_forward_probs(db):
 
 # ---------------------------------------------------------------- server wiring
 
-SERVERS = {"stats": stats_srv, "odds": odds_srv, "model": model_srv}
+SERVERS = {"stats": stats_srv, "odds": odds_srv, "model": model_srv, "context": context_srv}
 
 
 @pytest.mark.parametrize("name", SERVERS)

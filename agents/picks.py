@@ -30,6 +30,7 @@ class DraftPick(BaseModel):
     model_p: float  # probability the picked side wins, as returned by predict
     fair_p: float  # no-vig probability of the picked side
     reasoning: str
+    context_doc_ids: list[str] = Field(default_factory=list)  # doc_ids from context tools
 
 
 class DraftAnswer(BaseModel):
@@ -61,6 +62,11 @@ def _trace(draft: DraftPick, calls: dict[str, dict]) -> list[str]:
     return ids
 
 
+def _retrieved(doc_id: str, calls: dict[str, dict]) -> bool:
+    """A cited document must appear in a successful tool result of this run."""
+    return any(not c["error"] and doc_id in c["result"] for c in calls.values())
+
+
 def build_picks(
     answer: DraftAnswer,
     run_id: str,
@@ -79,6 +85,7 @@ def build_picks(
                 price_american=d.price_american, model_p=d.model_p, fair_p=d.fair_p,
                 edge=d.model_p - d.fair_p, ev=expected_value(d.model_p, d.price_american),
                 threshold=threshold, reasoning=d.reasoning, trace_call_ids=_trace(d, calls) or [""],
+                context_doc_ids=[i for i in d.context_doc_ids if _retrieved(i, calls)],
                 model_version=model_version, created_at=datetime.now(UTC).replace(tzinfo=None),
                 is_synthetic=is_synthetic,
             )
