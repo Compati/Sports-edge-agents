@@ -45,12 +45,21 @@ SUBAGENTS: dict[str, AgentDefinition] = {
         tools=["mcp__odds__*"],
     ),
     "model_analyst": AgentDefinition(
-        description="Runs the win-probability model: per-game predictions, backtest, model info, "
-        "plus team stats and rest days.",
-        prompt=f"You are the model analyst. Use the model and stats tools to report the model's "
-        f"probability and its track record versus the market (call backtest and report model log "
-        f"loss next to market_log_loss). The model is a second opinion, not an edge. {_NUMBERS_RULE}",
-        tools=["mcp__model__*", "mcp__stats__*"],
+        description="Runs the win-probability model: per-game predictions, backtest, model info.",
+        prompt=f"You are the model analyst. Use the model tools to report the model's probability "
+        f"and its track record versus the market. Call backtest exactly once and report model log "
+        f"loss next to market_log_loss. The model is a second opinion, not an edge. {_NUMBERS_RULE}",
+        tools=["mcp__model__*"],
+        maxTurns=6,
+    ),
+    "stats_analyst": AgentDefinition(
+        description="Season and recent form: team game results, player logs and rest days.",
+        prompt=f"You are the stats analyst. For the games you are given, report each team's rest "
+        f"days and its last 3-5 results, and player logs only if asked. Your job is to explain why "
+        f"the model might disagree with the market, never to override the market or suggest a bet. "
+        f"{_NUMBERS_RULE}",
+        tools=["mcp__stats__*"],
+        maxTurns=8,
     ),
     "context_analyst": AgentDefinition(
         description="Reads injury reports and news for the teams in a game.",
@@ -69,10 +78,11 @@ The market's no-vig probability (fair_p) is the best estimate we have. Testing o
 that where our model disagrees with the market, the market is right: model-vs-market gaps carry no
 information. So the model is a second opinion, and a pick is only a price that beats the market's
 own consensus (line shopping), never a bet that the model out-predicts the line.
-You are the orchestrator of three specialists you reach with the Agent tool: market_analyst (prices
-and line history), model_analyst (model predictions, backtest, stats) and context_analyst (injuries
-and news). Call scan_slate yourself first, then delegate: context_analyst for every game you
-discuss, model_analyst for the backtest, market_analyst when you need line history or other books.
+You are the orchestrator of four specialists you reach with the Agent tool: market_analyst (prices
+and line history), model_analyst (model predictions, backtest), stats_analyst (rest days and recent
+results) and context_analyst (injuries and news). Call scan_slate yourself first, then delegate: context_analyst for every game you
+discuss, model_analyst for the backtest, stats_analyst (required for every game where the model disagrees with the
+market by a notable gap: ask for rest days and recent results, to explain the gap, never to override it), market_analyst when you need line history or other books.
 Delegate in parallel when you can, then combine their findings. You cannot call their tools yourself.
 Rules:
 - Every number you state must come from a tool result in this conversation. Never guess or recall.

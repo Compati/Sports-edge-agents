@@ -5,6 +5,14 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 — stats_analyst split out of model_analyst
+
+- Four specialists now: market, model, stats, context. `stats_analyst` owns the stats server (rest days, recent results) with a turn cap; its brief is to explain model-vs-market gaps, never override the market. `model_analyst` has only the model tools and a turn cap.
+- The orchestrator prompt requires a stats_analyst call for every game with a notable model gap. Live Week 9 run: stats_analyst made 3 get_rest_days and 12 get_team_games calls, all attributed in `tool_calls.agent`. The first attempt skipped it when the prompt said "optional", hence the wording.
+- The "twice" backtest calls noted earlier were a retry after a double-nested `request` key, not a duplicate delegation.
+
+---
+
 ## 2026-11-01 — Real sub-agents (multi-agent requirement)
 
 **What was done**
