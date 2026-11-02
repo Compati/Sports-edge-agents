@@ -17,7 +17,16 @@ from contracts.agents import DISCLAIMER
 from data.db import connect
 
 DEMO = is_demo()
-DB_PATH = DEMO_DB if DEMO else os.environ.get("DB_PATH", "var/sea.duckdb")
+REAL_DB = "var/nfl.duckdb"
+SYNTHETIC_DB = "var/sea.duckdb"
+
+
+def default_db() -> str:
+    """$DB_PATH if set, else the real nflverse database when it exists, else the synthetic one."""
+    return os.environ.get("DB_PATH") or (REAL_DB if os.path.exists(REAL_DB) else SYNTHETIC_DB)
+
+
+DB_PATH = DEMO_DB if DEMO else default_db()
 
 
 def query_df(sql: str, params: list | None = None) -> pd.DataFrame:
@@ -79,6 +88,66 @@ def show_run(run_id: str) -> None:
         st.dataframe(trace_for_run(run_id), use_container_width=True, hide_index=True)
 
 
+@st.cache_data(ttl=300, show_spinner=False)
+def market_view() -> tuple[int, int, pd.DataFrame] | None:
+    """Scan the next unplayed week: best price per side vs the market consensus, with tiers."""
+    from contracts.tools import ScanSlateRequest
+    from mcp_servers.common import Database
+    from mcp_servers.model import scan_slate
+
+    # nflverse can lag and list played games as unplayed, so anchor on the earliest week that has
+    # live-book quotes for a game that has not kicked off.
+    nxt = query_df("SELECT g.season, g.week FROM games g JOIN odds o USING (game_id)"
+                   " WHERE g.status <> 'final' AND NOT g.is_synthetic AND o.source = 'odds_api'"
+                   " AND g.kickoff > now()::TIMESTAMP ORDER BY g.season, g.week LIMIT 1")
+    if nxt.empty:
+        return None
+    season, week = int(nxt.iloc[0]["season"]), int(nxt.iloc[0]["week"])
+    try:
+        resp = scan_slate(Database(DB_PATH), ScanSlateRequest(season=season, week=week, limit=50))
+    except ValueError:
+        return None
+    df = pd.DataFrame([{
+        "game": f"{r.away_team} @ {r.home_team}", "side": r.side, "book": r.book,
+        "price": r.price_american, "market %": r.fair_p * 100, "EV %": r.ev * 100,
+        "books": r.n_books, "tier": r.tier or "-",
+    } for r in resp.rows])
+    return season, week, df
+
+
+def weekly_report() -> None:
+    from model.slate_report import evaluate, format_report
+
+    st.subheader("How the pre-kickoff snapshots did")
+    try:
+        conn = connect(DB_PATH, read_only=True)
+    except duckdb.IOException:
+        st.info("Database is busy; try again in a moment.")
+        return
+    try:
+        rep = evaluate(conn)
+    except duckdb.CatalogException:
+        st.info("No snapshots yet.")
+        return
+    finally:
+        conn.close()
+    st.code(format_report(rep), language=None)
+    tiers = rep.get("picks_by_tier", {})
+    if tiers:
+        st.dataframe(pd.DataFrame(tiers).T.rename_axis("tier"), use_container_width=True)
+
+    st.subheader("Market view: next unplayed week")
+    view = market_view()
+    if view is None:
+        st.info("No upcoming games with prices.")
+        return
+    season, week, df = view
+    st.caption(f"{season} week {week}. Best price per side against the no-vig consensus.")
+    st.dataframe(df, use_container_width=True, hide_index=True,
+                 column_config={"market %": st.column_config.NumberColumn(format="%.1f"),
+                                "EV %": st.column_config.NumberColumn(format="%+.1f")})
+
+
 def main() -> None:
     st.set_page_config(page_title="Sports Edge Agents", layout="wide")
     st.title("Sports Edge Agents")
@@ -88,6 +157,14 @@ def main() -> None:
             "the guardrail checks the recorded tool calls live."
         )
     st.caption(DISCLAIMER)
+    ask_tab, report_tab = st.tabs(["Ask the agents", "Weekly report"])
+    with report_tab:
+        weekly_report()
+    with ask_tab:
+        ask_tab_body()
+
+
+def ask_tab_body() -> None:
 
     if DEMO:
         from agents.demo import golden_question
