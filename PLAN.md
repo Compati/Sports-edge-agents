@@ -62,7 +62,7 @@ adjustment), the memory tool and lessons, embeddings. They stay in the parked li
 5. **Cleanups** (small): drop or document the unused tables, fix the `implied_prob` source label, rename
    or document `Pick.model_p`, resolve the stale PLAN decisions.
 
-**If a key arrives:** Odds API ingest as a new step in `data.refresh` and the cloud workflow (key as a
+**[x] Key arrived 2026-11-01: moneyline multi-book ingest done (spreads/totals, CLV still open).** Was: Odds API ingest as a new step in `data.refresh` and the cloud workflow (key as a
 repository secret), then multi-book `scan_slate` rows, CLV, and spreads and totals.
 
 **Checkpoints:** about 22 November, the slate report passes 50 games, so read the first verdict (does the

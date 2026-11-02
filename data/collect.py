@@ -1,8 +1,9 @@
 """Append-only data that cannot be rebuilt, kept as small CSV files in the repo.
 
-Most of the database can be rebuilt from nflverse at any time. Two tables cannot:
+Most of the database can be rebuilt from nflverse at any time. Three tables cannot:
   - news stories (RSS only shows the latest items), and
-  - pre-kickoff slate snapshots (the market and model view at the time).
+  - pre-kickoff slate snapshots (the market and model view at the time), and
+  - live multi-book odds quotes from The Odds API (past prices are not available on the free tier).
 A scheduled GitHub Actions run (.github/workflows/refresh.yml) rebuilds the rest, collects both, and
 commits them to `collected/`. Locally you only ever import:
 
@@ -39,8 +40,14 @@ SNAPSHOT_COLUMNS = {
     "assessment": "VARCHAR", "estimate_p": "DOUBLE", "ev": "DOUBLE", "ev_if_model_right": "DOUBLE",
     "is_synthetic": "BOOLEAN",
 }
+ODDS_COLUMNS = {
+    "odds_id": "VARCHAR", "game_id": "VARCHAR", "book": "VARCHAR", "market": "VARCHAR",
+    "side": "VARCHAR", "line": "DOUBLE", "price_american": "INTEGER", "captured_at": "TIMESTAMP",
+    "is_closing": "BOOLEAN", "source": "VARCHAR", "is_synthetic": "BOOLEAN",
+}
 FILES = {
     "news.csv": ("rag_docs", "kind = 'news'", ["doc_id"], NEWS_COLUMNS),
+    "odds_api.csv": ("odds", "source = 'odds_api'", ["odds_id"], ODDS_COLUMNS),
     "slate_snapshots.csv": ("slate_snapshots", "TRUE", ["snapshot_at", "game_id", "side"], SNAPSHOT_COLUMNS),
 }
 

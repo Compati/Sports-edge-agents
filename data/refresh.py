@@ -5,8 +5,9 @@ Steps, in order (each runs on its own, so one failing feed never blocks the othe
   2. injuries     injury-report documents for the context server
   3. injury_load  snap-share-weighted injury burden per team per game
   4. news         public RSS feeds into the context server (cannot be backfilled: run often)
-  5. grade        score stored picks whose games are final
-  6. snapshot     record the market and model view of upcoming games (model.slate_log)
+  5. odds         live multi-book moneylines from The Odds API (skipped without ODDS_API_KEY)
+  6. grade        score stored picks whose games are final
+  7. snapshot     record the market and model view of upcoming games (model.slate_log)
 
 Run the same day each week and again before each slate (e.g. Thursday and Sunday morning); the news
 archive and the pre-kickoff snapshots only exist if this has run. A summary line is appended to
@@ -122,6 +123,22 @@ def default_steps(
         finally:
             conn.close()
 
+    def odds() -> str:
+        import os
+
+        from data import odds_api
+
+        if not os.environ.get("ODDS_API_KEY"):
+            return "skipped (no ODDS_API_KEY)"
+        events = odds_api.fetch()
+        conn = connect(db)
+        try:
+            init_schema(conn)
+            res = odds_api.load(conn, events)
+        finally:
+            conn.close()
+        return f"{res['events']} events, {res['new']} new quotes, {len(res['skipped'])} skipped"
+
     def grade() -> str:
         from model.grading import grade_all
 
@@ -133,7 +150,7 @@ def default_steps(
         return f"{take(db)} snapshot rows"
 
     return [("nflverse", nflverse), ("injuries", injuries), ("injury_load", injury_load),
-            ("news", news), ("grade", grade), ("snapshot", snapshot)]
+            ("news", news), ("odds", odds), ("grade", grade), ("snapshot", snapshot)]
 
 
 def format_summary(results: list[StepResult], season: int, when: datetime) -> str:
@@ -144,6 +161,9 @@ def format_summary(results: list[StepResult], season: int, when: datetime) -> st
 
 
 def main() -> int:
+    from dotenv import load_dotenv
+
+    load_dotenv(".env")
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=None)
     ap.add_argument("--season", type=int, default=None)

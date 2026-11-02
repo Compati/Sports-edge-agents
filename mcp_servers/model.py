@@ -91,15 +91,20 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
             }
         quotes = rows(
             conn,
-            """SELECT o.game_id, o.book, o.side, o.price_american FROM odds o
+            """SELECT o.game_id, o.book, o.side, o.price_american, o.source FROM odds o
                WHERE o.market = 'moneyline' AND o.game_id IN (SELECT game_id FROM games
                      WHERE season = ? AND week = ?)
                QUALIFY row_number() OVER (PARTITION BY o.game_id, o.book, o.side
                                           ORDER BY o.captured_at DESC) = 1""",
             [req.season, req.week],
         )
+    # Live books replace nflverse for a game: nflverse odds are a (possibly stale) consensus line,
+    # and next to real quotes they win "best price" with prices no book is offering.
+    live = {q["game_id"] for q in quotes if q["source"] != "nflverse"}
     by_game: dict[str, dict[str, dict[str, int]]] = {}  # game -> book -> side -> price
     for q in quotes:
+        if q["game_id"] in live and q["source"] == "nflverse":
+            continue
         by_game.setdefault(q["game_id"], {}).setdefault(q["book"], {})[q["side"]] = q["price_american"]
 
     out, skipped = [], []

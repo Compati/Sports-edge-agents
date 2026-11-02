@@ -43,10 +43,10 @@ def test_round_trip_keeps_text_nulls_and_skips_synthetic(tmp_path):
     _snapshot(src, datetime(2024, 10, 3, 12, 0))
     _snapshot(src, datetime(2024, 10, 3, 12, 0), synthetic=True, side="away")
     counts = export_all(src, tmp_path)
-    assert counts == {"news.csv": 2, "slate_snapshots.csv": 1}  # synthetic rows are not exported
+    assert counts == {"news.csv": 2, "odds_api.csv": 0, "slate_snapshots.csv": 1}  # synthetic rows are not exported
 
     dst = _db()
-    assert import_all(dst, tmp_path) == {"news.csv": 2, "slate_snapshots.csv": 1}
+    assert import_all(dst, tmp_path) == {"news.csv": 2, "odds_api.csv": 0, "slate_snapshots.csv": 1}
     got = dst.execute("SELECT doc_id, team, game_id, published_at, title, body FROM rag_docs"
                       " ORDER BY doc_id").fetchall()
     assert got[0] == ("news:a:KC", "KC", "2024_05_KC_LV", datetime(2024, 10, 4, 15, 0),
@@ -66,7 +66,7 @@ def test_import_is_idempotent_and_never_duplicates(tmp_path):
     assert sum(import_all(dst, tmp_path).values()) == 3
     assert sum(import_all(dst, tmp_path).values()) == 0
     _snapshot(dst, datetime(2024, 10, 4, 12, 0))  # a later local snapshot; file still has the old one
-    assert import_all(dst, tmp_path) == {"news.csv": 0, "slate_snapshots.csv": 0}
+    assert import_all(dst, tmp_path) == {"news.csv": 0, "odds_api.csv": 0, "slate_snapshots.csv": 0}
     assert dst.execute("SELECT count(*) FROM slate_snapshots").fetchone()[0] == 2
 
 
@@ -84,4 +84,4 @@ def test_export_is_deterministic_and_grows_by_appending(tmp_path):
 
 
 def test_import_without_files_is_a_noop(tmp_path):
-    assert import_all(_db(), tmp_path / "missing") == {"news.csv": 0, "slate_snapshots.csv": 0}
+    assert import_all(_db(), tmp_path / "missing") == {"news.csv": 0, "odds_api.csv": 0, "slate_snapshots.csv": 0}

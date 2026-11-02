@@ -5,6 +5,24 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 — Multi-book odds (The Odds API)
+
+**What was done**
+- `data/odds_api.py`: one call (1 credit) fetches every upcoming NFL game's moneyline at each US book (DraftKings, FanDuel, BetMGM, BetRivers, MyBookie and others). Rows go into `odds` as append-only snapshots (`source='odds_api'`, `captured_at` = the book's own update time, id includes it), so an unchanged quote is skipped and movement is kept. Games already under way are skipped; team names map through a 32-team table; a game must match on both teams and kickoff within 36 hours.
+- New `odds` step in `data.refresh` (skipped when `ODDS_API_KEY` is unset), the key passed to the workflow from the `ODDS_API_KEY` secret, and `collected/odds_api.csv` added to `data.collect` so quote history survives the cloud rebuild. `data.refresh` now loads `.env`.
+- Found on the first multi-book run: nflverse's stored line for upcoming games was far off the live books (JAX at BAL: nflverse JAX +130, four books JAX -375 to -400), and as the "best price" it produced fake value. `scan_slate` now ignores nflverse quotes for any game that has live-book quotes. nflverse stays the source for history.
+- Live result: the Week 9 slate now yields its first pick, NYJ +450 at BetRivers against KC, because other books have +380 to +400 (a single-book outlier; the agent flagged that). 155 tests, ruff clean. Credits: 4 used of 500.
+
+**Known issues**
+- Live books are 1 credit per refresh; closing line value needs a snapshot just before kickoff (the Sunday 14:00 UTC run is the nearest; a later run would help).
+- Moneyline only; spreads/totals would cost 1 credit per market.
+- When the agent runs, the decision-log write can collide with the MCP servers' read handles on the DuckDB file ("Cannot open file ... used by another process") and some hook writes are lost. The file is still readable afterwards. Pre-existing fragility; fix before the demo (retry with backoff in `DecisionLog._write`).
+- The context source has no injury documents for the teams in the discussed games.
+
+**Next steps**: retry on DB lock; demo mode and the guardrail end-to-end test.
+
+---
+
 ## 2026-11-01 — stats_analyst split out of model_analyst
 
 - Four specialists now: market, model, stats, context. `stats_analyst` owns the stats server (rest days, recent results) with a turn cap; its brief is to explain model-vs-market gaps, never override the market. `model_analyst` has only the model tools and a turn cap.

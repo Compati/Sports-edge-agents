@@ -36,6 +36,8 @@ jobs:
       - name: Refresh (nflverse, injuries, news, snapshot)
         id: refresh
         continue-on-error: true
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python -m data.refresh --db var/ci.duckdb --from-season 2018
       - name: Export collected data
         run: python -m data.collect export --db var/ci.duckdb
