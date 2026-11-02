@@ -11,11 +11,13 @@ import os
 import duckdb
 import pandas as pd
 import streamlit as st
+from dotenv import load_dotenv
 
 from agents.demo import DEMO_DB, is_demo
 from contracts.agents import DISCLAIMER
 from data.db import connect
 
+load_dotenv(".env")  # real environment variables win; must run before DEMO and DB_PATH are read
 DEMO = is_demo()
 REAL_DB = "var/nfl.duckdb"
 SYNTHETIC_DB = "var/sea.duckdb"
@@ -45,7 +47,7 @@ def query_df(sql: str, params: list | None = None) -> pd.DataFrame:
 
 def recent_runs() -> pd.DataFrame:
     return query_df(
-        "SELECT run_id, started_at, status, question FROM agent_runs ORDER BY started_at DESC LIMIT 20"
+        "SELECT run_id, started_at, status, question, input_tokens, output_tokens FROM agent_runs ORDER BY started_at DESC LIMIT 20"
     )
 
 
@@ -67,6 +69,8 @@ def trace_for_run(run_id: str) -> pd.DataFrame:
 
 def show_run(run_id: str) -> None:
     picks = picks_for_run(run_id)
+    run_info = query_df("SELECT input_tokens, output_tokens FROM agent_runs WHERE run_id = ?", [run_id])
+
     if picks.empty:
         st.info("No picks flagged in this run. That is a valid answer: it means no edge cleared the threshold.")
     else:
@@ -84,8 +88,24 @@ def show_run(run_id: str) -> None:
                 st.write(p["reasoning"])
                 if pd.notna(p["result"]):
                     st.caption(f"Graded: {p['result']} · {p['profit_units']:+.2f}u")
+
     with st.expander("Tool calls behind this answer"):
         st.dataframe(trace_for_run(run_id), width="stretch", hide_index=True)
+
+    # Token usage footer
+    if not run_info.empty:
+        input_tok = run_info.iloc[0].get("input_tokens")
+        output_tok = run_info.iloc[0].get("output_tokens")
+        # Handle NULL/NA values from database
+        input_tok = int(input_tok) if pd.notna(input_tok) else 0
+        output_tok = int(output_tok) if pd.notna(output_tok) else 0
+        total = input_tok + output_tok
+        if total > 0:
+            st.divider()
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Input tokens", f"{input_tok:,}")
+            c2.metric("Output tokens", f"{output_tok:,}")
+            c3.metric("Total", f"{total:,}")
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -165,41 +185,57 @@ def main() -> None:
 
 
 def ask_tab_body() -> None:
+    col1, col2 = st.columns([3, 1], gap="large")
 
-    if DEMO:
-        from agents.demo import golden_question
+    with col1:
+        st.subheader("Ask the agents")
+        if DEMO:
+            from agents.demo import golden_question
 
-        question = st.text_input("Question (the recording answers this one)", golden_question(),
-                                 disabled=True)
-    else:
-        question = st.text_input("Ask a question", "Which upcoming games have the best moneyline value?")
-    if st.button("Replay recorded run" if DEMO else "Run agents", type="primary"):
-        from agents.orchestrator import run  # imported lazily: needs the Claude SDK and an API key
+            question = st.text_input("Question (the recording answers this one)", golden_question(),
+                                     disabled=True)
+        else:
+            question = st.text_input("Question", "Which upcoming games have the best moneyline value?")
 
-        with st.spinner("Agents are working..."):
-            try:
-                answer = asyncio.run(run(question, DB_PATH))
-            except Exception as exc:  # noqa: BLE001 - show auth/network problems, not a stack trace
-                st.error(f"Run failed: {exc}")
-            else:
-                st.session_state["run_id"] = answer.run_id
-                st.session_state["summary"] = answer
+    with col2:
+        st.subheader("Action")
+        if st.button("Replay recorded run" if DEMO else "Run agents", type="primary", use_container_width=True):
+            from agents.orchestrator import (
+                run,  # imported lazily: needs the Claude SDK and an API key
+            )
+
+            with st.spinner("Agents are working..."):
+                try:
+                    answer = asyncio.run(run(question, DB_PATH))
+                except Exception as exc:  # noqa: BLE001 - show auth/network problems, not a stack trace
+                    st.error(f"Run failed: {exc}")
+                else:
+                    st.session_state["run_id"] = answer.run_id
+                    st.session_state["summary"] = answer
+                    st.rerun()
+
     answer = st.session_state.get("summary")
     if answer is not None:
+        st.divider()
         st.subheader("Answer")
         st.write(answer.summary)
-        for c in answer.caveats:
-            st.caption(f"⚠ {c}")
+        if answer.caveats:
+            st.subheader("Caveats")
+            for c in answer.caveats:
+                st.caption(f"⚠ {c}")
 
     runs = recent_runs()
     if runs.empty:
         st.info(f"No runs logged yet in {DB_PATH}.")
         return
+
+    st.divider()
+    st.subheader("Previous runs")
     labels = {r.run_id: f"{r.started_at:%m-%d %H:%M} · {r.status} · {r.question[:60]}"
               for r in runs.itertuples()}
     default = st.session_state.get("run_id", runs.iloc[0]["run_id"])
-    run_id = st.selectbox("Run", list(labels), index=list(labels).index(default)
-                          if default in labels else 0, format_func=labels.get)
+    run_id = st.selectbox("Select run to view details", list(labels), index=list(labels).index(default)
+                          if default in labels else 0, format_func=labels.get, label_visibility="collapsed")
     show_run(run_id)
 
 

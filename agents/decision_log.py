@@ -56,10 +56,11 @@ class DecisionLog:
         )
         return run_id
 
-    def finish_run(self, run_id: str, status: str, final_answer: str | None) -> None:
+    def finish_run(self, run_id: str, status: str, final_answer: str | None,
+                   input_tokens: int | None = None, output_tokens: int | None = None) -> None:
         self._write(
-            "UPDATE agent_runs SET finished_at = ?, status = ?, final_answer = ? WHERE run_id = ?",
-            [_now(), status, final_answer, run_id],
+            "UPDATE agent_runs SET finished_at = ?, status = ?, final_answer = ?, input_tokens = ?, output_tokens = ? WHERE run_id = ?",
+            [_now(), status, final_answer, input_tokens, output_tokens, run_id],
         )
 
     def tool_started(

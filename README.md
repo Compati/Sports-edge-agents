@@ -86,7 +86,7 @@ git pull && python -m data.collect import --db var/nfl.duckdb   # add the cloud-
 python -m data.refresh --db var/nfl.duckdb --from-season 2018
 ```
 
-Run the app (it uses `var/nfl.duckdb` when present, else the synthetic `var/sea.duckdb`):
+Run the app (it reads `.env` and uses `DB_PATH`; with no `DB_PATH` it uses `var/nfl.duckdb` when present, else the synthetic `var/sea.duckdb`):
 
 ```bash
 streamlit run app/main.py
@@ -94,11 +94,11 @@ streamlit run app/main.py
 
 Tabs: **Ask the agents** (Run agents button, ranked picks with tier badges, tool-call trace) and **Weekly report** (how snapshots and graded picks did, current market view).
 
-From the command line: `python -m agents.orchestrator "Which Week 9 games have the best moneyline value?"` (set `DB_PATH=var/nfl.duckdb`).
+From the command line: `python -m agents.orchestrator "Which Week 9 games have the best moneyline value?"` (uses `DB_PATH` from `.env`).
 
 ### Demo mode (offline)
 
-`DEMO_MODE=1 streamlit run app/main.py` replays a recorded real run (`demo/golden_run.json`) with no model or network calls. The guardrail and pick builder still run live on the recorded tool calls. Re-record with `python -m agents.demo record --db var/nfl.duckdb --run <run_id>`.
+Set `DEMO_MODE=1` in `.env` and run `streamlit run app/main.py`. It replays a recorded real run (`demo/golden_run.json`) with no model or network calls. The guardrail and pick builder still run live on the recorded tool calls. Re-record with `python -m agents.demo record --db var/nfl.duckdb --run <run_id>`.
 
 ### Docker
 
@@ -106,7 +106,15 @@ From the command line: `python -m agents.orchestrator "Which Week 9 games have t
 docker compose up --build        # http://localhost:8501
 ```
 
-Mounts `./var`, so build `var/nfl.duckdb` on the host first. Add `DEMO_MODE=1` in `.env` to replay the recorded run with no database or API key.
+Add `DEMO_MODE=1` in `.env` to replay the recorded run with no database or API key. For real data, build `var/nfl.duckdb` once (no Python needed on the host; it lands in the mounted `./var`):
+
+```bash
+docker compose run --rm app python -m data.nflverse --db var/nfl.duckdb --start 2018 --end 2026
+docker compose run --rm app python -m data.collect import --db var/nfl.duckdb
+docker compose run --rm app python -m data.refresh --db var/nfl.duckdb --from-season 2018
+```
+
+The app is only reachable from the machine running it (`127.0.0.1`), because it has no login and Run agents spends API credit.
 
 ### Tests
 

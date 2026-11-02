@@ -22,7 +22,7 @@
 Use **Python 3.11–3.13** (3.12 recommended). 3.14 fails to install because `nfl_data_py` pins an older numpy.
 
 ```bash
-cp .env.example .env          # add keys; leave DEMO_MODE=0 until fixtures exist
+cp .env.example .env          # add keys; DEMO_MODE=1 replays the recorded run offline
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pytest && ruff check .
