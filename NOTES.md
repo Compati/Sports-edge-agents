@@ -5,6 +5,25 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 - Confidence tiers (strong / lean)
+
+**What was done**
+- `contracts/tiers.py`: tiers are decided in code from numbers the tools return. strong = EV 3%+ on a consensus of at least 3 books; lean = EV 1-3%, or a bigger edge on a thin consensus (under 3 books); below 1% is not a pick. `scan_slate` rows now carry `n_books` and `tier`, and its default `ev_threshold` is 1%.
+- `Pick.tier` (default strong) and a `picks.tier` column added with `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, so existing databases migrate on the next init. A pick's `threshold` is its tier's floor.
+- The agent copies the tier from the scan row into its draft. The pick builder lets it claim a lower tier than the EV supports (never higher), and requires that a successful tool result for that game and side reports the same tier; otherwise the pick is dropped and reported. Picks sort strong first. The prompt asks for up to about five picks and a plain reason for each lean pick's lower confidence.
+- App: green STRONG and orange "LEAN: lower confidence" badges, strong sorted first.
+- Live Week 9 run: 1 strong (NYJ +450 BetRivers, 5 books) and 2 lean (TB +240, EV 2.8%; WAS +215 at FanDuel, EV 1.8%, 4 books), none dropped. The demo recording was re-made from it.
+- 174 tests pass (new `tests/test_tiers.py`), ruff clean.
+
+**Known issues**
+- Tiers are by EV and book count only. They are not calibrated: there is no evidence yet that strong picks beat lean ones; the graded slate report should compare them once there are enough games.
+- Grading and the weekly report do not break results out by tier yet.
+- The stats feed still lists Week 8 games as unplayed while the news reports results (nflverse lag); the agent flags it.
+
+**Next steps**: add tier to the slate report and grading output; PLAN item 3.
+
+---
+
 ## 2026-11-01 — Demo mode, guardrail end-to-end tests, DB lock retry
 
 **What was done**
