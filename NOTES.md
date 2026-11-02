@@ -5,11 +5,11 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-02 - Idea parked: prediction markets
+## 2026-11-01 (evening) - Idea parked: prediction markets
 - Wrote `docs/IDEAS-prediction-markets.md` (Kalshi/Polymarket as a cross-check on the book consensus).
   Nothing verified or built; API details must be checked first.
 
-## 2026-11-02 - Report by tier, app on the real DB, README, cleanups, Docker files
+## 2026-11-01 (evening) - Report by tier, app on the real DB, README, cleanups, Docker verified
 - `model/slate_report.py`: graded picks broken out by tier (n, wins, profit, avg CLV).
 - App: defaults to `var/nfl.duckdb` when present; new Weekly report tab (snapshot results, tier table,
   market view of the next unplayed week with live quotes). Live Run agents button verified end to end
@@ -20,9 +20,13 @@ Task checklist lives in [PLAN.md](PLAN.md).
   AgentName; implied_prob now reports result_source `computed` (was `live`); documented picks.model_p as
   the market-anchored estimate.
 - Docker: Dockerfile copies demo/, new .dockerignore, compose points at nfl.duckdb. **Image built and verified
-  2026-11-02** (Docker Desktop needed a second start): demo mode replays in the container, the real DB loads, Run agents
+  2026-11-01** (Docker Desktop needed a second start): demo mode replays in the container, the real DB loads, Run agents
   fails cleanly with "Not logged in" until ANTHROPIC_API_KEY is in .env. Streamlit pinned >=1.50, `width="stretch"`.
-- Next: Docker build on a working machine, fresh-clone test, backup video, wait for 50 graded games.
+- Commits: 7e174b6 (report by tier), 6ef2ecd (app), f9e6bf8 (README), 30358fb + ab2887e (Docker), 4313681 (cleanups).
+- Known: tiers are still uncalibrated (no graded picks yet); the container cannot use the host's Claude login, so
+  Run agents there needs ANTHROPIC_API_KEY; CLV is empty until a pre-kickoff odds snapshot exists.
+- Next: fresh-clone test and Docker on another machine, slides, rehearsal, backup video, first read of the slate
+  report at 50 graded games (about 22 Nov). Full list: PLAN.md, "Status and next steps".
 
 ## 2026-11-01 - Confidence tiers (strong / lean)
 
@@ -36,10 +40,10 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 **Known issues**
 - Tiers are by EV and book count only. They are not calibrated: there is no evidence yet that strong picks beat lean ones; the graded slate report should compare them once there are enough games.
-- Grading and the weekly report do not break results out by tier yet.
+- Grading and the weekly report did not break results out by tier at this point (added later the same day, 7e174b6).
 - The stats feed still lists Week 8 games as unplayed while the news reports results (nflverse lag); the agent flags it.
 
-**Next steps**: add tier to the slate report and grading output; PLAN item 3.
+**Next steps** (done later the same day): add tier to the slate report and grading output; PLAN item 3.
 
 ---
 
@@ -54,7 +58,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
 **Known issues**
 - The recording has the agent's raw long floats and "Edge +0.0%" (edge is estimate minus fair, and the pick is market-anchored, so it is about zero by design); presentation polish for the demo.
 - The golden run is not a full "golden slate": it carries its own tool results, not a database slice, so demo mode cannot answer other questions.
-- Docker and the live "Run agents" button remain unverified.
+- Docker and the live "Run agents" button were unverified at this point (both verified later the same day).
 
 **Next steps**: PLAN item 3 (app on the real database, weekly report tab, Docker build); README rewrite.
 

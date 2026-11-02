@@ -8,9 +8,36 @@ The README describes *what* we're building; this file tracks *what's left*.
 
 ---
 
-## Next session (planned 2026-11-01; demo 30 Nov, freeze 25 Nov)
+## Status and next steps (updated 2026-11-01 evening; demo 30 Nov, freeze 25 Nov)
 
-**Before anything else (10 minutes):** `git pull`, `python -m data.collect import --db var/nfl.duckdb`,
+**Done so far (all pushed, 174 tests, CI green):** four specialist sub-agents with per-agent call logging
+(stats split out of model); multi-book moneyline odds from The Odds API in the refresh and the cloud
+workflow; offline demo mode with a recorded run and guardrail end-to-end tests; DB lock retry; strong/lean
+confidence tiers (code-set, checked against tool results) and the slate report broken out by tier; app on
+the real database with a Weekly report tab; live "Run agents" verified; README rewritten; cleanups
+(unused tables/contracts dropped); Docker image built and verified (demo mode and real DB; Run agents in
+the container needs ANTHROPIC_API_KEY in .env); prediction-markets idea written up
+(`docs/IDEAS-prediction-markets.md`).
+
+**Still to do, in order**
+1. **Teammates:** fresh-clone test of the README steps; Docker on another machine; slides and write-up;
+   rehearsal and a screen-recorded backup video; README accuracy review; the 45-minute contract review
+   (or formally drop it).
+2. **About 22 Nov:** the slate report passes 50 graded games, so read the first verdict (does the market
+   win when the model disagrees?) and, once picks are graded, strong vs lean.
+3. **CLV:** empty until a pre-kickoff odds snapshot exists for a game (the nearest scheduled refresh is
+   Sunday 14:00 UTC); check it works on the first graded week.
+4. **23-25 Nov:** freeze work only (rehearsal on the recorded run, backup video, bug fixes). No new
+   features after the 25th.
+5. **Optional:** split NOTES.md into recent plus archive (left as is on 2026-11-01).
+6. **Post-demo (parked):** spreads and totals, prediction markets, tier calibration, model improvements,
+   memory tool.
+
+---
+
+## Planning notes from the start of this stretch (planned 2026-11-01)
+
+**Routine at the start of a session (10 minutes):** `git pull`, `python -m data.collect import --db var/nfl.duckdb`,
 `python -m data.refresh --db var/nfl.duckdb`, `python -m model.slate_report --db var/nfl.duckdb`. Week 8
 games will have been played, so this gives the first graded snapshots (still under the 50-game bar).
 
@@ -18,7 +45,7 @@ games will have been played, so this gives the first graded snapshots (still und
 1. Multi-agent is **required**: build real sub-agents. It is now the top engineering item.
 2. Demo is **Monday 30 November**. Code freeze **Wednesday 25 November**; 26-29 is buffer (US holiday on
    the 26th). That is about three weeks of build time, so scope is cut accordingly (see Schedule).
-3. The **Odds API key** will be obtained by the user. It unlocks multi-book prices, line shopping, closing
+3. The **Odds API key** will be obtained by the user (done 2026-11-01). It unlocks multi-book prices, line shopping, closing
    line value and the only realistic source of picks.
 4. **Team of four, but the user is doing most of the work.** Keep tasks small and well documented so
    teammates can take pieces (see "Hand to teammates").
@@ -54,12 +81,12 @@ adjustment), the memory tool and lessons, embeddings. They stay in the parked li
    recorded agent run (final answer plus tool-call log) that replays with no model and no network, a
    `DEMO` switch and badge in the app, and the guardrail end-to-end test (inject a fabricated number,
    confirm it is dropped and reported). Done when the app runs the whole demo offline.
-3. **[x] App and Docker verified 2026-11-02.** Point the app at the real database, add a "Weekly report" tab (slate report) and a
+3. **[x] App and Docker verified 2026-11-01.** Point the app at the real database, add a "Weekly report" tab (slate report) and a
    market-view table, run the "Run agents" button live, and build the Docker image once with
    `ANTHROPIC_API_KEY` passed through. Done when a fresh clone demonstrates the app.
-4. **[x] README done 2026-11-02 (NOTES.md split still open).** Rewrite the README for the market-anchored design and the real architecture;
+4. **[x] README done 2026-11-01 (NOTES.md split deliberately left, optional).** Rewrite the README for the market-anchored design and the real architecture;
    split NOTES.md (keep the latest entries, archive the rest) so it can be scanned.
-5. **[x] Cleanups done 2026-11-02** (unused tables dropped, `computed` source label, contracts trimmed): drop or document the unused tables, fix the `implied_prob` source label, rename
+5. **[x] Cleanups done 2026-11-01** (unused tables dropped, `computed` source label, contracts trimmed): drop or document the unused tables, fix the `implied_prob` source label, rename
    or document `Pick.model_p`, resolve the stale PLAN decisions.
 
 **[x] Key arrived 2026-11-01: moneyline multi-book ingest done (spreads/totals, CLV still open).** Was: Odds API ingest as a new step in `data.refresh` and the cloud workflow (key as a
@@ -82,13 +109,13 @@ market win when the model disagrees?). Code freeze a few days before the demo.
 (stats, odds, model, context), Elo and `logreg_v3`, point-in-time features, walk-forward backtest with a
 market baseline, grading, a single-session orchestrator with decision-log hooks, a guardrail, injury
 and news RAG, a Streamlit page, market-anchored reframe. Live agent runs work end to end. CI is green
-on every push. 137 tests.
+on every push. 174 tests (2026-11-01).
 
 **Finding that shapes the rest of the plan:** the model does not beat the closing line (log loss 0.630
 vs 0.607) and its disagreements with the market carry no information (`python -m model.gap_analysis`).
 The product is therefore market-anchored: it reports the market's probability, uses the model as a
 labelled second opinion, and flags a bet only when a book's price beats the market consensus. With one
-price source (nflverse) it returns no picks. README goal: a working demo; beating the market is a bonus.
+price source (nflverse) it returned no picks; since 2026-11-01 multi-book quotes make line-shopping picks possible. README goal: a working demo; beating the market is a bonus.
 
 **Priorities, in order**
 1. ~~**Weekly refresh job**~~ DONE 2026-11-01 (`python -m data.refresh`; scheduled on GitHub Actions 2026-11-01: `.github/workflows/refresh.yml`, `data/collect.py`) (results, injuries, `injury_load`, news, grading). Every week missed loses
@@ -96,12 +123,12 @@ price source (nflverse) it returns no picks. README goal: a working demo; beatin
 2. ~~**Prospective evaluation log**~~ DONE 2026-11-01 (`model.slate_log`, `model.slate_report`; evidence accrues weekly): each week, store `scan_slate` (market, model, gap, assessment) before
    kickoff, then grade it. This replaces "paper-trade picks" (there will be few picks) and tests the
    gap finding out of sample. It is also the Phase 4 weekly feedback report.
-3. **Demo mode**: frozen golden past slate, recorded agent transcript, offline run, "demo data" badge,
+3. ~~**Demo mode**~~ DONE 2026-11-01: frozen golden past slate, recorded agent transcript, offline run, "demo data" badge,
    plus the guardrail end-to-end test (inject a fabricated number). Needed for a reliable class demo.
-4. **Odds API** (blocked on a key): second and later books enable line shopping, the only source of
+4. ~~**Odds API**~~ DONE 2026-11-01 for moneyline (spreads and totals parked): second and later books enable line shopping, the only source of
    picks in the reframe, and open lines for CLV. Then spreads and totals.
 5. **Model improvements**, judged by `model.gap_analysis` (late-season rest/clinch first).
-6. Housekeeping: README rewrite for the reframe, Docker build check, contract review.
+6. Housekeeping: README rewrite and Docker check DONE 2026-11-01; contract review still open.
 
 **Cut / deprioritised:** memory tool and lessons, Postgres/pgvector, embeddings, gradient boosting,
 nightly scheduler beyond item 1.
@@ -118,29 +145,29 @@ nightly scheduler beyond item 1.
   - Demo: frozen past-slate fixtures, no credits needed
   - Upgrade option: The Odds API $30 tier if we need line history for CLV (decide after the Week 4 data pull)
 - [x] Staffing: team of four, user doing most of the work for now (2026-11-01); owners per area not assigned
-- [~] Get The Odds API key and confirm free-tier terms (does it include historical NFL?) (user to do)
+- [x] Get The Odds API key (done 2026-11-01; in `.env` and the GitHub secret; free tier 500 credits/month, 1 credit per refresh; historical odds not used)
 
 ## Blocked / waiting on
-- Odds API key: the user is getting one (2026-11-01). Ingest starts the moment it exists.
+- Nothing blocked. (The Odds API key arrived 2026-11-01.)
 
 ## Parked items (now scheduled in the priorities above)
 - [x] (done 2026-11-01, `data/refresh.py`) **Weekly refresh job**: one command to update nflverse results, injuries, `injury_load`, news, then grade finished picks. Without it the data and the news archive go stale (news cannot be backfilled; every missed run is lost).
 - [ ] **Spread and total markets**: extend `predict`, `backtest` and `scan_slate` beyond moneyline (needs a margin model).
-- [ ] Odds API ingest (per-book prices, open lines, CLV): blocked on a key.
+- [x] Odds API ingest, moneyline only (done 2026-11-01, `data/odds_api.py`); open lines for CLV and spreads/totals still to do
 
 ---
 
 ## Phase 0: Foundations (Week 1). Gate: all sign off on the contracts
 - [x] ? Repo scaffold: `contracts/ data/ mcp_servers/ rag/ model/ agents/ app/ tests/ docs/` (done 2026-10-26; `mcp_servers` not `mcp` to avoid shadowing the SDK)
-- [~] D `docker-compose.yml`, `.env.example`, CI (lint + pytest): CI green on every push since 2026-10-26; Docker build still unverified
-- [x] B `contracts/schema.sql`: games, team_stats, player_logs, name_map, odds (+ `line_history` view), features, predictions, model_versions, rag_docs (done 2026-10-26, pending contract review)
+- [x] D `docker-compose.yml`, `.env.example`, CI (lint + pytest): CI green on every push since 2026-10-26; Docker image built and verified 2026-11-01
+- [x] B `contracts/schema.sql`: games, team_stats, player_logs, name_map, odds (+ `line_history` view), features, predictions, model_versions, rag_docs (done 2026-10-26, pending contract review; features, predictions and model_versions dropped 2026-11-01, unused)
 - [x] B Decision-log tables: agent_runs, tool_calls, picks, pick_outcomes, lessons, with `is_synthetic` flags (done 2026-10-26, pending contract review)
 - [x] A MCP tool signatures as Pydantic models + registry in `contracts/tools.py` (the 9 README tools plus `recall_lessons` / `propose_lesson`) (done 2026-10-26, pending contract review)
 - [x] A Agent I/O (`contracts/agents.py`) and the validated `Pick` (`contracts/pick.py`) (done 2026-10-26, pending contract review)
 - [x] B Synthetic data generator `data/synthetic.py` (done 2026-10-27): 3 seasons x 18 weeks, 32 teams, team stats, QB logs, 2 books x open/close odds on 3 markets, RAG text, upcoming slate; deterministic by seed; `python -m data.synthetic`
 - [~] B Odds math: conversions, two-way vig removal and EV done in `contracts/odds.py` with tests; still to do: multi-way markets, alternative de-vig methods, odds-mcp wiring
 - [x] C Metric definitions: log loss, Brier, CLV, flat-stake ROI + bootstrap CI (`model/backtest.py`, market baseline added 2026-11-01); CLV empty on real data until the Odds API gives open lines
-- [ ] ? `docs/CONTRIBUTING.md` and a one-page brief per area (what exists, what's stubbed, definition of done)
+- [~] ? `docs/CONTRIBUTING.md` exists; the one-page brief per area (what exists, what's stubbed, definition of done) is still to do
 - [ ] ? 45-minute contract review with everyone before code depends on the contracts
 
 ## Phase 1: Vertical slice (Weeks 2–3). Gate: one question runs end to end to a ranked pick
@@ -150,32 +177,32 @@ nightly scheduler beyond item 1.
 - [x] B Point-in-time feature pipeline (+ leakage test) (`model/features.py`, 2026-10-31)
 - [x] B RAG index: real nflverse injury reports (`data/injuries.py`, `rag/index.py`, context-mcp), TF-IDF retrieval, point-in-time (2026-10-31); news/embeddings still to do
 - [x] A Orchestrator (single session, live run verified 2026-11-01) + Stats/Odds/Model/Context agents; hand-offs and prompts
-- [~] A Guardrail: `agents/guardrail.py` checks picks against logged tool calls (done, tested); wired into the orchestrator via `agents/picks.py`, verified in a live run
+- [x] A Guardrail: `agents/guardrail.py` checks picks against logged tool calls; wired in via `agents/picks.py`, verified live and by end-to-end tests (2026-11-01)
 - [x] A Decision-log hooks: every run writes `agent_runs`, `tool_calls`, `picks` (`agents/decision_log.py`, verified live)
-- [x] D Streamlit shell showing ranked picks, edge size and reasoning (done 2026-10-31, `app/main.py`; run button untested live)
-- [ ] C Synthetic-data version of the offline demo model (see Demo mode below)
+- [x] D Streamlit shell showing ranked picks, edge size and reasoning (done 2026-10-31, `app/main.py`; run button verified live 2026-11-01)
+- [x] C Offline demo: superseded by a recorded real run (2026-11-01, `demo/golden_run.json`)
 
 ## Phase 2: Real data (Week 4). Gate: a past-slate agent run matches the backtest numbers
 - [~] B nflverse historical ingest done 2026-10-31 (`data/nflverse.py`, 2018-2026); `name_map` has teams only, players/other sources still to do
-- [ ] B Odds API ingest with caching; credit budget tracked (D)
+- [x] B Odds API ingest, moneyline (2026-11-01): append-only rows, 1 credit per refresh, free tier 500/month; spreads/totals parked
 - [x] B Injury reports and news RSS in the RAG index (`data/injuries.py`, `data/news.py`); no backfill possible for news
 - [x] C Retrain on real data, rerun walk-forward backtest, reconcile with an agent run (agent calls `backtest`; its numbers match `model.gap_analysis`)
 - [x] C Grading job: fill `pick_outcomes` (done 2026-10-31, `model/grading.py`)
-- [~] A Prompt tuning on real data: done for tracing, injuries/news, market anchoring; still to do: checks context for every discussed game, not just four
-- [ ] A/C Memory tool, read-only `recall_lessons` over `lessons` (confirmed lessons only)
+- [x] A Prompt tuning on real data: tracing, injuries/news, market anchoring, context_analyst for every discussed game, tiers (2026-11-01)
+- [ ] A/C Memory tool, read-only `recall_lessons` over `lessons` (confirmed lessons only): parked, post-demo
 
 ## Phase 3: Harden (Week 5). Gate: code freeze
-- [ ] D Response caching and offline mode; run with network off and zero odds credits
-- [ ] A Guardrail tests (inject a fabricated number, confirm it is rejected)
-- [ ] C+B Demo mode: model artifact trained on past seasons + frozen past-slate odds fixtures
-- [ ] A+D Record-and-replay of LLM transcripts for the golden slate; live toggle
-- [ ] D UI polish, "demo data" badge, backup video of a full run
+- [x] D Offline mode: demo mode runs with no network, model or credits (2026-11-01)
+- [x] A Guardrail tests (fabricated price/probability, invented doc id, failed calls, tier upgrade) (2026-11-01, `tests/test_demo.py`)
+- [x] C+B Demo mode: recorded real run replayed offline (2026-11-01); no separate model artifact needed
+- [x] A+D Record-and-replay of the golden run; live toggle is `DEMO_MODE` (2026-11-01)
+- [~] D Demo badge done; UI polish and the screen-recorded backup video still to do
 - [ ] A (stretch) Memory tool can propose lessons as `pending`
 - [ ] ? Code freeze a few days before presenting
 
 ## Phase 4: Paper trade and demo (Week 6). Demo day
 - [ ] C One week of live logging: `scan_slate` snapshots before kickoff (market, model, gap) graded after the games, plus any `picks`. Few or no picks expected with one book (see priority 2)
-- [ ] C Weekly feedback report: calibration, log loss vs market, gap-bucket outcomes, CLV (needs open lines) and ROI of any picks, by model version
+- [~] C Weekly feedback report built (`model.slate_report`, by tier; Weekly report tab in the app), waiting for 50 graded games: calibration, log loss vs market, gap-bucket outcomes, CLV (needs open lines) and ROI of any picks, by model version
 - [ ] C Write-up with honest results: no edge over the closing line, the gap analysis, and the market-anchored design (`NOTES.md` has the material)
 - [ ] ? Slides and rehearsal on the golden past slate
 - [ ] D Demo-day logistics (laptop, offline check, backup video)
@@ -185,7 +212,7 @@ nightly scheduler beyond item 1.
 ## Cross-cutting (from day 1)
 - [x] Tests on odds math with known vig examples
 - [x] Point-in-time feature leakage test (`tests/test_features.py`, `tests/test_injury_load.py`, `tests/test_context.py`)
-- [ ] Golden-slate fixture for the demo
+- [x] Golden-run fixture for the demo (`demo/golden_run.json`; a recording, not a database slice)
 - [x] Synthetic rows flagged `is_synthetic`; real data lives in its own database file (`var/nfl.duckdb`)
 - [x] Recommend-only: never place bets; disclaimer on every answer (staking guidance capped at 1–2% of bankroll)
 

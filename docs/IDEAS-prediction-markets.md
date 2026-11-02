@@ -1,6 +1,6 @@
 # Idea: prediction markets (Kalshi, Polymarket)
 
-Status: **parked, not started** (noted 2026-11-02). Nothing below has been verified against the live APIs;
+Status: **parked, not started** (noted 2026-11-01). Nothing below has been verified against the live APIs;
 the endpoints, auth and rate limits come from memory and must be checked in their current docs first.
 
 ## Why

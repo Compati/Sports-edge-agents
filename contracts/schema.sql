@@ -135,7 +135,7 @@ ORDER BY game_id, book, market, side, captured_at;
 
 -- ---------------------------------------------------------------- model
 
--- (model_versions, features and predictions tables were dropped 2026-11-02: nothing wrote to them;
+-- (model_versions, features and predictions tables were dropped 2026-11-01: nothing wrote to them;
 -- models are retrained on the fly and picks/slate_snapshots carry the model_version.)
 
 -- ---------------------------------------------------------------- RAG text
