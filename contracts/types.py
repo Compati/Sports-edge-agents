@@ -52,14 +52,7 @@ class ResultSource(StrEnum):
     CACHE = "cache"
     FIXTURE = "fixture"
     REPLAY = "replay"
-
-
-class AgentName(StrEnum):
-    ORCHESTRATOR = "orchestrator"
-    STATS = "stats"
-    ODDS = "odds"
-    MODEL = "model"
-    CONTEXT = "context"
+    COMPUTED = "computed"  # pure math on the caller's inputs (e.g. implied_prob); no stored data read
 
 
 def make_game_id(season: int, week: int, away: str, home: str) -> str:

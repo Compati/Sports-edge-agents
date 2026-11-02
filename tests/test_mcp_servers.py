@@ -114,6 +114,7 @@ def test_implied_prob():
     assert r.fair_probs == pytest.approx([0.5, 0.5])
     assert r.raw_probs[0] == pytest.approx(american_to_implied(-110))
     assert r.overround == pytest.approx(0.0476, abs=1e-3)
+    assert r.result_source == "computed"
 
 
 # ---------------------------------------------------------------- model

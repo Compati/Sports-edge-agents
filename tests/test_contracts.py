@@ -3,10 +3,10 @@ from datetime import datetime
 import pytest
 from pydantic import ValidationError
 
-from contracts.agents import DISCLAIMER, AgentRequest, OrchestratorAnswer
+from contracts.agents import DISCLAIMER, OrchestratorAnswer
 from contracts.pick import Pick
 from contracts.tools import TOOLS
-from contracts.types import AgentName, make_game_id
+from contracts.types import make_game_id
 
 README_TOOLS = {
     "get_team_games", "get_player_logs", "get_rest_days",
@@ -67,10 +67,6 @@ def test_invalid_picks_rejected(over):
 def test_answer_carries_disclaimer():
     ans = OrchestratorAnswer(run_id="r1", question="Any value?", summary="None.")
     assert ans.disclaimer == DISCLAIMER and ans.picks == []
-
-
-def test_agent_request():
-    AgentRequest(run_id="r1", agent=AgentName.ODDS, task="Get odds", params={"week": 5})
 
 
 def test_datetimes_are_serialised_with_an_explicit_utc_offset():

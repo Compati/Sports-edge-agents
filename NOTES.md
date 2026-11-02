@@ -5,6 +5,20 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-02 - Report by tier, app on the real DB, README, cleanups, Docker files
+- `model/slate_report.py`: graded picks broken out by tier (n, wins, profit, avg CLV).
+- App: defaults to `var/nfl.duckdb` when present; new Weekly report tab (snapshot results, tier table,
+  market view of the next unplayed week with live quotes). Live Run agents button verified end to end
+  (Week 8, no picks, ~1.5 min).
+- README rewritten for the market-anchored design.
+- Cleanups: dropped unused tables model_versions/features/predictions and `rag_docs.embedding` from
+  schema.sql (existing DBs keep them, harmless); `lessons` marked parked; removed AgentRequest/AgentResponse/
+  AgentName; implied_prob now reports result_source `computed` (was `live`); documented picks.model_p as
+  the market-anchored estimate.
+- Docker: Dockerfile copies demo/, new .dockerignore, compose points at nfl.duckdb. **Image NOT built:**
+  Docker Desktop crashed on start on this machine. A teammate should try `docker compose up --build`.
+- Next: Docker build on a working machine, fresh-clone test, backup video, wait for 50 graded games.
+
 ## 2026-11-01 - Confidence tiers (strong / lean)
 
 **What was done**

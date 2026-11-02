@@ -135,42 +135,12 @@ ORDER BY game_id, book, market, side, captured_at;
 
 -- ---------------------------------------------------------------- model
 
-CREATE TABLE IF NOT EXISTS model_versions (
-    model_version    VARCHAR PRIMARY KEY,    -- e.g. 'elo_v1', 'logreg_v1'
-    kind             VARCHAR NOT NULL,       -- 'elo', 'logreg', 'gbm'
-    trained_through  DATE,
-    feature_version  VARCHAR,
-    metrics          JSON,
-    artifact_path    VARCHAR,
-    created_at       TIMESTAMP NOT NULL DEFAULT current_timestamp,
-    is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE
-);
-
--- Point-in-time features: as_of is the cutoff; nothing after it may be used. game_id -> games.
-CREATE TABLE IF NOT EXISTS features (
-    game_id          VARCHAR NOT NULL,
-    feature_version  VARCHAR NOT NULL,
-    as_of            TIMESTAMP NOT NULL,
-    feats            JSON NOT NULL,
-    is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE,
-    PRIMARY KEY (game_id, feature_version, as_of)
-);
-
--- Model outputs. game_id -> games, model_version -> model_versions.
-CREATE TABLE IF NOT EXISTS predictions (
-    prediction_id    VARCHAR PRIMARY KEY,
-    game_id          VARCHAR NOT NULL,
-    model_version    VARCHAR NOT NULL,
-    as_of            TIMESTAMP NOT NULL,
-    home_win_prob    DOUBLE NOT NULL CHECK (home_win_prob > 0 AND home_win_prob < 1),
-    pred_margin      DOUBLE,                 -- expected home margin of victory
-    pred_total       DOUBLE,
-    is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE
-);
+-- (model_versions, features and predictions tables were dropped 2026-11-02: nothing wrote to them;
+-- models are retrained on the fly and picks/slate_snapshots carry the model_version.)
 
 -- ---------------------------------------------------------------- RAG text
 
--- Text only. Numbers come from tools, never from here. embedding is filled by rag/.
+-- Text only. Numbers come from tools, never from here. Retrieval is TF-IDF (rag/index.py).
 CREATE TABLE IF NOT EXISTS rag_docs (
     doc_id           VARCHAR PRIMARY KEY,
     kind             VARCHAR NOT NULL CHECK (kind IN ('injury', 'news', 'team_note', 'pick_writeup')),
@@ -180,7 +150,6 @@ CREATE TABLE IF NOT EXISTS rag_docs (
     title            VARCHAR,
     body             VARCHAR NOT NULL,
     source_url       VARCHAR,
-    embedding        FLOAT[],
     is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE
 );
 
@@ -217,7 +186,7 @@ CREATE TABLE IF NOT EXISTS tool_calls (
     called_at        TIMESTAMP NOT NULL
 );
 
--- Bets the system flagged. run_id -> agent_runs, game_id -> games, model_version -> model_versions,
+-- Bets the system flagged. run_id -> agent_runs, game_id -> games, model_version = the model that was running,
 -- trace_call_ids -> tool_calls.call_id.
 CREATE TABLE IF NOT EXISTS picks (
     pick_id          VARCHAR PRIMARY KEY,
@@ -227,9 +196,9 @@ CREATE TABLE IF NOT EXISTS picks (
     side             VARCHAR NOT NULL CHECK (side IN ('home', 'away', 'over', 'under')),
     line             DOUBLE,
     price_american   INTEGER NOT NULL CHECK (price_american <= -100 OR price_american >= 100),
-    model_p          DOUBLE NOT NULL CHECK (model_p > 0 AND model_p < 1),
+    model_p          DOUBLE NOT NULL CHECK (model_p > 0 AND model_p < 1), -- the system's estimate (market-anchored), not raw model output
     fair_p           DOUBLE NOT NULL CHECK (fair_p > 0 AND fair_p < 1),
-    edge             DOUBLE NOT NULL,        -- model_p - fair_p
+    edge             DOUBLE NOT NULL,        -- estimate - fair_p
     ev               DOUBLE NOT NULL,        -- expected profit per 1 unit staked
     threshold        DOUBLE NOT NULL,        -- EV threshold in force when flagged
     reasoning        VARCHAR NOT NULL,
@@ -254,6 +223,7 @@ CREATE TABLE IF NOT EXISTS pick_outcomes (
     graded_at               TIMESTAMP NOT NULL
 );
 
+-- PARKED (memory tool is post-demo; nothing reads or writes this yet).
 -- Orchestrator memory: qualitative lessons only. Unconfirmed lessons are never recalled.
 CREATE TABLE IF NOT EXISTS lessons (
     lesson_id          VARCHAR PRIMARY KEY,

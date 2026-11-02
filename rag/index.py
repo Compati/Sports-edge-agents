@@ -3,8 +3,7 @@
 Ranking is TF-IDF cosine similarity within the filtered candidates, with newest-first as the
 tie-break and as the whole ordering when there is no query. No embeddings model yet: the corpus is
 short structured reports, where keyword match is enough, and this keeps everything offline and
-deterministic. `rag_docs.embedding` stays empty until free-text news arrives.
-"""
+deterministic."""
 from __future__ import annotations
 
 from datetime import datetime

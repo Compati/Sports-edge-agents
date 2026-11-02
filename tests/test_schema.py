@@ -5,8 +5,8 @@ from contracts.pick import Pick
 from data.db import connect, init_schema
 
 TABLES = {
-    "games", "team_stats", "player_logs", "game_qbs", "game_injuries", "slate_snapshots", "name_map", "odds", "model_versions", "features",
-    "predictions", "rag_docs", "agent_runs", "tool_calls", "picks", "pick_outcomes", "lessons",
+    "games", "team_stats", "player_logs", "game_qbs", "game_injuries", "slate_snapshots", "name_map", "odds",
+    "rag_docs", "agent_runs", "tool_calls", "picks", "pick_outcomes", "lessons",
 }  # fmt: skip
 
 

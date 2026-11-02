@@ -1,8 +1,7 @@
 """odds-mcp: current odds, line history and no-vig probabilities.
 
-Today it reads odds snapshots from the local database (synthetic / fixture / ingested data).
-Wiring the live Odds API with caching is a Phase 2 task; it should write into the same `odds`
-table so this server does not change.
+It reads odds snapshots from the local database: nflverse closing lines and live multi-book quotes
+ingested from The Odds API (`data/odds_api.py`) land in the same `odds` table.
 
 Run over stdio:  python -m mcp_servers.odds
 """
@@ -22,6 +21,7 @@ from contracts.tools import (
     ImpliedProbResponse,
     OddsQuote,
 )
+from contracts.types import ResultSource
 from mcp_servers.common import Database, rows, source_of, tool_errors
 
 QUOTE_FIELDS = list(OddsQuote.model_fields)
@@ -89,6 +89,7 @@ def implied_prob(req: ImpliedProbRequest) -> ImpliedProbResponse:
         raw_probs=[american_to_implied(a), american_to_implied(b)],
         fair_probs=[fair_a, fair_b],
         overround=over,
+        result_source=ResultSource.COMPUTED,
     )
 
 

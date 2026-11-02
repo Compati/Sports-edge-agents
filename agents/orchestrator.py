@@ -105,7 +105,7 @@ Rules:
   State what they say (especially a quarterback or other key player Out/Doubtful) and copy the doc_ids
   you used into context_doc_ids. Use them to explain a model disagreement, never to override the
   market. Never state an injury a document does not state.
-- result_source 'fixture' means synthetic data (say so); 'cache' means real stored data.
+- result_source 'fixture' means synthetic data (say so); 'cache' means real stored data; 'computed' is plain math on given inputs.
 - Recommend only; never place bets. End the answer with: {DISCLAIMER}"""
 
 
