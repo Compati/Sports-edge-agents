@@ -168,6 +168,8 @@ CREATE TABLE IF NOT EXISTS agent_runs (
     demo_mode        BOOLEAN NOT NULL DEFAULT FALSE,
     status           VARCHAR NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'ok', 'error', 'rejected')),
     final_answer     VARCHAR,
+    input_tokens     INTEGER,                -- tokens sent to Claude
+    output_tokens    INTEGER,                -- tokens returned by Claude
     is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE
 );
 

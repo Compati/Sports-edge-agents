@@ -165,17 +165,24 @@ async def run(
         },
     )
     draft, text, status = None, "", "error"
+    input_tokens, output_tokens = 0, 0
     try:
         async for msg in query(prompt=question, options=options):
             if isinstance(msg, AssistantMessage):
                 text = "".join(b.text for b in msg.content if isinstance(b, TextBlock)) or text
+                if hasattr(msg, "usage") and msg.usage:
+                    input_tokens += msg.usage.input_tokens
+                    output_tokens += msg.usage.output_tokens
             elif isinstance(msg, ResultMessage):
                 status = "error" if msg.is_error else "ok"
                 text = msg.result or text
                 if msg.structured_output is not None:
                     draft = DraftAnswer.model_validate(msg.structured_output)
+                if hasattr(msg, "usage") and msg.usage:
+                    input_tokens += msg.usage.input_tokens
+                    output_tokens += msg.usage.output_tokens
     finally:
-        log.finish_run(run_id, status, text)
+        log.finish_run(run_id, status, text, input_tokens or None, output_tokens or None)
     if draft is None:
         return OrchestratorAnswer(
             run_id=run_id, question=question, summary=text or "No answer produced.",
