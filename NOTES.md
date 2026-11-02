@@ -5,6 +5,23 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-01 — Demo mode, guardrail end-to-end tests, DB lock retry
+
+**What was done**
+- `agents/demo.py` + `demo/golden_run.json`: a recorded real agent run (Week 9; 24 tool calls across orchestrator, stats, context and model agents, plus the final structured answer, which includes the NYJ +450 pick). `DEMO_MODE=1` makes `agents.orchestrator.run` and the Streamlit app replay it with no model, no network and no data servers. The replay writes the calls into a fresh `var/demo.duckdb` through `DecisionLog` (so `agent_runs.demo_mode` is true), then runs the real `build_picks` and guardrail over them. Re-record with `python -m agents.demo record --db var/nfl.duckdb --run <run_id>`. Offline: `DEMO_MODE=1 streamlit run app/main.py` or `python -m agents.demo replay`.
+- The app shows a DEMO MODE banner and a "Replay recorded run" button with the question locked to the recorded one. Checked live in the browser.
+- `tests/test_demo.py` (8 tests): replay yields the real pick and keeps agent attribution; replay is repeatable; a fabricated price is dropped and reported, a fabricated probability is dropped, an invented document id is not cited, a failed tool call cannot back a pick; `run()` replays under `DEMO_MODE`; the app renders and replays.
+- `DecisionLog._write` retries on a DuckDB file lock (12 tries, about 4 s total) instead of losing the write. Added `DecisionLog.record_call`.
+
+**Known issues**
+- The recording has the agent's raw long floats and "Edge +0.0%" (edge is estimate minus fair, and the pick is market-anchored, so it is about zero by design); presentation polish for the demo.
+- The golden run is not a full "golden slate": it carries its own tool results, not a database slice, so demo mode cannot answer other questions.
+- Docker and the live "Run agents" button remain unverified.
+
+**Next steps**: PLAN item 3 (app on the real database, weekly report tab, Docker build); README rewrite.
+
+---
+
 ## 2026-11-01 — Multi-book odds (The Odds API)
 
 **What was done**

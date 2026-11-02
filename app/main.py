@@ -12,10 +12,12 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
+from agents.demo import DEMO_DB, is_demo
 from contracts.agents import DISCLAIMER
 from data.db import connect
 
-DB_PATH = os.environ.get("DB_PATH", "var/sea.duckdb")
+DEMO = is_demo()
+DB_PATH = DEMO_DB if DEMO else os.environ.get("DB_PATH", "var/sea.duckdb")
 
 
 def query_df(sql: str, params: list | None = None) -> pd.DataFrame:
@@ -79,10 +81,21 @@ def show_run(run_id: str) -> None:
 def main() -> None:
     st.set_page_config(page_title="Sports Edge Agents", layout="wide")
     st.title("Sports Edge Agents")
+    if DEMO:
+        st.warning(
+            "DEMO MODE: replaying a recorded run of real Week 9 data. No model or network is used; "
+            "the guardrail checks the recorded tool calls live."
+        )
     st.caption(DISCLAIMER)
 
-    question = st.text_input("Ask a question", "Which upcoming games have the best moneyline value?")
-    if st.button("Run agents", type="primary"):
+    if DEMO:
+        from agents.demo import golden_question
+
+        question = st.text_input("Question (the recording answers this one)", golden_question(),
+                                 disabled=True)
+    else:
+        question = st.text_input("Ask a question", "Which upcoming games have the best moneyline value?")
+    if st.button("Replay recorded run" if DEMO else "Run agents", type="primary"):
         from agents.orchestrator import run  # imported lazily: needs the Claude SDK and an API key
 
         with st.spinner("Agents are working..."):

@@ -121,7 +121,11 @@ def mcp_config(db_path: str | None) -> dict[str, Any]:
 async def run(
     question: str, db_path: str | None = None, max_turns: int = 20
 ) -> OrchestratorAnswer:
-    """Answer one question; picks are guardrail-checked and stored."""
+    """Answer one question; picks are guardrail-checked and stored. DEMO_MODE=1 replays a recording."""
+    from agents import demo
+
+    if demo.is_demo():
+        return demo.replay(db_path or demo.DEMO_DB)
     db_path = db_path or os.environ.get("DB_PATH")
     log = DecisionLog(db_path)
     run_id = log.start_run(question)

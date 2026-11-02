@@ -50,7 +50,7 @@ adjustment), the memory tool and lessons, embeddings. They stay in the parked li
    analyst and a context analyst, with the orchestrator delegating and combining. Log which agent made
    each tool call (`tool_calls.agent`), keep the guardrail and pick tracing unchanged. Done when a live
    run shows delegations, the log attributes calls, and tests cover the attribution.
-2. **Demo mode.** A committed golden fixture (one past week of real data in a small database slice), a
+2. **[x] Demo mode — done 2026-11-01.** A committed golden fixture (one past week of real data in a small database slice), a
    recorded agent run (final answer plus tool-call log) that replays with no model and no network, a
    `DEMO` switch and badge in the app, and the guardrail end-to-end test (inject a fabricated number,
    confirm it is dropped and reported). Done when the app runs the whole demo offline.
