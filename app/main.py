@@ -200,7 +200,9 @@ def ask_tab_body() -> None:
     with col2:
         st.subheader("Action")
         if st.button("Replay recorded run" if DEMO else "Run agents", type="primary", use_container_width=True):
-            from agents.orchestrator import run  # imported lazily: needs the Claude SDK and an API key
+            from agents.orchestrator import (
+                run,  # imported lazily: needs the Claude SDK and an API key
+            )
 
             with st.spinner("Agents are working..."):
                 try:
