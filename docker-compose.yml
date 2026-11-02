@@ -1,5 +1,6 @@
-# Skeleton: one app container. MCP servers will be added as services (or spawned
-# over stdio by the agents) once they exist. DuckDB is a file on the shared volume.
+# One app container. The agents spawn the MCP servers over stdio inside it. DuckDB files live on the
+# shared ./var volume: build var/nfl.duckdb on the host first (see README), or set DEMO_MODE=1 to
+# replay the recorded run with no database, model or network.
 services:
   app:
     build: .
@@ -7,7 +8,7 @@ services:
       - path: .env
         required: false
     environment:
-      DB_PATH: /app/var/sea.duckdb
+      DB_PATH: /app/var/nfl.duckdb
     ports:
       - "8501:8501"
     volumes:
