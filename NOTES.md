@@ -15,8 +15,9 @@ Task checklist lives in [PLAN.md](PLAN.md).
   schema.sql (existing DBs keep them, harmless); `lessons` marked parked; removed AgentRequest/AgentResponse/
   AgentName; implied_prob now reports result_source `computed` (was `live`); documented picks.model_p as
   the market-anchored estimate.
-- Docker: Dockerfile copies demo/, new .dockerignore, compose points at nfl.duckdb. **Image NOT built:**
-  Docker Desktop crashed on start on this machine. A teammate should try `docker compose up --build`.
+- Docker: Dockerfile copies demo/, new .dockerignore, compose points at nfl.duckdb. **Image built and verified
+  2026-11-02** (Docker Desktop needed a second start): demo mode replays in the container, the real DB loads, Run agents
+  fails cleanly with "Not logged in" until ANTHROPIC_API_KEY is in .env. Streamlit pinned >=1.50, `width="stretch"`.
 - Next: Docker build on a working machine, fresh-clone test, backup video, wait for 50 graded games.
 
 ## 2026-11-01 - Confidence tiers (strong / lean)

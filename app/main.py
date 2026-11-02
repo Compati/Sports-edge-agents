@@ -85,7 +85,7 @@ def show_run(run_id: str) -> None:
                 if pd.notna(p["result"]):
                     st.caption(f"Graded: {p['result']} · {p['profit_units']:+.2f}u")
     with st.expander("Tool calls behind this answer"):
-        st.dataframe(trace_for_run(run_id), use_container_width=True, hide_index=True)
+        st.dataframe(trace_for_run(run_id), width="stretch", hide_index=True)
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -134,7 +134,7 @@ def weekly_report() -> None:
     st.code(format_report(rep), language=None)
     tiers = rep.get("picks_by_tier", {})
     if tiers:
-        st.dataframe(pd.DataFrame(tiers).T.rename_axis("tier"), use_container_width=True)
+        st.dataframe(pd.DataFrame(tiers).T.rename_axis("tier"), width="stretch")
 
     st.subheader("Market view: next unplayed week")
     view = market_view()
@@ -143,7 +143,7 @@ def weekly_report() -> None:
         return
     season, week, df = view
     st.caption(f"{season} week {week}. Best price per side against the no-vig consensus.")
-    st.dataframe(df, use_container_width=True, hide_index=True,
+    st.dataframe(df, width="stretch", hide_index=True,
                  column_config={"market %": st.column_config.NumberColumn(format="%.1f"),
                                 "EV %": st.column_config.NumberColumn(format="%+.1f")})
 

@@ -100,6 +100,14 @@ From the command line: `python -m agents.orchestrator "Which Week 9 games have t
 
 `DEMO_MODE=1 streamlit run app/main.py` replays a recorded real run (`demo/golden_run.json`) with no model or network calls. The guardrail and pick builder still run live on the recorded tool calls. Re-record with `python -m agents.demo record --db var/nfl.duckdb --run <run_id>`.
 
+### Docker
+
+```bash
+docker compose up --build        # http://localhost:8501
+```
+
+Mounts `./var`, so build `var/nfl.duckdb` on the host first. Add `DEMO_MODE=1` in `.env` to replay the recorded run with no database or API key.
+
 ### Tests
 
 ```bash
@@ -133,7 +141,7 @@ See [PLAN.md](PLAN.md) for what is left, [NOTES.md](NOTES.md) for the dated log 
 - The model does not beat the market; picks come from line shopping only.
 - Moneyline only. Spreads and totals are not wired to live books.
 - Tiers are uncalibrated and the sample is small.
-- The Docker image has not been built and verified yet.
+- Docker is verified for demo mode and the report tab. "Run agents" in the container needs `ANTHROPIC_API_KEY` in `.env` (the container has no Claude Code login).
 
 ## Responsible use
 

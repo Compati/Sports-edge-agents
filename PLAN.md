@@ -54,7 +54,7 @@ adjustment), the memory tool and lessons, embeddings. They stay in the parked li
    recorded agent run (final answer plus tool-call log) that replays with no model and no network, a
    `DEMO` switch and badge in the app, and the guardrail end-to-end test (inject a fabricated number,
    confirm it is dropped and reported). Done when the app runs the whole demo offline.
-3. **[~] App done 2026-11-02, Docker unbuilt.** Point the app at the real database, add a "Weekly report" tab (slate report) and a
+3. **[x] App and Docker verified 2026-11-02.** Point the app at the real database, add a "Weekly report" tab (slate report) and a
    market-view table, run the "Run agents" button live, and build the Docker image once with
    `ANTHROPIC_API_KEY` passed through. Done when a fresh clone demonstrates the app.
 4. **[x] README done 2026-11-02 (NOTES.md split still open).** Rewrite the README for the market-anchored design and the real architecture;

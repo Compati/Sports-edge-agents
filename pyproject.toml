@@ -15,7 +15,7 @@ dependencies = [
     "nfl_data_py>=0.3",
     "mcp>=2.3,<3",
     "claude-agent-sdk>=0.1",
-    "streamlit>=1.37",
+    "streamlit>=1.50",
 ]
 
 [project.optional-dependencies]
