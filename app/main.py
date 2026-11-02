@@ -94,8 +94,11 @@ def show_run(run_id: str) -> None:
 
     # Token usage footer
     if not run_info.empty:
-        input_tok = run_info.iloc[0].get("input_tokens") or 0
-        output_tok = run_info.iloc[0].get("output_tokens") or 0
+        input_tok = run_info.iloc[0].get("input_tokens")
+        output_tok = run_info.iloc[0].get("output_tokens")
+        # Handle NULL/NA values from database
+        input_tok = int(input_tok) if pd.notna(input_tok) else 0
+        output_tok = int(output_tok) if pd.notna(output_tok) else 0
         total = input_tok + output_tok
         if total > 0:
             st.divider()
