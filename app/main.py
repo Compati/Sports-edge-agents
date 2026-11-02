@@ -11,11 +11,13 @@ import os
 import duckdb
 import pandas as pd
 import streamlit as st
+from dotenv import load_dotenv
 
 from agents.demo import DEMO_DB, is_demo
 from contracts.agents import DISCLAIMER
 from data.db import connect
 
+load_dotenv(".env")  # real environment variables win; must run before DEMO and DB_PATH are read
 DEMO = is_demo()
 REAL_DB = "var/nfl.duckdb"
 SYNTHETIC_DB = "var/sea.duckdb"

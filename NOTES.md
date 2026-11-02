@@ -5,6 +5,13 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-02 - Deployment fixes
+- `refresh.yml`: added a Sunday 16:45 UTC run. The first scheduled Sunday run was due at 14:00 UTC and started at 18:43, after the 1 p.m. ET kickoffs; 14:00 stays as the backup. About 4 more odds credits a month.
+- Docker can now build the real database with no Python on the host: compose mounts `./collected` read-only; commands are in the README. The port is bound to `127.0.0.1` because the app has no login and Run agents spends API credit.
+- `app/main.py` now loads `.env`, so the keys and `DEMO_MODE=1` work under plain `streamlit run`. `.env.example` now points at `var/nfl.duckdb`, so a copied `.env` no longer sends the command line to the synthetic data. `tests/conftest.py` keeps a developer's `DEMO_MODE=1` out of the tests.
+- Known: the compose changes and the Docker database build have not been run yet (no Docker on this machine). Live Run agents in the container with a key is also still unverified.
+- Next: install Docker Desktop, run the build commands, run the live agents in the container, add a Docker build to CI.
+
 ## 2026-11-01 (evening) - Idea parked: prediction markets
 - Wrote `docs/IDEAS-prediction-markets.md` (Kalshi/Polymarket as a cross-check on the book consensus).
   Nothing verified or built; API details must be checked first.

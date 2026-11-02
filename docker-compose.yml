@@ -1,6 +1,7 @@
 # One app container. The agents spawn the MCP servers over stdio inside it. DuckDB files live on the
-# shared ./var volume: build var/nfl.duckdb on the host first (see README), or set DEMO_MODE=1 to
-# replay the recorded run with no database, model or network.
+# shared ./var volume: build var/nfl.duckdb first (see README), or set DEMO_MODE=1 to replay the
+# recorded run with no database, model or network. The port is bound to this machine only: the app
+# has no login, and Run agents spends API credit.
 services:
   app:
     build: .
@@ -10,6 +11,7 @@ services:
     environment:
       DB_PATH: /app/var/nfl.duckdb
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     volumes:
       - ./var:/app/var
+      - ./collected:/app/collected:ro

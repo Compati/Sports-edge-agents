@@ -33,3 +33,12 @@ def test_app_renders_empty_and_with_picks(tmp_path, monkeypatch):
     assert not at.exception
     assert any("DEMO DATA" in w.value for w in at.warning)
     assert any("G1" in m.value for m in at.markdown)
+
+
+def test_app_reads_dotenv(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("DEMO_MODE=1\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("DEMO_MODE")
+    at = AppTest.from_file(APP).run()
+    assert not at.exception
+    assert any("DEMO MODE" in w.value for w in at.warning)

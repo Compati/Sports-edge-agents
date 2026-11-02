@@ -26,7 +26,7 @@ the container needs ANTHROPIC_API_KEY in .env); prediction-markets idea written 
 2. **About 22 Nov:** the slate report passes 50 graded games, so read the first verdict (does the market
    win when the model disagrees?) and, once picks are graded, strong vs lean.
 3. **CLV:** empty until a pre-kickoff odds snapshot exists for a game (the nearest scheduled refresh is
-   Sunday 14:00 UTC); check it works on the first graded week.
+   now Sunday 16:45 UTC, 75 minutes before the 1 p.m. ET kickoffs); check it works on the first graded week.
 4. **23-25 Nov:** freeze work only (rehearsal on the recorded run, backup video, bug fixes). No new
    features after the 25th.
 5. **Optional:** split NOTES.md into recent plus archive (left as is on 2026-11-01).
