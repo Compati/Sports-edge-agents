@@ -71,6 +71,14 @@ def evaluate(conn: duckdb.DuckDBPyConnection, since_season: int | None = None) -
     picks = conn.execute(
         "SELECT count(*), sum(profit_units), sum((result = 'win')::int) FROM pick_outcomes").fetchone()
     out["picks"] = {"n": int(picks[0]), "profit_units": float(picks[1] or 0.0), "wins": int(picks[2] or 0)}
+    by_tier = conn.execute(
+        "SELECT coalesce(p.tier, 'strong'), count(*), sum((o.result = 'win')::int), sum(o.profit_units),"
+        " avg(o.clv) FROM pick_outcomes o JOIN picks p USING (pick_id) GROUP BY 1").fetchall()
+    out["picks_by_tier"] = {
+        t: {"n": int(n), "wins": int(w or 0), "profit_units": float(pr or 0.0),
+            "avg_clv": None if clv is None else float(clv)}
+        for t, n, w, pr, clv in by_tier
+    }
     pending = conn.execute(
         "SELECT count(DISTINCT game_id) FROM slate_snapshots s WHERE NOT is_synthetic AND NOT EXISTS"
         " (SELECT 1 FROM games g WHERE g.game_id = s.game_id AND g.status = 'final')").fetchone()[0]
@@ -95,6 +103,11 @@ def format_report(rep: dict[str, Any]) -> str:
             lines.append(f"  (fewer than {MIN_GAMES_FOR_VERDICT} games: too few to draw a conclusion)")
     p = rep["picks"]
     lines.append(f"Picks graded: {p['n']}, wins {p['wins']}, profit {p['profit_units']:+.2f} units")
+    for tier in ("strong", "lean"):
+        t = rep.get("picks_by_tier", {}).get(tier)
+        if t:
+            clv = "n/a" if t["avg_clv"] is None else f"{t['avg_clv']:+.1%}"
+            lines.append(f"  {tier:6s} n={t['n']} wins {t['wins']} profit {t['profit_units']:+.2f} units, avg CLV {clv}")
     lines.append(f"Snapshotted games still to be played: {rep['pending_games']}")
     return "\n".join(lines)
 

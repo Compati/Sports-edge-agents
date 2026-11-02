@@ -58,5 +58,21 @@ def test_grade_all_writes_outcome_once(tmp_path):
     assert row[2] > 0 and row[3] == -160  # closing fair away prob ~0.62 vs implied 0.60
 
 
+def test_report_breaks_out_picks_by_tier(tmp_path):
+    from model.slate_report import evaluate, format_report
+
+    path = _db(tmp_path)
+    conn = connect(path)
+    conn.execute("UPDATE picks SET tier = 'lean' WHERE pick_id = 'P1'")
+    conn.close()
+    grade_all(path)
+    conn = connect(path, read_only=True)
+    rep = evaluate(conn)
+    conn.close()
+    assert set(rep["picks_by_tier"]) == {"lean"}
+    assert rep["picks_by_tier"]["lean"]["n"] == 1 and rep["picks_by_tier"]["lean"]["wins"] == 1
+    assert "lean" in format_report(rep) and "strong" not in format_report(rep).split("Picks graded")[1]
+
+
 def test_unfinished_games_not_graded(tmp_path):
     assert grade_all(_db(tmp_path, status="scheduled")) == 0
