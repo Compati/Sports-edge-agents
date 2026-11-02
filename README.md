@@ -1,35 +1,35 @@
 # Sports Edge Agents
 
-A multi-agent system that compares a prediction model's win probabilities against sportsbook odds and flags bets with positive expected value (EV).
+A multi-agent NFL moneyline tool that finds **line-shopping value**: a price at one sportsbook that beats the market's own consensus probability. It recommends only and never places bets (see [Responsible use](#responsible-use)).
 
-Built by a team of four as a 6-week class project. **The goal is a working demo.** A model that actually beats the betting market is a bonus, not a requirement.
+Built by a team of four as a class project (demo Mon 30 Nov 2026, code freeze Wed 25 Nov).
 
-> This project only recommends. It never places bets. See [Responsible use](#responsible-use).
+## The finding that shapes the design
 
----
+We backtested a logistic-regression model on 2020-2025 against the de-vigged closing line. **The model is worse than the market**: log loss 0.6296 vs 0.6070, flat-stake ROI -8.3% (95% CI -15.8% to -0.9%). Where the model disagrees with the market, the market is right.
+
+So the system is **market-anchored**. Its probability for a game is the market's no-vig consensus (`model/anchor.py`, `MODEL_WEIGHT = 0.0`). The model is kept as a second opinion that the agents explain, never as an edge. A pick exists only when one book's price beats that consensus.
 
 ## What it does
 
-A user asks something like *"Any value on tonight's slate?"* and the system:
+Ask *"Which upcoming games have the best moneyline value?"* and the orchestrator:
 
-1. Pulls recent and historical team and player stats.
-2. Pulls current odds across sportsbooks and converts them to no-vig implied probabilities.
-3. Runs the prediction model to get its own probabilities.
-4. Compares the two, retrieves relevant context (injuries, news, past notes), and returns ranked picks with reasoning and the size of the edge.
+1. Scans the slate (`scan_slate`): best price per side across books vs the no-vig consensus, with expected value and a tier.
+2. Delegates to four specialist sub-agents: market, model, stats, context.
+3. Drafts picks only for rows that have a tier, copying prices and probabilities exactly.
+4. Passes the draft through a **guardrail** that rejects any number or claim that does not trace to a logged tool call.
 
-## Scope
+An empty answer ("no value this week") is a valid result and is common.
 
-**In scope (v1)**
-- One league: NFL or NBA *(to be decided in week 1)*
-- Pre-game markets: moneyline, spread, totals
-- Backtest on past seasons; one week of live paper trading
-- Streamlit app for the demo
+### Confidence tiers
 
-**Out of scope**
-- Live in-game betting
-- Automated bet placement
-- Player props
-- Multiple leagues
+| Tier | Rule |
+| --- | --- |
+| strong | EV ≥ 3% and at least 3 books quoting the game |
+| lean | EV 1-3%, or a bigger edge on a thin market (fewer than 3 books) |
+| none | EV < 1%: not a pick |
+
+Tiers are computed in code (`contracts/tiers.py`). The agent may lower a tier but never raise it, and the tier must appear on a row in a successful tool result. They are not yet calibrated: nothing shows strong beats lean until enough picks are graded.
 
 ## Architecture
 
@@ -37,84 +37,104 @@ A user asks something like *"Any value on tonight's slate?"* and the system:
                      User question
                           │
                 ┌─────────▼──────────┐
-                │ Orchestrator agent │  plans, delegates, rejects any number
-                └─────────┬──────────┘  that doesn't trace to a tool call
+                │ Orchestrator agent │  calls scan_slate, delegates, drafts picks
+                └─────────┬──────────┘
       ┌──────────────┬────┴─────────┬───────────────┐
-┌─────▼─────┐  ┌─────▼─────┐  ┌─────▼─────┐  ┌──────▼──────┐
-│Stats agent│  │Odds agent │  │Model agent│  │Context agent│
-└─────┬─────┘  └─────┬─────┘  └─────┬─────┘  └──────┬──────┘
-┌─────▼─────┐  ┌─────▼─────┐  ┌─────▼─────┐  ┌──────▼──────┐
-│ stats-mcp │  │ odds-mcp  │  │ model-mcp │  │  RAG index  │
-└─────┬─────┘  └─────┬─────┘  └─────┬─────┘  └──────┬──────┘
+┌─────▼──────┐ ┌─────▼──────┐ ┌─────▼──────┐ ┌──────▼───────┐
+│market_     │ │model_      │ │stats_      │ │context_      │
+│analyst     │ │analyst     │ │analyst     │ │analyst       │
+└─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └──────┬───────┘
+ odds-mcp       model-mcp       stats-mcp       context-mcp
       └──────────────┴──────┬───────┴───────────────┘
-         DuckDB / Postgres: games, odds, features, embeddings
-                            ▲
-         Nightly ingest: league stats, odds API, news RSS
+                 DuckDB (var/nfl.duckdb)
+        ▲                                    ▲
+ refresh: nflverse, The Odds API, news   decision log + guardrail → picks
 ```
 
-### MCP vs RAG
-
-- **MCP servers for all numbers.** Stats, odds and model predictions are exact values and are queried through tools, never retrieved from a vector index.
-- **RAG only for text.** Injury reports, news, and past pick notes are embedded in pgvector and searched semantically.
-
-| Component | Purpose |
-| --- | --- |
-| `stats-mcp` | `get_team_games`, `get_player_logs`, `get_rest_days` over the game database |
-| `odds-mcp` | `get_current_odds`, `get_line_history`, `implied_prob`; wraps and caches the odds API |
-| `model-mcp` | `predict`, `backtest`, `model_info` served from the trained model |
-| RAG index | Injury and news text, team notes, past pick write-ups |
-
-## Modeling
-
-- **Baseline:** Elo ratings, then logistic regression on point-in-time features. Gradient boosting only if time allows.
-- **Edge:** remove the bookmaker margin, then compute expected value. Flag a bet only when EV clears a threshold (start at 3%).
-- **Evaluation:** walk-forward backtests, log loss, Brier score, closing line value (CLV), and flat-stake ROI with confidence intervals.
-
-Results are reported honestly, including if the model shows no edge.
+- **Claude Agent SDK** orchestrator with sub-agents defined in `agents/orchestrator.py`. Each sub-agent sees only its own MCP server.
+- **Four MCP servers** (`mcp_servers/`): stats, odds, model, context. Numbers come from tools, never from a vector index. Injury reports and news are text in the context server.
+- **Decision log** (`agents/decision_log.py`): every tool call is stored with the agent that made it, its arguments and its result.
+- **Guardrail** (`agents/guardrail.py`, `agents/picks.py`): every pick number must match a successful tool result; failed calls, invented doc ids and upgraded tiers are rejected. Rejections show up in the answer's caveats.
 
 ## Data
 
-| Source | Use | Cost |
-| --- | --- | --- |
-| `nflverse` / `nfl_data_py` or `nba_api` | Historical stats | Free |
-| The Odds API (or similar) | Current and historical odds | Free tier, then credits |
-| News and injury RSS | RAG index | Free |
-| Synthetic generator | Development data for weeks 1–3 | Free |
+| Source | Use |
+| --- | --- |
+| nflverse | Games, results, injuries, historical closing lines (rebuilt on every refresh) |
+| The Odds API | Live multi-book moneylines (1 credit per refresh, free tier 500/month) |
+| News RSS | Context documents |
 
-All data is keyed by a canonical `game_id`, with a name-mapping table across sources.
+nflverse lags: games just played can still show as unplayed. `scan_slate` ignores nflverse quotes whenever live books quote the game, and the agents flag the lag.
 
-## Tech stack
+`.github/workflows/refresh.yml` refreshes on a schedule and commits only data that cannot be rebuilt (`collected/`: news, live odds, slate snapshots).
 
-Python · Claude Agent SDK or LangGraph · MCP Python SDK (FastMCP) · DuckDB / Postgres + pgvector · pandas, scikit-learn · Streamlit · Docker Compose
+## Quick start
 
-## Team and ownership
+Use Python 3.11-3.13 (3.12 recommended; 3.14 fails on `nfl_data_py`'s numpy pin).
 
-Everyone builds every part together. Each area has one owner who answers when it breaks, can explain why it's built that way, and notices when it stops working.
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+cp .env.example .env     # add ANTHROPIC_API_KEY and ODDS_API_KEY
+```
 
-| Area | Owner | Responsible for |
-| --- | --- | --- |
-| Agent design | TBD | Orchestrator and agents, prompts and hand-offs, guardrails |
-| Enrichment | TBD | Schema, synthetic data, ingest, odds conversion, features, RAG index |
-| Evaluation | TBD | Model, backtest, metrics, checking agent runs match the backtest |
-| Deployment | TBD | Docker, MCP servers, scheduling, API keys and credits, app, demo day |
+Build and refresh the real database:
 
-## Timeline (6 weeks)
+```bash
+python -m data.nflverse --db var/nfl.duckdb --start 2018 --end 2026
+git pull && python -m data.collect import --db var/nfl.duckdb   # add the cloud-collected odds and snapshots
+python -m data.refresh --db var/nfl.duckdb --from-season 2018
+```
 
-| Week | Phase | Gate |
-| --- | --- | --- |
-| 1 | Agree on league, owners, schema, MCP tool signatures, synthetic data | All four sign off on the contracts |
-| 2–3 | Build in parallel on synthetic data | One question runs end to end to a ranked pick |
-| 4 | Swap in real data, retrain, rerun backtest | A past-slate run matches the backtest |
-| 5 | Test and harden: caching, UI polish, backup video | Code freeze |
-| 6 | Paper trade one week, write-up, slides, rehearse | **Demo day** |
+Run the app (it uses `var/nfl.duckdb` when present, else the synthetic `var/sea.duckdb`):
 
-### Protecting the demo
+```bash
+streamlit run app/main.py
+```
 
-- Demo on a past slate that's already been run and checked, not live games.
-- Cache odds and API responses so the demo works offline or out of credits.
-- Record a backup video of a full run in week 5.
-- Freeze code a few days before presenting.
+Tabs: **Ask the agents** (Run agents button, ranked picks with tier badges, tool-call trace) and **Weekly report** (how snapshots and graded picks did, current market view).
+
+From the command line: `python -m agents.orchestrator "Which Week 9 games have the best moneyline value?"` (set `DB_PATH=var/nfl.duckdb`).
+
+### Demo mode (offline)
+
+`DEMO_MODE=1 streamlit run app/main.py` replays a recorded real run (`demo/golden_run.json`) with no model or network calls. The guardrail and pick builder still run live on the recorded tool calls. Re-record with `python -m agents.demo record --db var/nfl.duckdb --run <run_id>`.
+
+### Tests
+
+```bash
+pytest && ruff check .
+```
+
+## Evaluation
+
+- `python -m model.gap_analysis --db var/nfl.duckdb`: walk-forward model vs market, gap buckets, shrinkage sweep (the backtest itself is `model/backtest.py`, also served by the model server's `backtest` tool).
+- `python -m model.grading`: grades picks once games are final (win/loss, profit units, closing-line value).
+- `python -m model.slate_report`: weekly report of pre-kickoff snapshots, with picks broken out by tier. A verdict needs 50 graded games.
+
+## Layout
+
+| Dir | Contents |
+| --- | --- |
+| `contracts/` | Pydantic models, tool signatures, tiers, `schema.sql` |
+| `data/` | DuckDB access, ingest (nflverse, odds API, news, injuries), refresh, collect |
+| `mcp_servers/` | `stats`, `odds`, `model`, `context` servers (named so they never shadow the `mcp` SDK) |
+| `model/` | Elo, logistic regression, anchor, backtest, grading, slate report |
+| `agents/` | Orchestrator, sub-agents, decision log, guardrail, picks, demo replay |
+| `app/` | Streamlit UI |
+| `demo/` | Recorded run for demo mode |
+| `collected/` | Cloud-collected data that cannot be rebuilt |
+| `var/` | Local DuckDB files (git-ignored) |
+
+See [PLAN.md](PLAN.md) for what is left, [NOTES.md](NOTES.md) for the dated log and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for team conventions.
+
+## Known limits
+
+- The model does not beat the market; picks come from line shopping only.
+- Moneyline only. Spreads and totals are not wired to live books.
+- Tiers are uncalibrated and the sample is small.
+- The Docker image has not been built and verified yet.
 
 ## Responsible use
 
-Sports betting is legal in some US states and not others. This system makes recommendations only and never places bets. Any staking guidance in the app is capped (1–2% of a bankroll per bet). If betting stops being fun, 1-800-GAMBLER is a free US helpline.
+Sports betting is legal in some US states and not others. This system makes recommendations only and never places bets. Any staking guidance in the app is capped (1-2% of a bankroll per bet). If betting stops being fun, 1-800-GAMBLER is a free US helpline.
