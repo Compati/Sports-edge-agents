@@ -5,6 +5,10 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-02 - Idea parked: prediction markets
+- Wrote `docs/IDEAS-prediction-markets.md` (Kalshi/Polymarket as a cross-check on the book consensus).
+  Nothing verified or built; API details must be checked first.
+
 ## 2026-11-02 - Report by tier, app on the real DB, README, cleanups, Docker files
 - `model/slate_report.py`: graded picks broken out by tier (n, wins, profit, avg CLV).
 - App: defaults to `var/nfl.duckdb` when present; new Weekly report tab (snapshot results, tier table,

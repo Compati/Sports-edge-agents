@@ -68,6 +68,9 @@ repository secret), then multi-book `scan_slate` rows, CLV, and spreads and tota
 **Post-demo (parked):** spreads and totals. Rerun `model.gap_analysis` on historical spread/total lines
 first; scan_slate, tiers, the guardrail match and Odds API ingest are all moneyline-only today.
 
+**Post-demo (parked):** Kalshi / Polymarket prediction-market prices as a cross-check on the sportsbook
+consensus; see `docs/IDEAS-prediction-markets.md` (unverified, start with a read-only prototype).
+
 **Checkpoints:** about 22 November, the slate report passes 50 games, so read the first verdict (does the
 market win when the model disagrees?). Code freeze a few days before the demo.
 
