@@ -6,6 +6,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field, model_validator
 
 from contracts.odds import expected_value
+from contracts.tiers import FLOOR, Tier
 from contracts.types import LINE_MARKETS, MARKET_SIDES, Market, Side
 
 TOLERANCE = 1e-4
@@ -26,6 +27,7 @@ class Pick(BaseModel):
     edge: float
     ev: float
     threshold: float
+    tier: Tier = "strong"  # confidence, set in code from EV and book count (contracts/tiers.py)
     reasoning: str = Field(min_length=1)
     context_doc_ids: list[str] = Field(default_factory=list)
     # Every number in the pick must trace to a logged tool call; the guardrail enforces this.
@@ -49,4 +51,6 @@ class Pick(BaseModel):
             raise ValueError(f"ev {self.ev} does not match model_p/price (expected {expected:.4f})")
         if self.ev < self.threshold:
             raise ValueError("a pick must clear its EV threshold")
+        if self.threshold < FLOOR[self.tier]:
+            raise ValueError(f"a {self.tier} pick must clear EV {FLOOR[self.tier]:.0%}")
         return self

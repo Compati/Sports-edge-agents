@@ -11,7 +11,7 @@ def _setup(tmp_path):
     run_id = log.start_run("q")
     for cid, res in (
         ("c_pred", {"game_id": "G1", "home_win_prob": 0.40}),
-        ("c_odds", {"game_id": "G1", "price_american": 150}),
+        ("c_odds", {"game_id": "G1", "side": "away", "price_american": 150, "tier": "strong"}),
         ("c_math", {"fair_probs": [0.45, 0.55]}),  # odds math: no game id in the result
     ):
         log.tool_started(cid, "t", {})
@@ -21,7 +21,7 @@ def _setup(tmp_path):
 
 def _draft(**kw):
     base = dict(game_id="G1", market="moneyline", side="away", price_american=150,
-                estimate_p=0.60, fair_p=0.45, reasoning="r")
+                estimate_p=0.60, fair_p=0.45, tier="strong", reasoning="r")
     base.update(kw)
     return DraftAnswer(summary="s", picks=[DraftPick(**base)])
 

@@ -18,13 +18,14 @@ def test_app_renders_empty_and_with_picks(tmp_path, monkeypatch):
     log = DecisionLog(db)
     run_id = log.start_run("q")
     for cid, res in (("a", {"game_id": "G1", "home_win_prob": 0.4}),
-                     ("b", {"game_id": "G1", "price_american": 150, "fair_p": 0.45})):
+                     ("b", {"game_id": "G1", "side": "away", "price_american": 150, "fair_p": 0.45,
+                           "tier": "strong"})):
         log.tool_started(cid, "t", {})
         log.tool_finished(run_id, cid, [{"type": "text", "text": json.dumps(res)}])
     log.finish_run(run_id, "ok", "done")
     draft = DraftAnswer(summary="s", picks=[DraftPick(
         game_id="G1", market="moneyline", side="away", price_american=150, estimate_p=0.6,
-        fair_p=0.45, reasoning="because")], )
+        fair_p=0.45, tier="strong", reasoning="because")], )
     picks, _ = build_picks(draft, run_id, db, is_synthetic=True)
     store_picks(picks, db)
 

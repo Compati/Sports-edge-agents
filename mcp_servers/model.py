@@ -12,6 +12,7 @@ from datetime import datetime
 from mcp.server.mcpserver import MCPServer
 
 from contracts.odds import american_to_decimal, devig_two_way
+from contracts.tiers import tier_for
 from contracts.tools import (
     BacktestRequest,
     BacktestResponse,
@@ -133,7 +134,8 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
                 fair_p=fair_p, model_p=model_p, gap=model_p - fair_p, assessment=kind,
                 estimate_p=est, edge=est - fair_p, ev=ev,
                 ev_if_model_right=model_p * (dec - 1) - (1 - model_p),
-                clears_threshold=ev >= req.ev_threshold,
+                clears_threshold=ev >= req.ev_threshold, n_books=len(books),
+                tier=tier_for(ev, len(books)),
             ))
     out.sort(key=lambda r: r.ev, reverse=True)
     return ScanSlateResponse(
@@ -196,7 +198,8 @@ def build_server(db: Database | None = None) -> MCPServer:
             "Every moneyline side of a week: the market's no-vig probability (fair_p, the system's "
             "estimate), the model's second opinion (model_p, gap, assessment) and the best price. "
             "Rows are ranked by ev, the value of the best price against the market estimate, so a "
-            "row clears the threshold only when a book beats the consensus. All pick numbers can "
+            "row clears the threshold only when a book beats the consensus. Each row has a tier "
+            "(strong, lean or null) set by the tool from its ev and n_books. All pick numbers can "
             "be copied from its rows."
         ),
     )

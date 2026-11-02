@@ -153,7 +153,7 @@ class ScanSlateRequest(ToolRequest):
     season: int
     week: int
     model_version: str | None = None  # default: latest
-    ev_threshold: float = 0.03
+    ev_threshold: float = 0.01  # rows at or above it `clears_threshold`; tiers start at 1% (contracts/tiers.py)
     limit: int = Field(default=10, ge=1, le=50)
     include_final: bool = False  # also scan games already played (for replays)
 
@@ -177,6 +177,8 @@ class SlateRow(BaseModel):
     ev: float  # expected profit per unit at the best price, using estimate_p: the line-shopping value
     ev_if_model_right: float  # same, using the raw model_p; informational only, history says do not trust it
     clears_threshold: bool  # ev >= ev_threshold
+    n_books: int  # books quoting both sides of this game (how thick the market consensus is)
+    tier: str | None = None  # "strong" | "lean" | None (below 1%); see contracts/tiers.py
 
 
 class ScanSlateResponse(ToolResponse):

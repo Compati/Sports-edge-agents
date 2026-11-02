@@ -81,6 +81,9 @@ def test_scan_slate_now_shops_across_books():
     odds_api.load(conn, SAMPLE, NOW)
     res = scan_slate(Database(conn=conn), ScanSlateRequest(season=2026, week=9, model_version="elo_v1"))
     assert res.rows and len({r.book for r in res.rows}) > 1
+    from contracts.tiers import tier_for
+
+    assert all(r.n_books >= 2 and r.tier == tier_for(r.ev, r.n_books) for r in res.rows)
 
 
 def test_live_books_replace_stale_nflverse_quotes():

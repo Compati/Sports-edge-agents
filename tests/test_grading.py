@@ -42,7 +42,7 @@ def _db(tmp_path, status="final"):
             "INSERT INTO odds VALUES (?, 'G1', ?, 'moneyline', ?, NULL, ?, '2023-09-01', TRUE,"
             " 'synthetic', TRUE)", [f"o{i}", book, side, price])
     conn.execute(
-        "INSERT INTO picks VALUES ('P1','R','G1','moneyline','away',NULL,-150,0.65,0.58,0.07,0.08,"
+        "INSERT INTO picks (pick_id, run_id, game_id, market, side, line, price_american, model_p, fair_p, edge, ev, threshold, reasoning, context_doc_ids, trace_call_ids, model_version, created_at, is_synthetic) VALUES ('P1','R','G1','moneyline','away',NULL,-150,0.65,0.58,0.07,0.08,"
         "0.03,'r','[]','[\"c\"]','elo_v1','2023-09-01',TRUE)")
     conn.close()
     return path

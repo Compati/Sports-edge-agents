@@ -107,14 +107,15 @@ def test_picks_only_cite_documents_the_run_actually_retrieved(tmp_path):
     db = str(tmp_path / "c.duckdb")
     log = DecisionLog(db)
     run_id = log.start_run("q")
-    for cid, res in (("a", {"game_id": "G1", "home_win_prob": 0.4, "price_american": 150}),
+    for cid, res in (("a", {"game_id": "G1", "side": "away", "tier": "strong", "home_win_prob": 0.4,
+                          "price_american": 150}),
                      ("b", {"fair_probs": [0.45, 0.55]}),
                      ("c", {"docs": [{"doc_id": "inj:2024:05:LV", "game_id": "G1"}]})):
         log.tool_started(cid, "t", {})
         log.tool_finished(run_id, cid, [{"type": "text", "text": str(res).replace("'", '"')}])
     draft = DraftAnswer(summary="s", picks=[DraftPick(
         game_id="G1", market="moneyline", side="away", price_american=150, estimate_p=0.6, fair_p=0.45,
-        reasoning="r", context_doc_ids=["inj:2024:05:LV", "inj:1999:01:ZZZ"])])
+        tier="strong", reasoning="r", context_doc_ids=["inj:2024:05:LV", "inj:1999:01:ZZZ"])])
     picks, rejected = build_picks(draft, run_id, db)
     assert not rejected and picks[0].context_doc_ids == ["inj:2024:05:LV"]  # invented id dropped
 

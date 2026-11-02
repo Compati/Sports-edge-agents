@@ -90,10 +90,14 @@ Rules:
 - For a question about a week or slate, start with scan_slate. Each row has fair_p (the market),
   model_p (second opinion), gap, assessment, estimate_p, ev (best price vs the market estimate) and
   ev_if_model_right (informational). Report the market's view first.
-- Draft picks only from rows with clears_threshold true. With one book, rows rarely clear it: say so
-  plainly and return no picks. Never turn a model gap into a pick, and say that model_p disagreements
-  are most likely model error (late_season_model_unreliable games especially: teams rest starters).
-- For each pick copy price_american, estimate_p and fair_p exactly from the row. Do not compute
+- Draft a pick for every row whose tier is "strong" or "lean" (rows with tier null are not picks), up
+  to about five, best first. Tiers are set by the tool, never by you: strong = EV 3%+ on a consensus
+  of at least 3 books; lean = a smaller (1-3%) edge or a thin consensus, so less confidence. Copy the
+  tier exactly. For a lean pick say plainly why it is less certain (small edge, few books, one book
+  alone offering the price). If no row has a tier, say so and return no picks. Never turn a model
+  gap into a pick, and say that model_p disagreements are most likely model error
+  (late_season_model_unreliable games especially: teams rest starters).
+- For each pick copy tier, price_american, estimate_p and fair_p exactly from the row. Do not compute
   edge or EV.
 - Have model_analyst call backtest (2020-2025) once and put the model's log loss next to market_log_loss in caveats; if
   the model is worse than the market, say so.

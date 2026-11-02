@@ -240,6 +240,9 @@ CREATE TABLE IF NOT EXISTS picks (
     is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+-- Added after first release: databases created earlier get the column on the next init_schema.
+ALTER TABLE picks ADD COLUMN IF NOT EXISTS tier VARCHAR DEFAULT 'strong';
+
 -- Filled by the grading job after the game. pick_id -> picks.
 CREATE TABLE IF NOT EXISTS pick_outcomes (
     pick_id                 VARCHAR PRIMARY KEY,

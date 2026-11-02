@@ -42,10 +42,10 @@ def recent_runs() -> pd.DataFrame:
 
 def picks_for_run(run_id: str) -> pd.DataFrame:
     return query_df(
-        "SELECT p.game_id, p.market, p.side, p.line, p.price_american AS price, p.model_p, p.fair_p,"
+        "SELECT p.game_id, p.market, p.side, p.line, p.price_american AS price, p.tier, p.model_p, p.fair_p,"
         " p.edge, p.ev, p.reasoning, p.is_synthetic, o.result, o.clv, o.profit_units"
         " FROM picks p LEFT JOIN pick_outcomes o USING (pick_id) WHERE p.run_id = ?"
-        " ORDER BY p.ev DESC", [run_id],
+        " ORDER BY (p.tier = 'strong') DESC, p.ev DESC", [run_id],
     )
 
 
@@ -66,7 +66,8 @@ def show_run(run_id: str) -> None:
         for _, p in picks.iterrows():
             line = f" {p['line']:+g}" if pd.notna(p["line"]) else ""
             with st.container(border=True):
-                st.markdown(f"**{p['game_id']}** · {p['market']} · {p['side']}{line} @ {p['price']:+d}")
+                badge = ":green[STRONG]" if p["tier"] == "strong" else ":orange[LEAN: lower confidence]"
+                st.markdown(f"{badge} **{p['game_id']}** · {p['market']} · {p['side']}{line} @ {p['price']:+d}")
                 c1, c2, c3 = st.columns(3)
                 c1.metric("EV per unit", f"{p['ev']:+.1%}")
                 c2.metric("Edge", f"{p['edge']:+.1%}")

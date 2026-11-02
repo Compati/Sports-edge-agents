@@ -18,8 +18,8 @@ def _golden() -> dict:
 def test_replay_is_offline_and_keeps_the_real_pick(tmp_path):
     db = str(tmp_path / "d.duckdb")
     ans = demo.replay(db)
-    assert ans.demo_mode and len(ans.picks) == 1
-    pick = ans.picks[0]
+    assert ans.demo_mode and [p.tier for p in ans.picks] == ["strong", "lean", "lean"]
+    pick = ans.picks[0]  # strong first, then lean by EV
     assert pick.game_id == "2026_09_NYJ_KC" and pick.price_american == 450
     assert not any("Dropped by guardrail" in c for c in ans.caveats)
     from data.db import connect
@@ -37,14 +37,14 @@ def test_replay_rebuilds_the_database_each_time(tmp_path):
     demo.replay(db)  # same call ids again: must not collide
     from data.db import connect
 
-    assert connect(db, read_only=True).execute("SELECT count(*) FROM picks").fetchone() == (1,)
+    assert connect(db, read_only=True).execute("SELECT count(*) FROM picks").fetchone() == (3,)
 
 
 def test_fabricated_price_is_dropped_and_reported(tmp_path):
     g = copy.deepcopy(_golden())
     g["draft"]["picks"][0]["price_american"] = 777  # no tool ever returned this price
     ans = demo.replay(str(tmp_path / "d.duckdb"), golden=g)
-    assert ans.picks == []
+    assert [p.tier for p in ans.picks] == ["lean", "lean"]  # the other two picks are unaffected
     assert any(c.startswith("Dropped by guardrail: 2026_09_NYJ_KC") for c in ans.caveats)
 
 
@@ -53,7 +53,7 @@ def test_fabricated_probability_is_dropped_and_reported(tmp_path):
     g["draft"]["picks"][0]["fair_p"] = 0.35  # real price, invented market probability
     g["draft"]["picks"][0]["estimate_p"] = 0.35
     ans = demo.replay(str(tmp_path / "d.duckdb"), golden=g)
-    assert ans.picks == []
+    assert "2026_09_NYJ_KC" not in {p.game_id for p in ans.picks}
     assert any("Dropped by guardrail" in c for c in ans.caveats)
 
 
@@ -61,7 +61,7 @@ def test_invented_document_id_is_not_cited(tmp_path):
     g = copy.deepcopy(_golden())
     g["draft"]["picks"][0]["context_doc_ids"] = ["news:doesnotexist:NYJ"]
     ans = demo.replay(str(tmp_path / "d.duckdb"), golden=g)
-    assert len(ans.picks) == 1 and ans.picks[0].context_doc_ids == []
+    assert len(ans.picks) == 3 and ans.picks[0].context_doc_ids == []
 
 
 def test_failed_tool_call_cannot_back_a_pick(tmp_path):
