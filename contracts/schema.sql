@@ -188,6 +188,10 @@ CREATE TABLE IF NOT EXISTS tool_calls (
     called_at        TIMESTAMP NOT NULL
 );
 
+-- Added after first release (token tracking): databases created earlier get these on the next init_schema.
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS input_tokens INTEGER;
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS output_tokens INTEGER;
+
 -- Bets the system flagged. run_id -> agent_runs, game_id -> games, model_version = the model that was running,
 -- trace_call_ids -> tool_calls.call_id.
 CREATE TABLE IF NOT EXISTS picks (

@@ -53,3 +53,14 @@ def test_line_history_view_orders_by_time(conn):
     conn.execute(ins, ["o1", "2024-10-04 12:00:00"])
     rows = conn.execute("SELECT captured_at FROM line_history").fetchall()
     assert rows[0][0] < rows[1][0]
+
+
+def test_init_adds_token_columns_to_an_older_agent_runs_table(tmp_path):
+    c = duckdb.connect(str(tmp_path / "old.duckdb"))
+    c.execute("CREATE TABLE agent_runs (run_id VARCHAR PRIMARY KEY, started_at TIMESTAMP NOT NULL,"
+              " question VARCHAR NOT NULL, status VARCHAR DEFAULT 'running', final_answer VARCHAR)")
+    init_schema(c)
+    cols = {r[0] for r in c.execute("SELECT column_name FROM information_schema.columns"
+                                    " WHERE table_name = 'agent_runs'").fetchall()}
+    assert {"input_tokens", "output_tokens"} <= cols
+    c.close()

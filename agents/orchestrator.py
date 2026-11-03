@@ -122,6 +122,23 @@ def mcp_config(db_path: str | None) -> dict[str, Any]:
     }
 
 
+def token_usage(
+    usage: dict[str, Any] | None, model_usage: dict[str, Any] | None = None
+) -> tuple[int | None, int | None]:
+    """(input, output) tokens for a whole run, sub-agents included.
+
+    `model_usage` (per model, camelCase) is the full total; input counts cached reads and writes too,
+    because `usage["input_tokens"]` alone is only the uncached remainder. Falls back to `usage`.
+    """
+    if model_usage:
+        inp = sum(m.get("inputTokens", 0) + m.get("cacheReadInputTokens", 0)
+                  + m.get("cacheCreationInputTokens", 0) for m in model_usage.values())
+        return inp, sum(m.get("outputTokens", 0) for m in model_usage.values())
+    if not usage:
+        return None, None
+    return usage.get("input_tokens"), usage.get("output_tokens")
+
+
 async def run(
     question: str, db_path: str | None = None, max_turns: int = 20
 ) -> OrchestratorAnswer:
@@ -165,24 +182,19 @@ async def run(
         },
     )
     draft, text, status = None, "", "error"
-    input_tokens, output_tokens = 0, 0
+    input_tokens = output_tokens = None
     try:
         async for msg in query(prompt=question, options=options):
             if isinstance(msg, AssistantMessage):
                 text = "".join(b.text for b in msg.content if isinstance(b, TextBlock)) or text
-                if hasattr(msg, "usage") and msg.usage:
-                    input_tokens += msg.usage.input_tokens
-                    output_tokens += msg.usage.output_tokens
             elif isinstance(msg, ResultMessage):
                 status = "error" if msg.is_error else "ok"
                 text = msg.result or text
                 if msg.structured_output is not None:
                     draft = DraftAnswer.model_validate(msg.structured_output)
-                if hasattr(msg, "usage") and msg.usage:
-                    input_tokens += msg.usage.input_tokens
-                    output_tokens += msg.usage.output_tokens
+                input_tokens, output_tokens = token_usage(msg.usage, msg.model_usage)
     finally:
-        log.finish_run(run_id, status, text, input_tokens or None, output_tokens or None)
+        log.finish_run(run_id, status, text, input_tokens, output_tokens)
     if draft is None:
         return OrchestratorAnswer(
             run_id=run_id, question=question, summary=text or "No answer produced.",

@@ -20,7 +20,8 @@ the container needs ANTHROPIC_API_KEY in .env); prediction-markets idea written 
 (`docs/IDEAS-prediction-markets.md`).
 
 **Still to do, in order**
-1. **Teammates:** fresh-clone test of the README steps; Docker on another machine; slides and write-up;
+1. **Teammates:** fresh-clone test and Docker build DONE on Windows by Jacob (2026-11-02; a Mac/Linux run is
+   optional); still open: slides and write-up;
    rehearsal and a screen-recorded backup video; README accuracy review; the 45-minute contract review
    (or formally drop it).
 2. **About 22 Nov:** the slate report passes 50 graded games, so read the first verdict (does the market

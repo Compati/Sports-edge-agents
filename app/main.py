@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 from agents.demo import DEMO_DB, is_demo
 from contracts.agents import DISCLAIMER
-from data.db import connect
+from data.db import connect, init_schema
 
 load_dotenv(".env")  # real environment variables win; must run before DEMO and DB_PATH are read
 DEMO = is_demo()
@@ -168,8 +168,24 @@ def weekly_report() -> None:
                                 "EV %": st.column_config.NumberColumn(format="%+.1f")})
 
 
+@st.cache_resource
+def migrate_db() -> None:
+    """Bring an older database up to the current schema (new columns) before the app reads it."""
+    if DEMO or not os.path.exists(DB_PATH):
+        return
+    try:
+        conn = connect(DB_PATH)
+    except duckdb.IOException:  # held by another process: the next writer migrates it
+        return
+    try:
+        init_schema(conn)
+    finally:
+        conn.close()
+
+
 def main() -> None:
     st.set_page_config(page_title="Sports Edge Agents", layout="wide")
+    migrate_db()
     st.title("Sports Edge Agents")
     if DEMO:
         st.warning(
@@ -199,7 +215,7 @@ def ask_tab_body() -> None:
 
     with col2:
         st.subheader("Action")
-        if st.button("Replay recorded run" if DEMO else "Run agents", type="primary", use_container_width=True):
+        if st.button("Replay recorded run" if DEMO else "Run agents", type="primary", width="stretch"):
             from agents.orchestrator import (
                 run,  # imported lazily: needs the Claude SDK and an API key
             )
