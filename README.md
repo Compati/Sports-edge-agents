@@ -69,7 +69,9 @@ repository secrets `ANTHROPIC_API_KEY` and `ODDS_API_KEY` (Settings, Secrets and
 about a dollar of API credit. Times are UTC in the file and assume Eastern Standard Time: check them when the clocks
 change. To see the picks locally: `git pull`, then `python -m data.collect import --db var/nfl.duckdb`. A lesson you
 veto (`python -m model.memory reject <id>`) is recorded in `lessons_vetoed.txt`: commit it so the scheduled runs
-honour it. To test: Actions, Weekly picks, Run workflow.
+honour it. To test it without using up the picks: Actions, Weekly picks, Run workflow, with **Dry run** ticked. It does
+the full refresh and picks the games but commits nothing (so the scheduled runs still pick them) and uploads the
+picks and log as the run's `dry-run` artifact. Without Dry run, a manual run is a real run.
 
 **Grading and learning.** After kickoff, a pick scores +confidence if right and -confidence if wrong (a tie is 0),
 and its confidence is read as a probability for a Brier score, next to the market baseline's own pick and

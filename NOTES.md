@@ -5,6 +5,13 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-03 (later) - Dry-run option for the weekly picks workflow
+
+- `weekly-picks.yml` has a `dry_run` input on the manual trigger. Ticked, it does the full refresh and picks on the CI
+  database, skips the commit, and uploads `picks.log` and `game_predictions.csv` as the `dry-run` artifact. Reason: a
+  real test run before the first scheduled run would use up the picks (a run skips games already picked pre-kickoff).
+- A real manual run (dry run off) behaves like a scheduled one and does commit its picks.
+
 ## 2026-11-03 - Weekly picks on a schedule (GitHub Actions), early and Sunday slates
 
 **What was done**
