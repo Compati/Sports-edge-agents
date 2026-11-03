@@ -5,12 +5,40 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## 2026-11-03 (later) - Dry-run option for the weekly picks workflow
+## 2026-11-03 (later) - Dry run verified on GitHub, PRs merged, what to check next
 
+**What was done**
+- Merged to `main`: PR #2 (`be98cdc`: Kalshi/Polymarket tools, weekly pick cycle, scheduled workflow) and PR #3
+  (`734bd2d`: dry-run option). Both had CI green (tests + Docker build). Auto-merge is not enabled on the repo, so
+  merges are manual.
 - `weekly-picks.yml` has a `dry_run` input on the manual trigger. Ticked, it does the full refresh and picks on the CI
   database, skips the commit, and uploads `picks.log` and `game_predictions.csv` as the `dry-run` artifact. Reason: a
   real test run before the first scheduled run would use up the picks (a run skips games already picked pre-kickoff).
-- A real manual run (dry run off) behaves like a scheduled one and does commit its picks.
+  A manual run with Dry run off behaves like a scheduled one and does commit its picks.
+- **Dry run verified on GitHub's Linux runner** (early slate, run da8e03d82bf3): fresh database rebuilt from 2018 (nflverse,
+  injuries, injury load, news), 234 new sportsbook quotes, 58 Kalshi and 82 Polymarket quotes, snapshot written, then 2
+  picks (JAX@BAL conf 6, CIN@ATL conf 2) with both specialists consulted and a correct "memory is empty" review. So the
+  secrets, the bundled Claude CLI and the Agent SDK all work in CI. Nothing was committed.
+
+**Not yet verified**
+- The commit step (a dry run skips it by design). The first scheduled run, Thursday 5 Nov 12:00 ET, is its first real
+  test: check the run is green and a "Weekly picks data ..." commit with `collected/game_predictions.csv` is on `main`.
+- The Sunday `--slate all` run and the backup runs (first on Sun 8 Nov).
+
+**Things to watch**
+- No official injury reports came back for either game, only news items: nflverse publishes injury reports late in the
+  week. See whether the Thursday run gets any; if not, injury context rests on news alone.
+- `espn: skipped (ParseError)` is printed during the nflverse step: an optional source inside `nfl_data_py` failing quietly;
+  the step still reports ok. Ignore unless data goes missing.
+- Odds API credits: each picks run (4 cron entries a week, plus dry runs) spends 1 credit on top of `refresh.yml`'s;
+  roughly 35-40 a month against the free 500.
+- API cost: about a dollar per real run (one run was about 220k input tokens); a run with nothing to pick costs nothing.
+
+**Next steps**
+1. Thursday: check the early run, then Sunday: check the `all` run and that no game was picked twice.
+2. After games are final, the next run grades them; the first lessons need 8+ graded games in a group (about week 11-12).
+3. Re-check the cron times in March (they assume EST) and before the next season.
+4. Optional: tick Dry run again after any change to the workflow or predictor.
 
 ## 2026-11-03 - Weekly picks on a schedule (GitHub Actions), early and Sunday slates
 
@@ -31,8 +59,7 @@ Task checklist lives in [PLAN.md](PLAN.md).
   check between the workflow's crons and the code).
 
 **Known issues**
-- The workflow has not run on GitHub yet: add the two secrets, push, then Actions, Weekly picks, Run workflow. The
-  first run is the real test of the Linux runner and the SDK.
+- The runner, SDK and secrets were verified by a dry run (see the entry above); the commit step and the Sunday run were not.
 - Cron times assume EST (UTC-5): in daylight time the Sunday run would land an hour nearer kickoff. Re-check in March
   and before the next season.
 - Human-added lessons (`model.memory add`) are local only; vetoes are the only lesson state that is committed.
@@ -54,7 +81,7 @@ Two separate pieces (the first version of this entry blended them; reworked afte
   `exchange_analyst` sub-agent; the orchestrator prompt mentions it. The agents decide how much to trust the
   exchanges; nothing is blended into a probability. Picks and tiers from `scan_slate` are unchanged.
 
-**2. Weekly picks, graded, with a learning loop** (`python -m agents.predictor`, run at the start of each week)
+**2. Weekly picks, graded, with a learning loop** (`python -m agents.predictor`; scheduled twice a week, see the 2026-11-03 entry)
 - Refresh (results, prices, grade last week, write lessons) -> one multi-agent run -> store. The orchestrator
   starts from `predict_slate` (market baseline: favourite, sportsbook probability else exchanges else model,
   `base_confidence`, `confidence_cap`), reviews lessons + track record + its own graded misses (new `memory`
@@ -72,6 +99,12 @@ Two separate pieces (the first version of this entry blended them; reworked afte
   are active at once, are withdrawn when the evidence fades, and can be rejected by a person.
   The old parked `propose_lesson` tool and the human-confirm gate were dropped (servers are read-only; the user wants
   the loop to run on its own). New Predictions tab in the app.
+- Orchestrator (`agents/orchestrator.py`): six MCP servers now (stats, odds, exchanges, model, context, memory); the SDK
+  hooks and message loop moved into `logging_hooks` and `collect`, shared with the predictor. Found by a live run: the
+  predictor's orchestrator skipped the specialists and called a context tool itself (session-level MCP servers are
+  visible to every agent), so the exchange analyst was never used. `logging_hooks(..., orchestrator_tools)` now denies
+  the orchestrator any tool outside its own list (logged as an error) and the predictor notes a specialist that made no
+  call. The bets orchestrator is unchanged (no restriction).
 - Tests: 178 -> 200; collect, refresh-step, sub-agent and MCP-server tests updated.
 
 **Decisions to revisit**
@@ -80,8 +113,9 @@ Two separate pieces (the first version of this entry blended them; reworked afte
 - Kalshi fees and the bid-ask spread are ignored beyond the 6-point spread filter.
 
 **Known issues**
-- A week with no market yet (Kalshi lists about a week ahead) is model-only, confidence at most 2: pick each week as it starts.
-- No picked game is final yet, so memory is empty. Weeks 10-11 should be run on their own Mondays, not together.
+- A week with no market yet (Kalshi lists about a week ahead) is model-only, confidence at most 2: the scheduled runs
+  pick each week as it starts, so run weeks 10-11 only when their own runs come round, not together.
+- No picked game is final yet, so memory is empty.
 - The code freeze is 25 Nov; this was added at the user's request.
 
 ## 2026-11-02 (review of PR #1) - Token tracking fixed, NOTES.md history restored

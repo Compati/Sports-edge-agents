@@ -31,9 +31,11 @@ the container needs ANTHROPIC_API_KEY in .env); prediction-markets idea written 
 4. **23-25 Nov:** freeze work only (rehearsal on the recorded run, backup video, bug fixes). No new
    features after the 25th.
 5. **Optional:** split NOTES.md into recent plus archive (left as is on 2026-11-01).
-6. **Done 2026-11-02 (requested after the freeze plan):** Kalshi and Polymarket as agent tools (`exchanges` server),
-   scheduled on GitHub Actions (`weekly-picks.yml`: Thursday early slate, Sunday the rest), and the weekly pick cycle for weeks 9-11 (`agents.predictor`: every game, 1-10 confidence, graded, lessons read
-   by the next week). **Post-demo (parked):** spreads and totals, tier calibration, model improvements.
+6. **Done 2026-11-02/03 (requested after the freeze plan):** Kalshi and Polymarket as agent tools (`exchanges` server);
+   the weekly pick cycle (`agents.predictor`: every game, 1-10 confidence, graded, lessons read by the next week);
+   scheduled on GitHub Actions (`weekly-picks.yml`: Thursday early slate, Sunday the rest; dry run verified).
+   **Still to check:** the first scheduled run's commit (Thu 5 Nov) and the Sunday run (8 Nov); see NOTES.md.
+   **Post-demo (parked):** spreads and totals, tier calibration, model improvements.
 
 ---
 
