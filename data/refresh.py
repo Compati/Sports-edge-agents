@@ -6,8 +6,12 @@ Steps, in order (each runs on its own, so one failing feed never blocks the othe
   3. injury_load  snap-share-weighted injury burden per team per game
   4. news         public RSS feeds into the context server (cannot be backfilled: run often)
   5. odds         live multi-book moneylines from The Odds API (skipped without ODDS_API_KEY)
-  6. grade        score stored picks whose games are final
-  7. snapshot     record the market and model view of upcoming games (model.slate_log)
+  6. kalshi       Kalshi game-winner prices (public, no key)
+  7. polymarket   Polymarket game-winner prices (public, no key)
+  8. grade        score stored picks whose games are final
+  9. grade_predictions  score stored game predictions whose games are final
+ 10. lessons      write lessons from the graded picks (active at once; a person can reject one)
+ 11. snapshot     record the market and model view of upcoming games (model.slate_log)
 
 Run the same day each week and again before each slate (e.g. Thursday and Sunday morning); the news
 archive and the pre-kickoff snapshots only exist if this has run. A summary line is appended to
@@ -139,10 +143,41 @@ def default_steps(
             conn.close()
         return f"{res['events']} events, {res['new']} new quotes, {len(res['skipped'])} skipped"
 
+    def exchange(name: str) -> Callable[[], str]:
+        def step() -> str:
+            from data import kalshi, polymarket
+
+            feed = {"kalshi": kalshi, "polymarket": polymarket}[name]
+            data = feed.fetch()
+            conn = connect(db)
+            try:
+                init_schema(conn)
+                res = feed.load(conn, data)
+            finally:
+                conn.close()
+            return f"{res['new']} new quotes, {len(res['skipped'])} skipped"
+
+        return step
+
     def grade() -> str:
         from model.grading import grade_all
 
         return f"{grade_all(db)} picks graded"
+
+    def grade_predictions() -> str:
+        from model.prediction_grading import grade_all
+
+        return f"{grade_all(db)} predictions graded"
+
+    def lessons() -> str:
+        from model.memory import refresh_lessons
+
+        conn = connect(db)
+        try:
+            init_schema(conn)
+            return f"{len(refresh_lessons(conn))} active lessons"
+        finally:
+            conn.close()
 
     def snapshot() -> str:
         from model.slate_log import snapshot as take
@@ -150,7 +185,9 @@ def default_steps(
         return f"{take(db)} snapshot rows"
 
     return [("nflverse", nflverse), ("injuries", injuries), ("injury_load", injury_load),
-            ("news", news), ("odds", odds), ("grade", grade), ("snapshot", snapshot)]
+            ("news", news), ("odds", odds), ("kalshi", exchange("kalshi")),
+            ("polymarket", exchange("polymarket")), ("grade", grade),
+            ("grade_predictions", grade_predictions), ("lessons", lessons), ("snapshot", snapshot)]
 
 
 def format_summary(results: list[StepResult], season: int, when: datetime) -> str:

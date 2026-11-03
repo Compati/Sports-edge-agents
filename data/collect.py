@@ -1,9 +1,11 @@
 """Append-only data that cannot be rebuilt, kept as small CSV files in the repo.
 
-Most of the database can be rebuilt from nflverse at any time. Three tables cannot:
+Most of the database can be rebuilt from nflverse at any time. Five tables cannot:
   - news stories (RSS only shows the latest items), and
   - pre-kickoff slate snapshots (the market and model view at the time), and
-  - live multi-book odds quotes from The Odds API (past prices are not available on the free tier).
+  - live multi-book odds quotes from The Odds API (past prices are not available on the free tier), and
+  - Kalshi and Polymarket prices (only the current price is public; history needs their trade feeds), and
+  - the weekly game picks (agents.predictor); their grades and the lessons are rebuilt from them.
 A scheduled GitHub Actions run (.github/workflows/refresh.yml) rebuilds the rest, collects both, and
 commits them to `collected/`. Locally you only ever import:
 
@@ -45,9 +47,26 @@ ODDS_COLUMNS = {
     "side": "VARCHAR", "line": "DOUBLE", "price_american": "INTEGER", "captured_at": "TIMESTAMP",
     "is_closing": "BOOLEAN", "source": "VARCHAR", "is_synthetic": "BOOLEAN",
 }
+EXCHANGE_COLUMNS = {
+    "quote_id": "VARCHAR", "game_id": "VARCHAR", "venue": "VARCHAR", "side": "VARCHAR",
+    "bid": "DOUBLE", "ask": "DOUBLE", "last": "DOUBLE", "volume": "DOUBLE", "liquidity": "DOUBLE",
+    "market_ref": "VARCHAR", "captured_at": "TIMESTAMP", "is_synthetic": "BOOLEAN",
+}
+PREDICTION_COLUMNS = {
+    "prediction_id": "VARCHAR", "run_id": "VARCHAR", "game_id": "VARCHAR", "season": "INTEGER",
+    "week": "INTEGER", "kickoff": "TIMESTAMP", "pick_side": "VARCHAR", "pick_team": "VARCHAR",
+    "confidence": "INTEGER", "market_side": "VARCHAR", "base_confidence": "INTEGER", "basis": "VARCHAR",
+    "market_home_p": "DOUBLE", "book_home_p": "DOUBLE", "exchange_home_p": "DOUBLE",
+    "kalshi_home_p": "DOUBLE", "polymarket_home_p": "DOUBLE", "model_home_p": "DOUBLE",
+    "n_books": "INTEGER", "flags": "VARCHAR", "factors": "VARCHAR", "reasoning": "VARCHAR",
+    "context_doc_ids": "VARCHAR", "trace_call_ids": "VARCHAR", "source": "VARCHAR",
+    "model_version": "VARCHAR", "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN",
+}
 FILES = {
     "news.csv": ("rag_docs", "kind = 'news'", ["doc_id"], NEWS_COLUMNS),
     "odds_api.csv": ("odds", "source = 'odds_api'", ["odds_id"], ODDS_COLUMNS),
+    "game_predictions.csv": ("game_predictions", "TRUE", ["prediction_id"], PREDICTION_COLUMNS),
+    "exchange_quotes.csv": ("exchange_quotes", "TRUE", ["quote_id"], EXCHANGE_COLUMNS),
     "slate_snapshots.csv": ("slate_snapshots", "TRUE", ["snapshot_at", "game_id", "side"], SNAPSHOT_COLUMNS),
 }
 

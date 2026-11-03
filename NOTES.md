@@ -5,6 +5,78 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-03 - Weekly picks on a schedule (GitHub Actions), early and Sunday slates
+
+**What was done**
+- `.github/workflows/weekly-picks.yml`: Thursday 17:00 UTC (backup 19:30) runs `agents.predictor --slate early`;
+  Sunday 16:45 UTC (backup 17:20) runs `--slate all`. Imports `collected/`, runs the predictor on a fresh CI
+  database (`--from-season 2018`), exports and commits `collected/`. Shares the `refresh-data` concurrency group with
+  `refresh.yml`. Needs repo secrets `ANTHROPIC_API_KEY` and `ODDS_API_KEY`. The repo is private; the SDK wheel bundles
+  the Claude CLI, so only pip is needed.
+- `agents/predictor.py`: `eligible_games` picks only games that are not final, not kicked off and have no pre-kickoff
+  pick; `--slate early` ends at Sunday 16:00 UTC (before the 1 p.m. inactives, so an early London game is included).
+  Nothing eligible means no agent run and no API cost. A refresh step that fails exits non-zero after the picks, so
+  the scheduled run shows red. `build_predictions(only=...)` keeps a partial run to its games. The pre-pick refresh now
+  also runs injuries, injury load, news and the pre-kickoff snapshot (the agents need them on a fresh CI database).
+- Persistence: `game_predictions` goes to `collected/game_predictions.csv`; grades are rebuilt by grading; lessons are
+  rebuilt from the picks. Lesson vetoes live in `lessons_vetoed.txt` (committed), because the CI database starts empty.
+- Tests: 200 -> 208 (cutoff and slate selection, no double picks, partial runs, CSV round trip, vetoes, a consistency
+  check between the workflow's crons and the code).
+
+**Known issues**
+- The workflow has not run on GitHub yet: add the two secrets, push, then Actions, Weekly picks, Run workflow. The
+  first run is the real test of the Linux runner and the SDK.
+- Cron times assume EST (UTC-5): in daylight time the Sunday run would land an hour nearer kickoff. Re-check in March
+  and before the next season.
+- Human-added lessons (`model.memory add`) are local only; vetoes are the only lesson state that is committed.
+- GitHub can start scheduled runs hours late; the backups and the skip-if-picked rule limit the damage, but a run that
+  starts after the 1 p.m. kickoffs only picks the later games.
+
+## 2026-11-02 (night) - Kalshi + Polymarket tools, and the weekly graded pick cycle
+
+Two separate pieces (the first version of this entry blended them; reworked after review):
+
+**1. Kalshi and Polymarket as agent tools**
+- `data/kalshi.py`, `data/polymarket.py` (shared `data/exchange.py`) read the public APIs (no keys) into a new
+  `exchange_quotes` table, kept out of `odds` so an exchange never counts as a sportsbook in `scan_slate`
+  (best price, `n_books`, tiers unchanged). Matching: two teams plus kickoff within 36 h (`JAC`/`LAR` map to
+  `JAX`/`LA`); unchanged prices are not re-stored. Live check: all 15 week-9 games on both venues; Polymarket also
+  lists weeks 10-11 but those books are empty (0.5 spreads), so a quote is flagged unusable (spread over 6
+  points, thin volume/liquidity). `kalshi` and `polymarket` are steps of `data.refresh` and `collected/exchange_quotes.csv`.
+- New `exchanges` MCP server: `get_kalshi_market`, `get_polymarket_market`, `compare_exchanges_to_books`; new
+  `exchange_analyst` sub-agent; the orchestrator prompt mentions it. The agents decide how much to trust the
+  exchanges; nothing is blended into a probability. Picks and tiers from `scan_slate` are unchanged.
+
+**2. Weekly picks, graded, with a learning loop** (`python -m agents.predictor`, run at the start of each week)
+- Refresh (results, prices, grade last week, write lessons) -> one multi-agent run -> store. The orchestrator
+  starts from `predict_slate` (market baseline: favourite, sportsbook probability else exchanges else model,
+  `base_confidence`, `confidence_cap`), reviews lessons + track record + its own graded misses (new `memory`
+  server: `recall_lessons`, `get_track_record`, `get_past_picks`), delegates to the specialists, and returns a
+  winner, a 1-10 confidence and its factors for EVERY game plus a written review. The agent may pick against the
+  market or move the confidence, but must state factors; confidence is capped by the evidence.
+- Code copies every number from the logged `predict_slate` result (trace), stores the market baseline beside the
+  agent's pick, and gives a skipped game the baseline pick. Tables `game_predictions` and
+  `game_prediction_outcomes` (named so: older databases hold an unused `predictions` table that
+  `CREATE TABLE IF NOT EXISTS` would silently keep; found by a live run).
+- Grading (`model/prediction_grading.py`, pre-kickoff picks only): right/wrong for the agent and the baseline,
+  points (+/- confidence), Brier of the confidence read as a probability, and each source's Brier.
+- Memory (`model/memory.py`): per-week and per-level report card, agent vs market baseline, picks against the
+  market, raised/lowered confidence, books vs exchanges. Lessons need 8 games (5 for picks against the market),
+  are active at once, are withdrawn when the evidence fades, and can be rejected by a person.
+  The old parked `propose_lesson` tool and the human-confirm gate were dropped (servers are read-only; the user wants
+  the loop to run on its own). New Predictions tab in the app.
+- Tests: 178 -> 200; collect, refresh-step, sub-agent and MCP-server tests updated.
+
+**Decisions to revisit**
+- Nothing shows the exchanges are better than the books; the lessons will say so once there are 15+ graded games.
+- The sample is small (about 14-16 games a week): expect the first lessons around week 11 or 12.
+- Kalshi fees and the bid-ask spread are ignored beyond the 6-point spread filter.
+
+**Known issues**
+- A week with no market yet (Kalshi lists about a week ahead) is model-only, confidence at most 2: pick each week as it starts.
+- No picked game is final yet, so memory is empty. Weeks 10-11 should be run on their own Mondays, not together.
+- The code freeze is 25 Nov; this was added at the user's request.
+
 ## 2026-11-02 (review of PR #1) - Token tracking fixed, NOTES.md history restored
 
 **What was done**

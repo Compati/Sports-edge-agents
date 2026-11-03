@@ -1,7 +1,13 @@
 # Idea: prediction markets (Kalshi, Polymarket)
 
-Status: **parked, not started** (noted 2026-11-01). Nothing below has been verified against the live APIs;
-the endpoints, auth and rate limits come from memory and must be checked in their current docs first.
+Status: **built 2026-11-02** as agent tools (see NOTES.md and README, "Kalshi and Polymarket tools").
+Verified against the live public APIs: Kalshi `GET /trade-api/v2/markets?series_ticker=KXNFLGAME&status=open`
+(two "<team> wins" binary markets per game, prices in dollars, no key) and Polymarket Gamma
+`GET /events?series_id=12185&closed=false` (slug `nfl-<away>-<home>-<date>`, `moneyline` market, outcomes in
+away/home order, no key). The agents read them through the `exchanges` server and weigh them themselves; they are
+not blended into a probability and not used for line shopping. The notes below are the original plan, kept for the
+open decisions (fees are still ignored; exchange quotes do not count toward the 3-book strong tier; far-dated
+Polymarket books are flagged unusable by spread and depth).
 
 ## Why
 
