@@ -552,4 +552,7 @@ def test_weekly_picks_workflow_is_consistent_with_the_code():
         assert early in crons and f"github.event.schedule == '{early}'" in text
     assert {"45 16 * * 0", "20 17 * * 0"} <= set(crons)  # Sunday, after inactives, plus a backup
     assert "group: refresh-data" in text and "ANTHROPIC_API_KEY" in text and "--from-season 2018" in text
+    # a dry run must not commit; every step that writes to the repo is skipped when it is ticked
+    assert "dry_run:" in text and re.search(r"Commit collected data\n\s+if: \$\{\{ !inputs\.dry_run \}\}", text)
+    assert "git push" not in text.split("Commit collected data")[0]  # nothing pushes before that step
     assert "group: refresh-data" in (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "refresh.yml").read_text()

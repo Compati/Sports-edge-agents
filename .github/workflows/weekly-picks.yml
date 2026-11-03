@@ -10,6 +10,10 @@ name: Weekly picks
 # (the picks, prices, news, snapshots) to collected/. Locally: git pull, then
 #   python -m data.collect import --db var/nfl.duckdb
 #
+# To test the workflow without using up the picks, run it by hand with "Dry run" ticked: it does the full
+# refresh and picks the games on the CI database, but commits nothing, so the scheduled runs still pick
+# those games. The picks and the log are uploaded as the run's artifact "dry-run".
+#
 # Times are UTC and assume US Eastern Standard Time (UTC-5, November to the start of the next season's
 # daylight time). After the clocks change back in March, and before the next season, check them: in daylight
 # time ET is UTC-4, so these runs would land an hour closer to kickoff.
@@ -31,6 +35,10 @@ on:
         type: choice
         options: [all, early]
         default: all
+      dry_run:
+        description: "Dry run: do everything but do not commit. The picks stay out of collected/, so the scheduled runs still pick those games; download the result from the run's artifacts"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -60,10 +68,20 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           SLATE: ${{ inputs.slate || ((github.event.schedule == '0 17 * * 4' || github.event.schedule == '30 19 * * 4') && 'early' || 'all') }}
-        run: python -m agents.predictor --db var/ci.duckdb --from-season 2018 --slate "$SLATE"
+        shell: bash
+        run: python -m agents.predictor --db var/ci.duckdb --from-season 2018 --slate "$SLATE" 2>&1 | tee picks.log
       - name: Export collected data
         run: python -m data.collect export --db var/ci.duckdb
+      - name: Upload the dry-run result (nothing is committed)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run
+          path: |
+            picks.log
+            collected/game_predictions.csv
       - name: Commit collected data
+        if: ${{ !inputs.dry_run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
