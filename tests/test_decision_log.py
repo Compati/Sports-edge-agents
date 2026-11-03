@@ -46,9 +46,11 @@ def test_tool_calls_attributed_to_agent(tmp_path):
 def test_subagents_only_get_their_own_servers():
     from agents.orchestrator import ORCHESTRATOR_TOOLS, SUBAGENTS
 
-    assert set(SUBAGENTS) == {"market_analyst", "model_analyst", "stats_analyst", "context_analyst"}
+    assert set(SUBAGENTS) == {"market_analyst", "exchange_analyst", "model_analyst", "stats_analyst",
+                          "context_analyst"}
     assert SUBAGENTS["context_analyst"].tools == ["mcp__context__*"]
     assert not any("odds" in t or "context" in t for t in ORCHESTRATOR_TOOLS)
+    assert SUBAGENTS["exchange_analyst"].tools == ["mcp__exchanges__*"]
     assert SUBAGENTS["stats_analyst"].tools == ["mcp__stats__*"]
     assert SUBAGENTS["model_analyst"].tools == ["mcp__model__*"]
 

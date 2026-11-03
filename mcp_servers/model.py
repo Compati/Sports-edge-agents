@@ -11,22 +11,26 @@ from datetime import datetime
 
 from mcp.server.mcpserver import MCPServer
 
+from contracts import confidence
 from contracts.odds import american_to_decimal, devig_two_way
 from contracts.tiers import tier_for
 from contracts.tools import (
     BacktestRequest,
     BacktestResponse,
+    GamePredictionRow,
     ModelInfoRequest,
     ModelInfoResponse,
     PredictRequest,
     PredictResponse,
+    PredictSlateRequest,
+    PredictSlateResponse,
     ScanSlateRequest,
     ScanSlateResponse,
     SlateRow,
 )
 from contracts.types import Market
 from mcp_servers.common import Database, require_game, rows, source_of, tool_errors
-from model import anchor, logreg
+from model import anchor, consensus, logreg
 from model.backtest import run_backtest
 from model.elo import MODEL_VERSION as ELO_VERSION
 from model.elo import ratings_before
@@ -145,6 +149,80 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
     )
 
 
+def _model_probs(conn, games: list[dict], version: str, season: int) -> dict[str, float]:
+    ids = [g["game_id"] for g in games]
+    if version in logreg.FEATURE_SETS:
+        return logreg.predict_games(conn, ids, logreg.FEATURE_SETS[version][0])
+    return {g["game_id"]: ratings_before(conn, g["kickoff"], season).home_win_prob(
+        g["home_team"], g["away_team"]) for g in games}
+
+
+def predict_slate(db: Database, req: PredictSlateRequest) -> PredictSlateResponse:
+    """The market baseline for every game of a week, with every source beside it.
+
+    market_p is the sportsbooks' no-vig consensus (else usable exchanges, else the model). Kalshi and
+    Polymarket are reported next to it, not mixed in: the agents weigh them. base_confidence (1-10) is
+    the baseline's, computed here; the agent sets its own.
+    """
+    version = _resolve_version(req.model_version)
+    status_filter = "" if req.include_final else " AND status <> 'final'"
+    with db.session() as conn:
+        games = rows(
+            conn,
+            "SELECT game_id, home_team, away_team, kickoff, is_synthetic FROM games"
+            f" WHERE season = ? AND week = ?{status_filter} ORDER BY kickoff, game_id",
+            [req.season, req.week])
+        if not games:
+            raise ValueError(f"No games for season {req.season} week {req.week}")
+        ids = [g["game_id"] for g in games]
+        probs = _model_probs(conn, games, version, req.season)
+        books = consensus.book_views(conn, ids)
+        venues = consensus.venue_views(conn, ids)
+    out, skipped = [], []
+    for g in games:
+        gid = g["game_id"]
+        book = books.get(gid)
+        views = venues.get(gid, {})
+        ex_home, n_venues = consensus.exchange_mean(views)
+        home_p, basis = consensus.baseline(None if book is None else book[0], ex_home, probs.get(gid))
+        if home_p is None:
+            skipped.append(f"{gid}: no sportsbook, exchange or model probability")
+            continue
+        home = home_p >= 0.5
+
+        def side_p(p: float | None, home: bool = home) -> float | None:
+            return None if p is None else round(p if home else 1 - p, 4)
+
+        market_p = side_p(home_p)
+        n_books = book[1] if book else 0
+        flags = []
+        if book and ex_home is not None and consensus.disagree(book[0], ex_home):
+            flags.append("exchange_disagrees")
+        if basis == "model":
+            flags.append("no_market")
+        elif n_books + n_venues < confidence.MIN_SOURCES_FOR_FULL_SCALE:
+            flags.append("thin_market")
+        if book and book[2] == "nflverse":
+            flags.append("stale_line")
+        if market_p < 0.55:
+            flags.append("toss_up")
+        kalshi, poly = views.get("kalshi"), views.get("polymarket")
+        out.append(GamePredictionRow(
+            game_id=gid, home_team=g["home_team"], away_team=g["away_team"], kickoff=g["kickoff"],
+            market_side="home" if home else "away", market_team=g["home_team" if home else "away_team"],
+            market_p=market_p, basis=basis, book_p=side_p(None if book is None else book[0]),
+            n_books=n_books, exchange_p=side_p(ex_home),
+            kalshi_p=side_p(kalshi.home_p if kalshi and kalshi.usable else None),
+            polymarket_p=side_p(poly.home_p if poly and poly.usable else None),
+            model_p=side_p(probs.get(gid)), flags=flags,
+            base_confidence=confidence.base_confidence(market_p, basis, n_books, n_venues),
+            confidence_cap=confidence.confidence_cap(basis, n_books, n_venues),
+        ))
+    return PredictSlateResponse(
+        season=req.season, week=req.week, model_version=version, n_games=len(games), rows=out,
+        skipped=skipped, result_source=source_of(games))
+
+
 def backtest(db: Database, req: BacktestRequest) -> BacktestResponse:
     version = _resolve_version(req.model_version)
     unsupported = [m for m in req.markets if m != Market.MONEYLINE]
@@ -206,6 +284,19 @@ def build_server(db: Database | None = None) -> MCPServer:
     @tool_errors
     def _scan(request: ScanSlateRequest) -> ScanSlateResponse:
         return scan_slate(db, request)
+
+    @server.tool(
+        name="predict_slate",
+        description=(
+            "The market baseline for EVERY game of a week (none dropped): the favourite (market_side), "
+            "market_p (sportsbook consensus, else exchanges, else model), each source's own probability "
+            "(book_p, exchange_p, kalshi_p, polymarket_p, model_p, all for market_side), flags, a "
+            "base_confidence (1-10) and the confidence_cap the evidence allows. Copy numbers from its rows."
+        ),
+    )
+    @tool_errors
+    def _predict_slate(request: PredictSlateRequest) -> PredictSlateResponse:
+        return predict_slate(db, request)
 
     @server.tool(name="backtest", description="Walk-forward moneyline backtest: log loss, Brier, ROI with CI, CLV.")
     @tool_errors

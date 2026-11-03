@@ -130,6 +130,78 @@ class ImpliedProbResponse(ToolResponse):
     overround: float
 
 
+class ExchangeVenue(BaseModel):
+    """One prediction market's quote pair for a game (the home and away team-to-win contracts)."""
+
+    venue: str  # kalshi | polymarket
+    home_p: float | None = None  # normalized mid for the home team; None when the quote is unusable
+    away_p: float | None = None  # 1 - home_p
+    home_bid: float | None = None
+    home_ask: float | None = None
+    away_bid: float | None = None
+    away_ask: float | None = None
+    spread: float | None = None  # the wider of the two sides' ask - bid
+    volume: float | None = None  # kalshi: contracts traded; polymarket: USD traded
+    liquidity: float | None = None  # polymarket: USD resting in the book
+    usable: bool
+    note: str = ""  # why it is unusable (wide spread, empty book, thin volume)
+    captured_at: UtcDatetime | None = None  # when the price last changed in our snapshots
+
+
+class VenueGame(BaseModel):
+    """One game as one venue sees it. quote is None when the venue has no market for the game yet."""
+
+    game_id: str
+    home_team: str
+    away_team: str
+    kickoff: UtcDatetime | None = None
+    quote: ExchangeVenue | None = None
+
+
+class ExchangeMarketRequest(ToolRequest):
+    game_id: str | None = None  # omit to get the whole slate for season/week
+    season: int | None = None
+    week: int | None = None
+
+
+class ExchangeMarketResponse(ToolResponse):
+    venue: str
+    games: list[VenueGame]
+    note: str = (
+        "Prices are contract prices: probabilities with no vig. usable=false means a wide or empty book: "
+        "do not use its home_p. These are a cross-check on the sportsbooks, never a bet."
+    )
+
+
+class ExchangeGame(BaseModel):
+    game_id: str
+    home_team: str
+    away_team: str
+    kickoff: UtcDatetime | None = None
+    book_home_p: float | None = None  # sportsbook no-vig consensus
+    n_books: int = 0
+    venues: list[ExchangeVenue] = Field(default_factory=list)
+    exchange_home_p: float | None = None  # mean over usable venues
+    gap: float | None = None  # exchange_home_p - book_home_p (home side)
+    flags: list[str] = Field(default_factory=list)  # exchange_disagrees
+
+
+class GetExchangeProbsRequest(ToolRequest):
+    """Kalshi and Polymarket win probabilities next to the sportsbook consensus."""
+
+    game_id: str | None = None  # omit to get the whole slate for season/week
+    season: int | None = None
+    week: int | None = None
+
+
+class GetExchangeProbsResponse(ToolResponse):
+    games: list[ExchangeGame]
+    note: str = (
+        "Exchange prices are contract prices (probabilities, no vig). A venue with usable=false has a "
+        "wide or empty book: ignore its home_p. Report them as a cross-check on the books."
+    )
+
+
 # ---------------------------------------------------------------- model-mcp
 
 
@@ -190,6 +262,46 @@ class ScanSlateResponse(ToolResponse):
     ev_threshold: float
     rows: list[SlateRow]  # best ev (market-anchored) first, at most `limit`
     skipped: list[str] = Field(default_factory=list)  # game_id: reason
+
+
+class PredictSlateRequest(ToolRequest):
+    """The market baseline for EVERY game of a week: one row per game, none dropped."""
+
+    season: int
+    week: int
+    model_version: str | None = None
+    include_final: bool = False
+
+
+class GamePredictionRow(BaseModel):
+    """One game. Probabilities are for `market_side`, the favourite by the baseline."""
+
+    game_id: str
+    home_team: str
+    away_team: str
+    kickoff: UtcDatetime | None = None
+    market_side: str  # home | away: the baseline's favourite (probability >= 0.5)
+    market_team: str
+    market_p: float  # baseline probability of market_side: sportsbook consensus, else exchanges, else model
+    basis: str  # books | exchange | model
+    book_p: float | None = None  # sportsbook no-vig consensus for market_side
+    n_books: int = 0
+    exchange_p: float | None = None  # mean of usable Kalshi / Polymarket quotes for market_side (NOT in market_p)
+    kalshi_p: float | None = None  # per venue, None when unusable
+    polymarket_p: float | None = None
+    model_p: float | None = None  # raw model for market_side: a second opinion, not an edge
+    flags: list[str] = Field(default_factory=list)  # exchange_disagrees | thin_market | toss_up | stale_line | no_market
+    base_confidence: int  # 1-10: the baseline's confidence in market_side, set in code
+    confidence_cap: int  # the highest confidence the evidence allows for any pick on this game
+
+
+class PredictSlateResponse(ToolResponse):
+    season: int
+    week: int
+    model_version: str
+    n_games: int
+    rows: list[GamePredictionRow]
+    skipped: list[str] = Field(default_factory=list)  # game_id: reason (no market and no model)
 
 
 class BacktestRequest(ToolRequest):
@@ -268,7 +380,7 @@ class GetGameContextResponse(ToolResponse):
     missing_teams: list[str] = Field(default_factory=list)  # teams with no injury report published yet
 
 
-# ---------------------------------------------------------------- memory (Phase 2+)
+# ---------------------------------------------------------------- memory-mcp
 
 
 class Lesson(BaseModel):
@@ -279,22 +391,103 @@ class Lesson(BaseModel):
 
 
 class RecallLessonsRequest(ToolRequest):
-    query: str
+    query: str = ""
     limit: int = Field(default=5, ge=1, le=20)
 
 
 class RecallLessonsResponse(ToolResponse):
-    lessons: list[Lesson]  # confirmed lessons only
+    lessons: list[Lesson]  # confirmed lessons only: a person has checked each one against the evidence
 
 
-class ProposeLessonRequest(ToolRequest):
-    text: str
-    evidence_query: str | None = None
+class RecordGroup(BaseModel):
+    n: int
+    hits: int
+    hit_rate: float | None = None
+    mean_expected: float | None = None  # what the stated confidence implied (calibrated = hit_rate)
+    brier: float | None = None  # the confidence read as a probability, against the result
+    points: int = 0  # +confidence for a right pick, -confidence for a wrong one
 
 
-class ProposeLessonResponse(ToolResponse):
-    lesson_id: str
-    status: str = "pending"
+class RecordLevel(RecordGroup):
+    level: int  # confidence 1-10
+    expected: float  # what a calibrated agent would hit at this level
+
+
+class RecordBand(RecordGroup):
+    band: str
+    expected: float
+
+
+class RecordWeek(RecordGroup):
+    season: int
+    week: int
+    market_hit_rate: float | None = None  # the market baseline on the same games
+
+
+class DeviationRecord(BaseModel):
+    """Games where the agent departed from the market baseline, against the baseline on those games."""
+
+    n: int
+    agent_hits: int = 0
+    market_hits: int = 0
+
+
+class SourceScores(BaseModel):
+    paired_games: int = 0  # games that have both a sportsbook and an exchange probability
+    brier_book: float | None = None
+    brier_exchange: float | None = None
+    brier_model: float | None = None
+    brier_market: float | None = None  # the baseline (lower is better for all)
+    brier_agent: float | None = None  # the agent's confidence read as a probability
+
+
+class GetTrackRecordRequest(ToolRequest):
+    """How our past picks did. Empty until picked games are final."""
+
+
+class GetTrackRecordResponse(ToolResponse):
+    n_graded: int
+    overall: RecordGroup
+    market: RecordGroup  # the baseline's picks on the same games
+    by_level: list[RecordLevel] = Field(default_factory=list)
+    by_band: list[RecordBand] = Field(default_factory=list)
+    by_week: list[RecordWeek] = Field(default_factory=list)
+    flipped: DeviationRecord = Field(default_factory=lambda: DeviationRecord(n=0))  # picked against the market
+    raised: RecordGroup | None = None  # confidence above the baseline's
+    lowered: RecordGroup | None = None  # confidence below the baseline's
+    sources: SourceScores = Field(default_factory=SourceScores)
+    note: str = ""
+
+
+class PastPick(BaseModel):
+    game_id: str
+    season: int
+    week: int
+    matchup: str  # AWAY @ HOME
+    pick_team: str
+    confidence: int
+    market_team: str
+    base_confidence: int
+    reasoning: str
+    factors: list[str] = Field(default_factory=list)
+    winner: str  # team name, or 'tie'
+    score: str  # away-home
+    correct: bool | None = None
+    points: int
+
+
+class GetPastPicksRequest(ToolRequest):
+    """Our graded picks, newest week first, with the reasoning we wrote at the time."""
+
+    only_misses: bool = False
+    season: int | None = None
+    week: int | None = None
+    limit: int = Field(default=20, ge=1, le=60)
+
+
+class GetPastPicksResponse(ToolResponse):
+    picks: list[PastPick]
+    note: str = ""
 
 
 # ---------------------------------------------------------------- registry
@@ -322,13 +515,18 @@ TOOLS: dict[str, ToolSpec] = {
         _spec("get_current_odds", "odds", GetCurrentOddsRequest, GetCurrentOddsResponse),
         _spec("get_line_history", "odds", GetLineHistoryRequest, GetLineHistoryResponse),
         _spec("implied_prob", "odds", ImpliedProbRequest, ImpliedProbResponse),
+        _spec("get_kalshi_market", "exchanges", ExchangeMarketRequest, ExchangeMarketResponse),
+        _spec("get_polymarket_market", "exchanges", ExchangeMarketRequest, ExchangeMarketResponse),
+        _spec("compare_exchanges_to_books", "exchanges", GetExchangeProbsRequest, GetExchangeProbsResponse),
         _spec("predict", "model", PredictRequest, PredictResponse),
         _spec("scan_slate", "model", ScanSlateRequest, ScanSlateResponse),
+        _spec("predict_slate", "model", PredictSlateRequest, PredictSlateResponse),
         _spec("backtest", "model", BacktestRequest, BacktestResponse),
         _spec("model_info", "model", ModelInfoRequest, ModelInfoResponse),
         _spec("search_context", "context", SearchContextRequest, SearchContextResponse),
         _spec("get_game_context", "context", GetGameContextRequest, GetGameContextResponse),
         _spec("recall_lessons", "memory", RecallLessonsRequest, RecallLessonsResponse),
-        _spec("propose_lesson", "memory", ProposeLessonRequest, ProposeLessonResponse),
+        _spec("get_track_record", "memory", GetTrackRecordRequest, GetTrackRecordResponse),
+        _spec("get_past_picks", "memory", GetPastPicksRequest, GetPastPicksResponse),
     ]
 }

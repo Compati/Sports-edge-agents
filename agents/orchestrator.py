@@ -26,7 +26,7 @@ from agents.decision_log import DecisionLog
 from agents.picks import DraftAnswer, build_picks, store_picks, to_answer
 from contracts.agents import DISCLAIMER, OrchestratorAnswer
 
-SERVERS = ("stats", "odds", "model", "context")
+SERVERS = ("stats", "odds", "exchanges", "model", "context", "memory")
 
 _NUMBERS_RULE = (
     "Every number you report must come from a tool result in this conversation; never guess. "
@@ -39,10 +39,23 @@ _NUMBERS_RULE = (
 # agent_type.
 SUBAGENTS: dict[str, AgentDefinition] = {
     "market_analyst": AgentDefinition(
-        description="Reads prices: current odds per book, line history, implied probabilities.",
+        description="Reads sportsbook prices: current odds per book, line history, implied probabilities.",
         prompt=f"You are the market analyst. Use the odds tools to report current prices and line "
         f"movement for the games you are asked about. {_NUMBERS_RULE}",
         tools=["mcp__odds__*"],
+    ),
+    "exchange_analyst": AgentDefinition(
+        description="Reads the Kalshi and Polymarket prediction markets: each game's win probability, "
+        "how liquid the book is, and whether the exchanges agree with the sportsbooks.",
+        prompt=f"You are the exchange analyst. For the games you are asked about call "
+        f"get_kalshi_market, get_polymarket_market and compare_exchanges_to_books (pass season and "
+        f"week for a slate). Report each venue's home_p and how thick its book is, say plainly when a "
+        f"quote is unusable (wide, empty or thin: then it tells us nothing) or when a game is not "
+        f"listed yet, and flag games where the exchanges and the sportsbooks disagree by 5+ points or "
+        f"favour opposite teams, with the size of the gap. Exchanges are a second opinion on the "
+        f"market, never a bet. {_NUMBERS_RULE}",
+        tools=["mcp__exchanges__*"],
+        maxTurns=6,
     ),
     "model_analyst": AgentDefinition(
         description="Runs the win-probability model: per-game predictions, backtest, model info.",
@@ -78,15 +91,18 @@ The market's no-vig probability (fair_p) is the best estimate we have. Testing o
 that where our model disagrees with the market, the market is right: model-vs-market gaps carry no
 information. So the model is a second opinion, and a pick is only a price that beats the market's
 own consensus (line shopping), never a bet that the model out-predicts the line.
-You are the orchestrator of four specialists you reach with the Agent tool: market_analyst (prices
-and line history), model_analyst (model predictions, backtest), stats_analyst (rest days and recent
-results) and context_analyst (injuries and news). Call scan_slate yourself first, then delegate: context_analyst for every game you
+You are the orchestrator of five specialists you reach with the Agent tool: market_analyst (sportsbook
+prices and line history), exchange_analyst (Kalshi and Polymarket win probabilities), model_analyst (model
+predictions, backtest), stats_analyst (rest days and recent results) and context_analyst (injuries and news). Call scan_slate yourself first, then delegate: context_analyst for every game you
 discuss, model_analyst for the backtest, stats_analyst (required for every game where the model disagrees with the
 market by a notable gap: ask for rest days and recent results, to explain the gap, never to override it), market_analyst when you need line history or other books.
 Delegate in parallel when you can, then combine their findings. You cannot call their tools yourself.
 Rules:
 - Every number you state must come from a tool result in this conversation. Never guess or recall.
 - Tool arguments go under a "request" key.
+- exchange_analyst reads Kalshi and Polymarket: a second, independent view of the market. Ask it about
+  the games you discuss and mention it when exchanges and books disagree by 5+ points. It never changes
+  a tier, which comes from the sportsbook prices alone.
 - For a question about a week or slate, start with scan_slate. Each row has fair_p (the market),
   model_p (second opinion), gap, assessment, estimate_p, ev (best price vs the market estimate) and
   ev_if_model_right (informational). Report the market's view first.
@@ -139,6 +155,69 @@ def token_usage(
     return usage.get("input_tokens"), usage.get("output_tokens")
 
 
+# The SDK's own tools the orchestrator always needs: delegation and the structured final answer.
+ALWAYS_ALLOWED = ("Agent", "Task", "StructuredOutput")
+
+
+def logging_hooks(
+    log: DecisionLog, run_id: str, orchestrator_tools: list[str] | None = None
+) -> dict[str, list[HookMatcher]]:
+    """SDK hooks that write every tool call (and the agent that made it) to the decision log.
+
+    With `orchestrator_tools`, the orchestrator itself may call only those tools (plus delegation); a
+    call to anything else is denied and logged as an error, so it has to delegate to the specialist that
+    owns the tool. (Session-level MCP servers are otherwise visible to every agent.)
+    """
+
+    async def pre(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
+        agent = inp.get("agent_type") or "orchestrator"
+        log.tool_started(tool_use_id or "", inp["tool_name"], inp.get("tool_input"), agent=agent)
+        if (orchestrator_tools is not None and agent == "orchestrator"
+                and inp["tool_name"] not in (*orchestrator_tools, *ALWAYS_ALLOWED)):
+            reason = (f"The orchestrator may not call {inp['tool_name']} itself: delegate to the "
+                      "specialist agent that owns it (Agent tool).")
+            log.tool_finished(run_id, tool_use_id or "", None, error=reason)
+            return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                           "permissionDecisionReason": reason}}
+        return {}
+
+    async def post(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
+        log.tool_finished(run_id, tool_use_id or "", inp.get("tool_response"))
+        return {}
+
+    async def post_fail(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
+        log.tool_finished(run_id, tool_use_id or "", None, error=str(inp.get("error")))
+        return {}
+
+    return {
+        "PreToolUse": [HookMatcher(hooks=[pre])],
+        "PostToolUse": [HookMatcher(hooks=[post])],
+        "PostToolUseFailure": [HookMatcher(hooks=[post_fail])],
+    }
+
+
+async def collect(
+    question: str, options: ClaudeAgentOptions, log: DecisionLog, run_id: str
+) -> tuple[Any, str, str, int | None, int | None]:
+    """Run one SDK query and close the run in the log. Returns (structured output or None, final text,
+    'ok' | 'error', input tokens, output tokens)."""
+    structured, text, status = None, "", "error"
+    input_tokens = output_tokens = None
+    try:
+        async for msg in query(prompt=question, options=options):
+            if isinstance(msg, AssistantMessage):
+                text = "".join(b.text for b in msg.content if isinstance(b, TextBlock)) or text
+            elif isinstance(msg, ResultMessage):
+                status = "error" if msg.is_error else "ok"
+                text = msg.result or text
+                if msg.structured_output is not None:
+                    structured = msg.structured_output
+                input_tokens, output_tokens = token_usage(msg.usage, msg.model_usage)
+    finally:
+        log.finish_run(run_id, status, text, input_tokens, output_tokens)
+    return structured, text, status, input_tokens, output_tokens
+
+
 async def run(
     question: str, db_path: str | None = None, max_turns: int = 20
 ) -> OrchestratorAnswer:
@@ -151,21 +230,6 @@ async def run(
     log = DecisionLog(db_path)
     run_id = log.start_run(question)
 
-    async def pre(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
-        log.tool_started(
-            tool_use_id or "", inp["tool_name"], inp.get("tool_input"),
-            agent=inp.get("agent_type") or "orchestrator",
-        )
-        return {}
-
-    async def post(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
-        log.tool_finished(run_id, tool_use_id or "", inp.get("tool_response"))
-        return {}
-
-    async def post_fail(inp: dict, tool_use_id: str | None, _ctx: Any) -> dict:
-        log.tool_finished(run_id, tool_use_id or "", None, error=str(inp.get("error")))
-        return {}
-
     options = ClaudeAgentOptions(
         model=MODEL,
         system_prompt=SYSTEM_PROMPT,
@@ -175,26 +239,10 @@ async def run(
         tools=["Agent"],  # no built-in file/shell tools except delegation
         max_turns=max_turns,
         output_format={"type": "json_schema", "schema": DraftAnswer.model_json_schema()},
-        hooks={
-            "PreToolUse": [HookMatcher(hooks=[pre])],
-            "PostToolUse": [HookMatcher(hooks=[post])],
-            "PostToolUseFailure": [HookMatcher(hooks=[post_fail])],
-        },
+        hooks=logging_hooks(log, run_id),
     )
-    draft, text, status = None, "", "error"
-    input_tokens = output_tokens = None
-    try:
-        async for msg in query(prompt=question, options=options):
-            if isinstance(msg, AssistantMessage):
-                text = "".join(b.text for b in msg.content if isinstance(b, TextBlock)) or text
-            elif isinstance(msg, ResultMessage):
-                status = "error" if msg.is_error else "ok"
-                text = msg.result or text
-                if msg.structured_output is not None:
-                    draft = DraftAnswer.model_validate(msg.structured_output)
-                input_tokens, output_tokens = token_usage(msg.usage, msg.model_usage)
-    finally:
-        log.finish_run(run_id, status, text, input_tokens, output_tokens)
+    structured, text, *_ = await collect(question, options, log, run_id)
+    draft = DraftAnswer.model_validate(structured) if structured is not None else None
     if draft is None:
         return OrchestratorAnswer(
             run_id=run_id, question=question, summary=text or "No answer produced.",

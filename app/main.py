@@ -168,6 +168,83 @@ def weekly_report() -> None:
                                 "EV %": st.column_config.NumberColumn(format="%+.1f")})
 
 
+def predictions_for_week(season: int, week: int) -> pd.DataFrame:
+    """The latest pick of every game of the week, with the result once it is graded.
+    Probabilities are shown for the team the agent picked."""
+    def side(col: str) -> str:
+        return f"CASE p.pick_side WHEN 'home' THEN p.{col} ELSE 1 - p.{col} END * 100"
+
+    return query_df(
+        "SELECT g.kickoff, g.away_team || ' @ ' || g.home_team AS game, p.pick_team AS pick,"
+        " p.confidence, p.pick_side <> p.market_side AS against_market, p.base_confidence AS market_conf,"
+        f" {side('market_home_p')} AS market_pct, {side('book_home_p')} AS books_pct,"
+        f" {side('kalshi_home_p')} AS kalshi_pct, {side('polymarket_home_p')} AS polymarket_pct,"
+        f" {side('model_home_p')} AS model_pct, p.basis, p.flags, o.actual, o.correct, o.points,"
+        " p.reasoning, p.created_at"
+        " FROM game_predictions p JOIN games g USING (game_id)"
+        " LEFT JOIN game_prediction_outcomes o USING (prediction_id)"
+        " WHERE p.season = ? AND p.week = ? AND NOT p.is_synthetic"
+        " QUALIFY row_number() OVER (PARTITION BY p.game_id ORDER BY p.created_at DESC) = 1"
+        " ORDER BY g.kickoff, game", [season, week],
+    )
+
+
+def predictions_tab() -> None:
+    from model.memory import format_report, track_record
+
+    st.subheader("Weekly picks")
+    st.caption(
+        "Run at the start of each week: `python -m agents.predictor` (it first brings in results, grades "
+        "last week and writes lessons). Every game gets a pick and a 1-10 confidence (level L = 50+5(L-1) to "
+        "50+5L % win probability). A right pick scores +confidence, a wrong one -confidence.")
+    weeks = query_df("SELECT DISTINCT season, week FROM game_predictions WHERE NOT is_synthetic"
+                     " ORDER BY season DESC, week DESC")
+    if weeks.empty:
+        st.info("No picks yet. Run the command above.")
+    else:
+        labels = [f"{r.season} week {r.week}" for r in weeks.itertuples()]
+        season, week = (int(x) for x in st.selectbox("Week", labels, index=0).split(" week "))
+        df = predictions_for_week(season, week)
+        graded = df["correct"].dropna()
+        c1, c2, c3, c4, c5 = st.columns(5)
+        c1.metric("Games", len(df))
+        c2.metric("Average confidence", f"{df['confidence'].mean():.1f} / 10")
+        c3.metric("Graded", f"{len(graded)} / {len(df)}")
+        c4.metric("Hit rate", f"{graded.astype(float).mean():.0%}" if len(graded) else "-")
+        c5.metric("Points", f"{int(df['points'].sum(skipna=True)):+d}" if len(graded) else "-")
+        if (df["basis"] == "model").any():
+            st.warning(f"{int((df['basis'] == 'model').sum())} games have no market yet (model only, "
+                       "confidence capped at 2). Run again closer to the week once books list them.")
+        df["result"] = df["correct"].map({True: "right", False: "wrong"}).fillna("")
+        df.loc[df["actual"] == "tie", "result"] = "tie"
+        st.dataframe(
+            df[["kickoff", "game", "pick", "confidence", "against_market", "market_conf", "market_pct",
+                "books_pct", "kalshi_pct", "polymarket_pct", "model_pct", "flags", "result", "points",
+                "reasoning"]],
+            width="stretch", hide_index=True,
+            column_config={c: st.column_config.NumberColumn(format="%.1f") for c in (
+                "market_pct", "books_pct", "kalshi_pct", "polymarket_pct", "model_pct")})
+
+    st.subheader("Report card: how past picks did")
+    try:
+        conn = connect(DB_PATH, read_only=True)
+    except duckdb.IOException:
+        st.info("Database is busy; try again in a moment.")
+        return
+    try:
+        st.code(format_report(track_record(conn)), language=None)
+    except duckdb.CatalogException:
+        st.info("No picks graded yet.")
+    finally:
+        conn.close()
+    lessons = query_df("SELECT status, lesson_id, text FROM lessons WHERE NOT is_synthetic"
+                       " ORDER BY (status = 'confirmed') DESC, created_at")
+    if not lessons.empty:
+        st.caption("Lessons: the 'confirmed' ones are active and are read by the agents before the next "
+                   "week. Veto one with `python -m model.memory reject <lesson_id>`.")
+        st.dataframe(lessons, width="stretch", hide_index=True)
+
+
 @st.cache_resource
 def migrate_db() -> None:
     """Bring an older database up to the current schema (new columns) before the app reads it."""
@@ -193,9 +270,11 @@ def main() -> None:
             "the guardrail checks the recorded tool calls live."
         )
     st.caption(DISCLAIMER)
-    ask_tab, report_tab = st.tabs(["Ask the agents", "Weekly report"])
+    ask_tab, predict_tab, report_tab = st.tabs(["Ask the agents", "Predictions", "Weekly report"])
     with report_tab:
         weekly_report()
+    with predict_tab:
+        predictions_tab()
     with ask_tab:
         ask_tab_body()
 

@@ -1,6 +1,6 @@
 name: Refresh data
 
-# Rebuilds the reproducible data from nflverse, collects what cannot be rebuilt (news stories and
+# Rebuilds the reproducible data from nflverse, collects what cannot be rebuilt (news stories, Kalshi and Polymarket prices and
 # pre-kickoff slate snapshots) and commits it to collected/. Locally: git pull, then
 #   python -m data.collect import --db var/nfl.duckdb
 # Times are UTC (US Eastern is UTC-5 from November to the end of the season):
@@ -36,7 +36,7 @@ jobs:
       - run: pip install -e .
       - name: Load previously collected news and snapshots
         run: python -m data.collect import --db var/ci.duckdb
-      - name: Refresh (nflverse, injuries, news, snapshot)
+      - name: Refresh (nflverse, injuries, news, odds, Kalshi, Polymarket, snapshot)
         id: refresh
         continue-on-error: true
         env:
