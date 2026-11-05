@@ -20,7 +20,8 @@ the container needs ANTHROPIC_API_KEY in .env); prediction-markets idea written 
 (`docs/IDEAS-prediction-markets.md`).
 
 **Still to do, in order**
-1. **Teammates:** fresh-clone test of the README steps; Docker on another machine; slides and write-up;
+1. **Teammates:** fresh-clone test and Docker build DONE on Windows by Jacob (2026-11-02; a Mac/Linux run is
+   optional); still open: slides and write-up;
    rehearsal and a screen-recorded backup video; README accuracy review; the 45-minute contract review
    (or formally drop it).
 2. **About 22 Nov:** the slate report passes 50 graded games, so read the first verdict (does the market
@@ -30,8 +31,11 @@ the container needs ANTHROPIC_API_KEY in .env); prediction-markets idea written 
 4. **23-25 Nov:** freeze work only (rehearsal on the recorded run, backup video, bug fixes). No new
    features after the 25th.
 5. **Optional:** split NOTES.md into recent plus archive (left as is on 2026-11-01).
-6. **Post-demo (parked):** spreads and totals, prediction markets, tier calibration, model improvements,
-   memory tool.
+6. **Done 2026-11-02/03 (requested after the freeze plan):** Kalshi and Polymarket as agent tools (`exchanges` server);
+   the weekly pick cycle (`agents.predictor`: every game, 1-10 confidence, graded, lessons read by the next week);
+   scheduled on GitHub Actions (`weekly-picks.yml`: Thursday early slate, Sunday the rest; dry run verified).
+   **Still to check:** the first scheduled run's commit (Thu 5 Nov) and the Sunday run (8 Nov); see NOTES.md.
+   **Post-demo (parked):** spreads and totals, tier calibration, model improvements.
 
 ---
 

@@ -4,7 +4,7 @@ import duckdb
 from claude_agent_sdk import ResultMessage
 
 from agents.decision_log import DecisionLog
-from agents.orchestrator import model_usage_json, token_counts
+from agents.orchestrator import model_usage_json
 
 
 def result(**fields) -> ResultMessage:
@@ -13,27 +13,10 @@ def result(**fields) -> ResultMessage:
     return ResultMessage(**{**base, **fields})
 
 
-def test_reads_session_usage_dict():
-    msg = result(usage={"input_tokens": 1200, "output_tokens": 340, "cache_read_input_tokens": 9000})
-    assert token_counts(msg) == (1200, 340)
-
-
-def test_falls_back_to_per_model_totals():
-    msg = result(usage={}, model_usage={
-        "a": {"inputTokens": 100, "outputTokens": 20},
-        "b": {"inputTokens": 50, "outputTokens": 5},
-    })
-    assert token_counts(msg) == (150, 25)
-
-
-def test_no_usage_reported_gives_zero():
-    assert token_counts(result()) == (0, 0)
-
-
 def test_model_usage_json_keeps_each_model():
     usage = {"claude-sonnet-5-5": {"inputTokens": 10, "costUSD": 0.02}}
-    assert json.loads(model_usage_json(result(model_usage=usage))) == usage
-    assert model_usage_json(result()) is None
+    assert json.loads(model_usage_json(result(model_usage=usage).model_usage)) == usage
+    assert model_usage_json(result().model_usage) is None
 
 
 def test_cost_and_model_usage_are_stored(tmp_path):

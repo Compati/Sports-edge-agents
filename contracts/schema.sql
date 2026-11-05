@@ -188,6 +188,10 @@ CREATE TABLE IF NOT EXISTS tool_calls (
     called_at        TIMESTAMP NOT NULL
 );
 
+-- Added after first release (token tracking): databases created earlier get these on the next init_schema.
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS input_tokens INTEGER;
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS output_tokens INTEGER;
+
 -- Bets the system flagged. run_id -> agent_runs, game_id -> games, model_version = the model that was running,
 -- trace_call_ids -> tool_calls.call_id.
 CREATE TABLE IF NOT EXISTS picks (
@@ -214,9 +218,6 @@ CREATE TABLE IF NOT EXISTS picks (
 -- Added after first release: databases created earlier get the column on the next init_schema.
 ALTER TABLE picks ADD COLUMN IF NOT EXISTS tier VARCHAR DEFAULT 'strong';
 
--- Token counts were added to agent_runs after first release; same migration pattern.
-ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS input_tokens INTEGER;
-ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS output_tokens INTEGER;
 -- Session cost from the SDK, and per-model usage as JSON: {model: {inputTokens, outputTokens, ...}}.
 ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS total_cost_usd DOUBLE;
 ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS model_usage VARCHAR;
@@ -232,7 +233,7 @@ CREATE TABLE IF NOT EXISTS pick_outcomes (
     graded_at               TIMESTAMP NOT NULL
 );
 
--- PARKED (memory tool is post-demo; nothing reads or writes this yet).
+-- Orchestrator memory (model/memory.py): lessons the eval job derives from graded predictions, or a human adds.
 -- Orchestrator memory: qualitative lessons only. Unconfirmed lessons are never recalled.
 CREATE TABLE IF NOT EXISTS lessons (
     lesson_id          VARCHAR PRIMARY KEY,
@@ -244,4 +245,86 @@ CREATE TABLE IF NOT EXISTS lessons (
     created_by_run_id  VARCHAR,
     confirmed_at       TIMESTAMP,
     is_synthetic       BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- ---------------------------------------------------------------- prediction markets (Kalshi, Polymarket)
+
+-- Append-only snapshots of exchange prices for a game's winner. Kept apart from `odds` on purpose: an
+-- exchange is not a sportsbook, and in `odds` it would count as a book in scan_slate (best price,
+-- n_books, no-vig consensus). One row = one side (home/away team to win) at one venue at one time.
+-- Prices are probabilities (0-1): a contract that pays 1 if the team wins. A row is only written when the
+-- bid, ask or last price changed since the previous snapshot. game_id -> games.
+CREATE TABLE IF NOT EXISTS exchange_quotes (
+    quote_id         VARCHAR PRIMARY KEY,
+    game_id          VARCHAR NOT NULL,
+    venue            VARCHAR NOT NULL CHECK (venue IN ('kalshi', 'polymarket')),
+    side             VARCHAR NOT NULL CHECK (side IN ('home', 'away')),
+    bid              DOUBLE,                 -- best bid for this side winning (NULL when the book is empty)
+    ask              DOUBLE,                 -- best ask
+    last             DOUBLE,                 -- last traded price
+    volume           DOUBLE,                 -- kalshi: contracts traded; polymarket: USD traded
+    liquidity        DOUBLE,                 -- polymarket only: USD resting in the order book
+    market_ref       VARCHAR,                -- kalshi market ticker / polymarket event slug
+    captured_at      TIMESTAMP NOT NULL,     -- when we fetched it (UTC)
+    is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- ---------------------------------------------------------------- game predictions + memory
+
+-- One winner prediction per game per weekly run. The agent chooses pick_side and confidence; the market
+-- baseline (what predict_slate computed from the books, else exchanges, else the model) is stored beside
+-- it, so grading can tell whether the agent's judgement beat the market. Every probability is copied by
+-- code from a logged predict_slate result and is for the HOME team. Append-only: a re-run adds rows and
+-- grading uses the latest one made before kickoff. (Named game_predictions: older databases still hold an
+-- unused `predictions` table.) run_id -> agent_runs, game_id -> games, trace_call_ids -> tool_calls.
+CREATE TABLE IF NOT EXISTS game_predictions (
+    prediction_id      VARCHAR PRIMARY KEY,
+    run_id             VARCHAR NOT NULL,
+    game_id            VARCHAR NOT NULL,
+    season             INTEGER NOT NULL,
+    week               INTEGER NOT NULL,
+    kickoff            TIMESTAMP,
+    pick_side          VARCHAR NOT NULL CHECK (pick_side IN ('home', 'away')),   -- the agent's pick
+    pick_team          VARCHAR NOT NULL,
+    confidence         INTEGER NOT NULL CHECK (confidence BETWEEN 1 AND 10),     -- the agent's, for pick_side
+    market_side        VARCHAR NOT NULL CHECK (market_side IN ('home', 'away')), -- the baseline's favourite
+    base_confidence    INTEGER NOT NULL CHECK (base_confidence BETWEEN 1 AND 10),-- the baseline's level
+    basis              VARCHAR NOT NULL,       -- books | exchange | model
+    market_home_p      DOUBLE NOT NULL,        -- baseline home win probability
+    book_home_p        DOUBLE,                 -- sportsbook no-vig consensus
+    exchange_home_p    DOUBLE,                 -- mean of the usable exchange quotes
+    kalshi_home_p      DOUBLE,
+    polymarket_home_p  DOUBLE,
+    model_home_p       DOUBLE,                 -- raw model: a second opinion
+    n_books            INTEGER NOT NULL DEFAULT 0,
+    flags              JSON,                   -- exchange_disagrees, thin_market, toss_up, ...
+    factors            JSON,                   -- the data points the agent says it used (books, kalshi, lessons, ...)
+    reasoning          VARCHAR NOT NULL,
+    context_doc_ids    JSON,
+    trace_call_ids     JSON NOT NULL,
+    source             VARCHAR NOT NULL DEFAULT 'agent' CHECK (source IN ('agent', 'baseline')),
+    model_version      VARCHAR NOT NULL,
+    created_at         TIMESTAMP NOT NULL,
+    is_synthetic       BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- Filled by model/prediction_grading.py once the game is final. prediction_id -> game_predictions.
+-- correct / market_correct: the agent's pick and the baseline's pick (NULL on a tie).
+-- points: +confidence for a right pick, -confidence for a wrong one (a tie is 0).
+-- brier_agent scores the agent's confidence read as a probability (model/confidence.expected_hit_rate);
+-- the other brier_* score each source's home probability against the same result.
+CREATE TABLE IF NOT EXISTS game_prediction_outcomes (
+    prediction_id    VARCHAR PRIMARY KEY,
+    actual           VARCHAR NOT NULL CHECK (actual IN ('home', 'away', 'tie')),
+    correct          BOOLEAN,
+    market_correct   BOOLEAN,
+    points           INTEGER NOT NULL,
+    home_score       INTEGER NOT NULL,
+    away_score       INTEGER NOT NULL,
+    brier_agent      DOUBLE NOT NULL,
+    brier_market     DOUBLE NOT NULL,
+    brier_book       DOUBLE,
+    brier_exchange   DOUBLE,
+    brier_model      DOUBLE,
+    graded_at        TIMESTAMP NOT NULL
 );

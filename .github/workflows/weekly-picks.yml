@@ -1,0 +1,102 @@
+name: Weekly picks
+
+# Runs the multi-agent game picker (agents/predictor.py) twice a week, with no computer of yours involved:
+#   Thursday midday ET        the EARLY slate: games before Sunday's inactives (Thu night, any Fri/Sat game,
+#                             and an early international Sunday game)
+#   Sunday just after inactives  every game still unpicked (the 1 p.m., late and Sunday/Monday night games)
+# Each run only picks games that have not kicked off and have no pre-kickoff pick yet, so a late start, a
+# backup run or a rerun never double-picks; it just does less. Each run also brings in results and prices,
+# grades the previous picks and rewrites the lessons the agents read, then commits what cannot be rebuilt
+# (the picks, prices, news, snapshots) to collected/. Locally: git pull, then
+#   python -m data.collect import --db var/nfl.duckdb
+#
+# To test the workflow without using up the picks, run it by hand with "Dry run" ticked: it does the full
+# refresh and picks the games on the CI database, but commits nothing, so the scheduled runs still pick
+# those games. The picks and the log are uploaded as the run's artifact "dry-run".
+#
+# Times are UTC and assume US Eastern Standard Time (UTC-5, November to the start of the next season's
+# daylight time). After the clocks change back in March, and before the next season, check them: in daylight
+# time ET is UTC-4, so these runs would land an hour closer to kickoff.
+#   Thu 17:00 = 12:00 ET (backup 19:30),  Sun 16:45 = 11:45 ET (inactives are out about 11:30; backup 17:20).
+# GitHub can start scheduled runs hours late; the backups and the skip-if-picked rule cover that.
+#
+# Needs repository secrets: ANTHROPIC_API_KEY (the agents; each run costs about a dollar of API credit)
+# and ODDS_API_KEY (Settings, Secrets and variables, Actions).
+on:
+  schedule:
+    - cron: "0 17 * * 4"
+    - cron: "30 19 * * 4"
+    - cron: "45 16 * * 0"
+    - cron: "20 17 * * 0"
+  workflow_dispatch:
+    inputs:
+      slate:
+        description: "early = games before Sunday's inactives, all = every game still unpicked"
+        type: choice
+        options: [all, early]
+        default: all
+      dry_run:
+        description: "Dry run: do everything but do not commit. The picks stay out of collected/, so the scheduled runs still pick those games; download the result from the run's artifacts"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Shares a group with refresh.yml so the two never write collected/ at the same time.
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  picks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Load previously collected data (news, prices, snapshots, earlier picks)
+        run: python -m data.collect import --db var/ci.duckdb
+      - name: Refresh, grade last picks, write lessons, pick the games
+        id: picks
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          SLATE: ${{ inputs.slate || ((github.event.schedule == '0 17 * * 4' || github.event.schedule == '30 19 * * 4') && 'early' || 'all') }}
+        shell: bash
+        run: python -m agents.predictor --db var/ci.duckdb --from-season 2018 --slate "$SLATE" 2>&1 | tee picks.log
+      - name: Export collected data
+        run: python -m data.collect export --db var/ci.duckdb
+      - name: Upload the dry-run result (nothing is committed)
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run
+          path: |
+            picks.log
+            collected/game_predictions.csv
+      - name: Commit collected data
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add collected
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Weekly picks data $(date -u +%Y-%m-%dT%H:%MZ)"
+            for attempt in 1 2 3; do
+              git pull --rebase && git push && break
+              echo "push failed, retrying ($attempt)"; sleep 10
+            done
+          fi
+      - name: Fail the run if the picker failed
+        if: steps.picks.outcome == 'failure'
+        run: |
+          echo "The picker failed; see the 'Refresh, grade last picks' step above." >&2
+          exit 1

@@ -46,8 +46,32 @@ def test_tool_calls_attributed_to_agent(tmp_path):
 def test_subagents_only_get_their_own_servers():
     from agents.orchestrator import ORCHESTRATOR_TOOLS, SUBAGENTS
 
-    assert set(SUBAGENTS) == {"market_analyst", "model_analyst", "stats_analyst", "context_analyst"}
+    assert set(SUBAGENTS) == {"market_analyst", "exchange_analyst", "model_analyst", "stats_analyst",
+                          "context_analyst"}
     assert SUBAGENTS["context_analyst"].tools == ["mcp__context__*"]
     assert not any("odds" in t or "context" in t for t in ORCHESTRATOR_TOOLS)
+    assert SUBAGENTS["exchange_analyst"].tools == ["mcp__exchanges__*"]
     assert SUBAGENTS["stats_analyst"].tools == ["mcp__stats__*"]
     assert SUBAGENTS["model_analyst"].tools == ["mcp__model__*"]
+
+
+def test_token_usage_reads_the_result_usage_dict():
+    from agents.orchestrator import token_usage
+
+    assert token_usage({"input_tokens": 120, "output_tokens": 30, "cache_read_input_tokens": 5}) == (120, 30)
+    assert token_usage(None) == (None, None)
+    per_model = {
+        "a": {"inputTokens": 10, "outputTokens": 4, "cacheReadInputTokens": 100, "cacheCreationInputTokens": 20},
+        "b": {"inputTokens": 1, "outputTokens": 2, "cacheReadInputTokens": 0, "cacheCreationInputTokens": 0},
+    }
+    assert token_usage({"input_tokens": 1, "output_tokens": 1}, per_model) == (131, 6)
+    assert token_usage({}) == (None, None)
+
+
+def test_finish_run_stores_tokens(tmp_path):
+    db = str(tmp_path / "t.duckdb")
+    log = DecisionLog(db)
+    run_id = log.start_run("q?")
+    log.finish_run(run_id, "ok", "answer", 120, 30)
+    conn = connect(db)
+    assert conn.execute("SELECT input_tokens, output_tokens FROM agent_runs").fetchall() == [(120, 30)]

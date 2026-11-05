@@ -21,6 +21,67 @@ Ask *"Which upcoming games have the best moneyline value?"* and the orchestrator
 
 An empty answer ("no value this week") is a valid result and is common.
 
+### Kalshi and Polymarket tools
+
+Two prediction markets list a contract per team that pays 1 if the team wins, so a price is a probability
+with no sportsbook vig. The `exchanges` MCP server gives the agents that second view: `get_kalshi_market`,
+`get_polymarket_market` (each game's bid, ask and normalized home probability, with volume or liquidity) and
+`compare_exchanges_to_books` (both venues next to the sportsbook consensus, with a flag when they differ by 5+
+points). A new `exchange_analyst` sub-agent reads them for the orchestrator. A quote from a wide, empty or thin
+book comes back `usable: false`, and a game the venue has not listed yet comes back null. Prices are ingested
+into their own `exchange_quotes` table by `data.kalshi` and `data.polymarket` (steps of `data.refresh`), never
+into `odds`, so an exchange never counts as a sportsbook in `scan_slate`, the tiers or any pick. The agents
+weigh the exchanges themselves; nothing blends them in.
+
+### The weekly pick cycle (every game, graded, learned from)
+
+It runs on a schedule (below), or by hand with `python -m agents.predictor` (one week at a time;
+`--season 2026 --weeks 9` picks a specific one, `--slate early` only the games before Sunday's inactives). Each
+run only picks games that have not kicked off and have no pre-kickoff pick yet. Each run:
+
+1. **Refreshes** results, sportsbook / Kalshi / Polymarket prices, **grades last week's picks** and **writes
+   lessons** from the record (the `data.refresh` steps `nflverse`, `odds`, `kalshi`, `polymarket`,
+   `grade_predictions`, `lessons`; `--no-refresh` skips them).
+2. **Picks every game** with the full multi-agent team. The orchestrator reads the market baseline for each
+   game (`predict_slate`: favourite, sportsbook-based probability, a baseline confidence and a cap on what the
+   evidence supports), then **reviews**: active lessons, the track record and its own graded misses with the
+   reasoning it wrote (`memory` server). Specialists read injuries, rest, sportsbooks and the exchanges. It
+   returns a winner, a **1-10 confidence** and the factors it used for each game, plus a written review of what
+   it is changing because of last week.
+3. **Stores** the picks. Code copies every number from the logged tool results, keeps the market baseline pick
+   beside the agent's, and gives any skipped game the baseline pick, so no game is left out.
+
+Confidence: level L means a win probability of 50+5(L-1) to 50+5L % (1 is a coin flip, 5 about 72%, 9 about
+92%). The agent sets it, bounded by what the evidence allows (no market: at most 2; fewer than 3 sources: at
+most 5). A pick against the market, or a confidence different from the baseline, must state its factors.
+
+**Scheduled runs (GitHub Actions, no computer of yours involved).** `.github/workflows/weekly-picks.yml` runs:
+
+| When (US Eastern, Nov-Jan) | Picks |
+| --- | --- |
+| Thursday 12:00 (backup 14:30) | the early slate: Thursday night, any Friday/Saturday game, and an early international Sunday game |
+| Sunday 11:45 (backup 12:20) | every game still unpicked: the 1 p.m., late and Sunday/Monday night games, after inactives are out |
+
+Each run first imports `collected/`, brings in results, injuries, news and prices, grades the previous picks and
+rewrites the lessons, then picks, and commits the picks, prices and news back to `collected/` (private repo).
+A backup or late run only picks what is still unpicked, so nothing is picked twice. Setup, once: add the
+repository secrets `ANTHROPIC_API_KEY` and `ODDS_API_KEY` (Settings, Secrets and variables, Actions); each run costs
+about a dollar of API credit. Times are UTC in the file and assume Eastern Standard Time: check them when the clocks
+change. To see the picks locally: `git pull`, then `python -m data.collect import --db var/nfl.duckdb`. A lesson you
+veto (`python -m model.memory reject <id>`) is recorded in `lessons_vetoed.txt`: commit it so the scheduled runs
+honour it. To test it without using up the picks: Actions, Weekly picks, Run workflow, with **Dry run** ticked. It does
+the full refresh and picks the games but commits nothing (so the scheduled runs still pick them) and uploads the
+picks and log as the run's `dry-run` artifact. Without Dry run, a manual run is a real run.
+
+**Grading and learning.** After kickoff, a pick scores +confidence if right and -confidence if wrong (a tie is 0),
+and its confidence is read as a probability for a Brier score, next to the market baseline's own pick and
+each source's probability. `model.memory` then reports hit rate and points per week, hit rate against what the
+confidence implied per level, the agent against the market baseline, picks against the market, and which source
+(books, exchanges, model) was closer. Clear gaps with enough games (8, or 5 for picks against the market) become
+lessons ("high-confidence picks were overconfident: 55% vs 80% implied") that are active immediately and are
+read by the next week's run; a lesson is withdrawn if the evidence fades, and `python -m model.memory reject
+<id>` vetoes one for good. The app's **Predictions** tab shows the week's picks, the report card and the lessons.
+
 ### Confidence tiers
 
 | Tier | Rule |
@@ -52,7 +113,7 @@ Tiers are computed in code (`contracts/tiers.py`). The agent may lower a tier bu
 ```
 
 - **Claude Agent SDK** orchestrator with sub-agents defined in `agents/orchestrator.py`. Each sub-agent sees only its own MCP server.
-- **Four MCP servers** (`mcp_servers/`): stats, odds, model, context. Numbers come from tools, never from a vector index. Injury reports and news are text in the context server.
+- **Six MCP servers** (`mcp_servers/`): stats, odds, exchanges (Kalshi, Polymarket), model (also `predict_slate`), context, memory. Numbers come from tools, never from a vector index. Injury reports and news are text in the context server.
 - **Decision log** (`agents/decision_log.py`): every tool call is stored with the agent that made it, its arguments and its result.
 - **Guardrail** (`agents/guardrail.py`, `agents/picks.py`): every pick number must match a successful tool result; failed calls, invented doc ids and upgraded tiers are rejected. Rejections show up in the answer's caveats.
 
@@ -62,6 +123,8 @@ Tiers are computed in code (`contracts/tiers.py`). The agent may lower a tier bu
 | --- | --- |
 | nflverse | Games, results, injuries, historical closing lines (rebuilt on every refresh) |
 | The Odds API | Live multi-book moneylines (1 credit per refresh, free tier 500/month) |
+| Kalshi | Game-winner contract prices (public API, no key). A tool for the agents, never a bet |
+| Polymarket | Game-winner market prices (public Gamma API, no key). Same use. Far-dated books are empty and ignored |
 | News RSS | Context documents |
 
 nflverse lags: games just played can still show as unplayed. `scan_slate` ignores nflverse quotes whenever live books quote the game, and the agents flag the lag.
@@ -127,15 +190,16 @@ pytest && ruff check .
 - `python -m model.gap_analysis --db var/nfl.duckdb`: walk-forward model vs market, gap buckets, shrinkage sweep (the backtest itself is `model/backtest.py`, also served by the model server's `backtest` tool).
 - `python -m model.grading`: grades picks once games are final (win/loss, profit units, closing-line value).
 - `python -m model.slate_report`: weekly report of pre-kickoff snapshots, with picks broken out by tier. A verdict needs 50 graded games.
+- `python -m model.prediction_grading` then `python -m model.memory report`: grade the weekly picks and read the report card.
 
 ## Layout
 
 | Dir | Contents |
 | --- | --- |
 | `contracts/` | Pydantic models, tool signatures, tiers, `schema.sql` |
-| `data/` | DuckDB access, ingest (nflverse, odds API, news, injuries), refresh, collect |
+| `data/` | DuckDB access, ingest (nflverse, odds API, Kalshi, Polymarket, news, injuries), refresh, collect |
 | `mcp_servers/` | `stats`, `odds`, `model`, `context` servers (named so they never shadow the `mcp` SDK) |
-| `model/` | Elo, logistic regression, anchor, backtest, grading, slate report |
+| `model/` | Elo, logistic regression, anchor, consensus (books + exchanges), backtest, grading, slate report, prediction grading, memory |
 | `agents/` | Orchestrator, sub-agents, decision log, guardrail, picks, demo replay |
 | `app/` | Streamlit UI |
 | `demo/` | Recorded run for demo mode |
@@ -148,6 +212,12 @@ See [PLAN.md](PLAN.md) for what is left, [NOTES.md](NOTES.md) for the dated log 
 
 - The model does not beat the market; picks come from line shopping only.
 - Moneyline only. Spreads and totals are not wired to live books.
+- Kalshi and Polymarket list a game about a week ahead (Polymarket's earlier books are empty). Picks for a
+  week that has no market yet rest on the model alone with confidence capped at 2, so pick each week as it
+  starts. A tie is not scored as a hit or a miss (Kalshi settles it at 50 cents).
+- Nothing yet shows that the exchanges beat the sportsbooks. The memory report compares their Brier scores
+  once picks are graded, and a lesson says so when the gap is clear.
+- Picks live in the local database (they are not collected in CI), so the grading and lesson steps need a local run (`agents.predictor` does it).
 - Tiers are uncalibrated and the sample is small.
 - Docker is verified for demo mode and the report tab. "Run agents" in the container needs `ANTHROPIC_API_KEY` in `.env` (the container has no Claude Code login).
 
