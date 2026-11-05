@@ -214,6 +214,13 @@ CREATE TABLE IF NOT EXISTS picks (
 -- Added after first release: databases created earlier get the column on the next init_schema.
 ALTER TABLE picks ADD COLUMN IF NOT EXISTS tier VARCHAR DEFAULT 'strong';
 
+-- Token counts were added to agent_runs after first release; same migration pattern.
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS input_tokens INTEGER;
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS output_tokens INTEGER;
+-- Session cost from the SDK, and per-model usage as JSON: {model: {inputTokens, outputTokens, ...}}.
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS total_cost_usd DOUBLE;
+ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS model_usage VARCHAR;
+
 -- Filled by the grading job after the game. pick_id -> picks.
 CREATE TABLE IF NOT EXISTS pick_outcomes (
     pick_id                 VARCHAR PRIMARY KEY,

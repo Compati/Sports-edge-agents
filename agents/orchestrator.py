@@ -8,6 +8,7 @@ Run:  python -m agents.orchestrator "Which Week 18 games have the best moneyline
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import sys
 from typing import Any
@@ -122,6 +123,22 @@ def mcp_config(db_path: str | None) -> dict[str, Any]:
     }
 
 
+def model_usage_json(msg: ResultMessage) -> str | None:
+    """Per-model usage (tokens, cache, cost) for the run, as JSON. None when the SDK reported none."""
+    return json.dumps(msg.model_usage, default=str) if msg.model_usage else None
+
+
+def token_counts(msg: ResultMessage) -> tuple[int, int]:
+    """Input and output tokens for the whole session. The SDK passes usage as plain dicts:
+    snake_case in `usage`, camelCase per model in `model_usage`. Falls back to the per-model sums."""
+    usage = msg.usage or {}
+    if usage.get("input_tokens") is not None or usage.get("output_tokens") is not None:
+        return int(usage.get("input_tokens") or 0), int(usage.get("output_tokens") or 0)
+    per_model = list((msg.model_usage or {}).values())
+    return (sum(int(m.get("inputTokens", 0)) for m in per_model),
+            sum(int(m.get("outputTokens", 0)) for m in per_model))
+
+
 async def run(
     question: str, db_path: str | None = None, max_turns: int = 20
 ) -> OrchestratorAnswer:
@@ -166,23 +183,23 @@ async def run(
     )
     draft, text, status = None, "", "error"
     input_tokens, output_tokens = 0, 0
+    total_cost_usd, usage_json = None, None
     try:
         async for msg in query(prompt=question, options=options):
             if isinstance(msg, AssistantMessage):
                 text = "".join(b.text for b in msg.content if isinstance(b, TextBlock)) or text
-                if hasattr(msg, "usage") and msg.usage:
-                    input_tokens += msg.usage.input_tokens
-                    output_tokens += msg.usage.output_tokens
             elif isinstance(msg, ResultMessage):
                 status = "error" if msg.is_error else "ok"
                 text = msg.result or text
                 if msg.structured_output is not None:
                     draft = DraftAnswer.model_validate(msg.structured_output)
-                if hasattr(msg, "usage") and msg.usage:
-                    input_tokens += msg.usage.input_tokens
-                    output_tokens += msg.usage.output_tokens
+                # Session totals come once, on the result; summing per-message usage would double count.
+                input_tokens, output_tokens = token_counts(msg)
+                total_cost_usd = msg.total_cost_usd
+                usage_json = model_usage_json(msg)
     finally:
-        log.finish_run(run_id, status, text, input_tokens or None, output_tokens or None)
+        log.finish_run(run_id, status, text, input_tokens or None, output_tokens or None,
+                       total_cost_usd, usage_json)
     if draft is None:
         return OrchestratorAnswer(
             run_id=run_id, question=question, summary=text or "No answer produced.",
