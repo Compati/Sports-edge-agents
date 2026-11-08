@@ -25,6 +25,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betmgm:moneyline:away:20261108T173633,2026_09_ARI_SEA,betmgm,moneyline,away,,333,2026-11-08 17:36:33,false,odds_api,false
 2026_09_ARI_SEA:betmgm:moneyline:away:20261108T183831,2026_09_ARI_SEA,betmgm,moneyline,away,,333,2026-11-08 18:38:31,false,odds_api,false
 2026_09_ARI_SEA:betmgm:moneyline:away:20261108T204733,2026_09_ARI_SEA,betmgm,moneyline,away,,333,2026-11-08 20:47:33,false,odds_api,false
+2026_09_ARI_SEA:betmgm:moneyline:away:20261108T211532,2026_09_ARI_SEA,betmgm,moneyline,away,,340,2026-11-08 21:15:32,false,odds_api,false
 2026_09_ARI_SEA:betmgm:moneyline:home:20261102T013509,2026_09_ARI_SEA,betmgm,moneyline,home,,-700,2026-11-02 01:35:09,false,odds_api,false
 2026_09_ARI_SEA:betmgm:moneyline:home:20261105T223535,2026_09_ARI_SEA,betmgm,moneyline,home,,-425,2026-11-05 22:35:35,false,odds_api,false
 2026_09_ARI_SEA:betmgm:moneyline:home:20261106T002841,2026_09_ARI_SEA,betmgm,moneyline,home,,-425,2026-11-06 00:28:41,false,odds_api,false
@@ -33,6 +34,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betmgm:moneyline:home:20261108T173633,2026_09_ARI_SEA,betmgm,moneyline,home,,-425,2026-11-08 17:36:33,false,odds_api,false
 2026_09_ARI_SEA:betmgm:moneyline:home:20261108T183831,2026_09_ARI_SEA,betmgm,moneyline,home,,-425,2026-11-08 18:38:31,false,odds_api,false
 2026_09_ARI_SEA:betmgm:moneyline:home:20261108T204733,2026_09_ARI_SEA,betmgm,moneyline,home,,-425,2026-11-08 20:47:33,false,odds_api,false
+2026_09_ARI_SEA:betmgm:moneyline:home:20261108T211532,2026_09_ARI_SEA,betmgm,moneyline,home,,-450,2026-11-08 21:15:32,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:away:20261105T223559,2026_09_ARI_SEA,betonlineag,moneyline,away,,310,2026-11-05 22:35:59,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:away:20261106T002905,2026_09_ARI_SEA,betonlineag,moneyline,away,,310,2026-11-06 00:29:05,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:away:20261106T025806,2026_09_ARI_SEA,betonlineag,moneyline,away,,310,2026-11-06 02:58:06,false,odds_api,false
@@ -40,6 +42,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betonlineag:moneyline:away:20261108T173729,2026_09_ARI_SEA,betonlineag,moneyline,away,,316,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:away:20261108T183907,2026_09_ARI_SEA,betonlineag,moneyline,away,,316,2026-11-08 18:39:07,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:away:20261108T204732,2026_09_ARI_SEA,betonlineag,moneyline,away,,318,2026-11-08 20:47:32,false,odds_api,false
+2026_09_ARI_SEA:betonlineag:moneyline:away:20261108T211549,2026_09_ARI_SEA,betonlineag,moneyline,away,,350,2026-11-08 21:15:49,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:home:20261105T223559,2026_09_ARI_SEA,betonlineag,moneyline,home,,-390,2026-11-05 22:35:59,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:home:20261106T002905,2026_09_ARI_SEA,betonlineag,moneyline,home,,-390,2026-11-06 00:29:05,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:home:20261106T025806,2026_09_ARI_SEA,betonlineag,moneyline,home,,-390,2026-11-06 02:58:06,false,odds_api,false
@@ -47,6 +50,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betonlineag:moneyline:home:20261108T173729,2026_09_ARI_SEA,betonlineag,moneyline,home,,-400,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:home:20261108T183907,2026_09_ARI_SEA,betonlineag,moneyline,home,,-400,2026-11-08 18:39:07,false,odds_api,false
 2026_09_ARI_SEA:betonlineag:moneyline:home:20261108T204732,2026_09_ARI_SEA,betonlineag,moneyline,home,,-402,2026-11-08 20:47:32,false,odds_api,false
+2026_09_ARI_SEA:betonlineag:moneyline:home:20261108T211549,2026_09_ARI_SEA,betonlineag,moneyline,home,,-450,2026-11-08 21:15:49,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:away:20261102T013533,2026_09_ARI_SEA,betrivers,moneyline,away,,525,2026-11-02 01:35:33,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:away:20261105T223515,2026_09_ARI_SEA,betrivers,moneyline,away,,330,2026-11-05 22:35:15,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:away:20261106T002821,2026_09_ARI_SEA,betrivers,moneyline,away,,330,2026-11-06 00:28:21,false,odds_api,false
@@ -55,6 +59,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betrivers:moneyline:away:20261108T173729,2026_09_ARI_SEA,betrivers,moneyline,away,,325,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:away:20261108T183831,2026_09_ARI_SEA,betrivers,moneyline,away,,325,2026-11-08 18:38:31,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:away:20261108T204732,2026_09_ARI_SEA,betrivers,moneyline,away,,325,2026-11-08 20:47:32,false,odds_api,false
+2026_09_ARI_SEA:betrivers:moneyline:away:20261108T211533,2026_09_ARI_SEA,betrivers,moneyline,away,,340,2026-11-08 21:15:33,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:home:20261102T013533,2026_09_ARI_SEA,betrivers,moneyline,home,,-770,2026-11-02 01:35:33,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:home:20261105T223515,2026_09_ARI_SEA,betrivers,moneyline,home,,-435,2026-11-05 22:35:15,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:home:20261106T002821,2026_09_ARI_SEA,betrivers,moneyline,home,,-435,2026-11-06 00:28:21,false,odds_api,false
@@ -63,6 +68,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betrivers:moneyline:home:20261108T173729,2026_09_ARI_SEA,betrivers,moneyline,home,,-435,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:home:20261108T183831,2026_09_ARI_SEA,betrivers,moneyline,home,,-435,2026-11-08 18:38:31,false,odds_api,false
 2026_09_ARI_SEA:betrivers:moneyline:home:20261108T204732,2026_09_ARI_SEA,betrivers,moneyline,home,,-435,2026-11-08 20:47:32,false,odds_api,false
+2026_09_ARI_SEA:betrivers:moneyline:home:20261108T211533,2026_09_ARI_SEA,betrivers,moneyline,home,,-455,2026-11-08 21:15:33,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:away:20261105T223512,2026_09_ARI_SEA,betus,moneyline,away,,312,2026-11-05 22:35:12,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:away:20261106T002907,2026_09_ARI_SEA,betus,moneyline,away,,312,2026-11-06 00:29:07,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:away:20261106T025830,2026_09_ARI_SEA,betus,moneyline,away,,312,2026-11-06 02:58:30,false,odds_api,false
@@ -70,6 +76,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betus:moneyline:away:20261108T173806,2026_09_ARI_SEA,betus,moneyline,away,,320,2026-11-08 17:38:06,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:away:20261108T183849,2026_09_ARI_SEA,betus,moneyline,away,,320,2026-11-08 18:38:49,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:away:20261108T204713,2026_09_ARI_SEA,betus,moneyline,away,,322,2026-11-08 20:47:13,false,odds_api,false
+2026_09_ARI_SEA:betus:moneyline:away:20261108T211609,2026_09_ARI_SEA,betus,moneyline,away,,355,2026-11-08 21:16:09,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:home:20261105T223512,2026_09_ARI_SEA,betus,moneyline,home,,-390,2026-11-05 22:35:12,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:home:20261106T002907,2026_09_ARI_SEA,betus,moneyline,home,,-390,2026-11-06 00:29:07,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:home:20261106T025830,2026_09_ARI_SEA,betus,moneyline,home,,-390,2026-11-06 02:58:30,false,odds_api,false
@@ -77,6 +84,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:betus:moneyline:home:20261108T173806,2026_09_ARI_SEA,betus,moneyline,home,,-400,2026-11-08 17:38:06,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:home:20261108T183849,2026_09_ARI_SEA,betus,moneyline,home,,-400,2026-11-08 18:38:49,false,odds_api,false
 2026_09_ARI_SEA:betus:moneyline:home:20261108T204713,2026_09_ARI_SEA,betus,moneyline,home,,-402,2026-11-08 20:47:13,false,odds_api,false
+2026_09_ARI_SEA:betus:moneyline:home:20261108T211609,2026_09_ARI_SEA,betus,moneyline,home,,-450,2026-11-08 21:16:09,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:away:20261105T223603,2026_09_ARI_SEA,bovada,moneyline,away,,315,2026-11-05 22:36:03,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:away:20261106T002825,2026_09_ARI_SEA,bovada,moneyline,away,,315,2026-11-06 00:28:25,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:away:20261106T025636,2026_09_ARI_SEA,bovada,moneyline,away,,315,2026-11-06 02:56:36,false,odds_api,false
@@ -84,6 +92,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:bovada:moneyline:away:20261108T173525,2026_09_ARI_SEA,bovada,moneyline,away,,315,2026-11-08 17:35:25,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:away:20261108T183628,2026_09_ARI_SEA,bovada,moneyline,away,,315,2026-11-08 18:36:28,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:away:20261108T204605,2026_09_ARI_SEA,bovada,moneyline,away,,320,2026-11-08 20:46:05,false,odds_api,false
+2026_09_ARI_SEA:bovada:moneyline:away:20261108T211613,2026_09_ARI_SEA,bovada,moneyline,away,,330,2026-11-08 21:16:13,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:home:20261105T223603,2026_09_ARI_SEA,bovada,moneyline,home,,-410,2026-11-05 22:36:03,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:home:20261106T002825,2026_09_ARI_SEA,bovada,moneyline,home,,-410,2026-11-06 00:28:25,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:home:20261106T025636,2026_09_ARI_SEA,bovada,moneyline,home,,-410,2026-11-06 02:56:36,false,odds_api,false
@@ -91,6 +100,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:bovada:moneyline:home:20261108T173525,2026_09_ARI_SEA,bovada,moneyline,home,,-410,2026-11-08 17:35:25,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:home:20261108T183628,2026_09_ARI_SEA,bovada,moneyline,home,,-410,2026-11-08 18:36:28,false,odds_api,false
 2026_09_ARI_SEA:bovada:moneyline:home:20261108T204605,2026_09_ARI_SEA,bovada,moneyline,home,,-420,2026-11-08 20:46:05,false,odds_api,false
+2026_09_ARI_SEA:bovada:moneyline:home:20261108T211613,2026_09_ARI_SEA,bovada,moneyline,home,,-430,2026-11-08 21:16:13,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:away:20261102T013250,2026_09_ARI_SEA,draftkings,moneyline,away,,525,2026-11-02 01:32:50,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:away:20261105T223558,2026_09_ARI_SEA,draftkings,moneyline,away,,350,2026-11-05 22:35:58,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:away:20261106T002907,2026_09_ARI_SEA,draftkings,moneyline,away,,350,2026-11-06 00:29:07,false,odds_api,false
@@ -99,6 +109,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:draftkings:moneyline:away:20261108T173729,2026_09_ARI_SEA,draftkings,moneyline,away,,340,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:away:20261108T183832,2026_09_ARI_SEA,draftkings,moneyline,away,,340,2026-11-08 18:38:32,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:away:20261108T204732,2026_09_ARI_SEA,draftkings,moneyline,away,,350,2026-11-08 20:47:32,false,odds_api,false
+2026_09_ARI_SEA:draftkings:moneyline:away:20261108T211533,2026_09_ARI_SEA,draftkings,moneyline,away,,350,2026-11-08 21:15:33,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:home:20261102T013250,2026_09_ARI_SEA,draftkings,moneyline,home,,-750,2026-11-02 01:32:50,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:home:20261105T223558,2026_09_ARI_SEA,draftkings,moneyline,home,,-455,2026-11-05 22:35:58,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:home:20261106T002907,2026_09_ARI_SEA,draftkings,moneyline,home,,-455,2026-11-06 00:29:07,false,odds_api,false
@@ -107,6 +118,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:draftkings:moneyline:home:20261108T173729,2026_09_ARI_SEA,draftkings,moneyline,home,,-440,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:home:20261108T183832,2026_09_ARI_SEA,draftkings,moneyline,home,,-440,2026-11-08 18:38:32,false,odds_api,false
 2026_09_ARI_SEA:draftkings:moneyline:home:20261108T204732,2026_09_ARI_SEA,draftkings,moneyline,home,,-455,2026-11-08 20:47:32,false,odds_api,false
+2026_09_ARI_SEA:draftkings:moneyline:home:20261108T211533,2026_09_ARI_SEA,draftkings,moneyline,home,,-455,2026-11-08 21:15:33,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:away:20261102T013556,2026_09_ARI_SEA,fanduel,moneyline,away,,500,2026-11-02 01:35:56,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:away:20261105T223558,2026_09_ARI_SEA,fanduel,moneyline,away,,350,2026-11-05 22:35:58,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:away:20261106T002909,2026_09_ARI_SEA,fanduel,moneyline,away,,350,2026-11-06 00:29:09,false,odds_api,false
@@ -115,6 +127,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:fanduel:moneyline:away:20261108T173729,2026_09_ARI_SEA,fanduel,moneyline,away,,350,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:away:20261108T183907,2026_09_ARI_SEA,fanduel,moneyline,away,,350,2026-11-08 18:39:07,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:away:20261108T204733,2026_09_ARI_SEA,fanduel,moneyline,away,,350,2026-11-08 20:47:33,false,odds_api,false
+2026_09_ARI_SEA:fanduel:moneyline:away:20261108T211549,2026_09_ARI_SEA,fanduel,moneyline,away,,350,2026-11-08 21:15:49,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:home:20261102T013556,2026_09_ARI_SEA,fanduel,moneyline,home,,-700,2026-11-02 01:35:56,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:home:20261105T223558,2026_09_ARI_SEA,fanduel,moneyline,home,,-450,2026-11-05 22:35:58,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:home:20261106T002909,2026_09_ARI_SEA,fanduel,moneyline,home,,-450,2026-11-06 00:29:09,false,odds_api,false
@@ -123,6 +136,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:fanduel:moneyline:home:20261108T173729,2026_09_ARI_SEA,fanduel,moneyline,home,,-450,2026-11-08 17:37:29,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:home:20261108T183907,2026_09_ARI_SEA,fanduel,moneyline,home,,-460,2026-11-08 18:39:07,false,odds_api,false
 2026_09_ARI_SEA:fanduel:moneyline:home:20261108T204733,2026_09_ARI_SEA,fanduel,moneyline,home,,-460,2026-11-08 20:47:33,false,odds_api,false
+2026_09_ARI_SEA:fanduel:moneyline:home:20261108T211549,2026_09_ARI_SEA,fanduel,moneyline,home,,-460,2026-11-08 21:15:49,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:away:20261105T223559,2026_09_ARI_SEA,lowvig,moneyline,away,,310,2026-11-05 22:35:59,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:away:20261106T002843,2026_09_ARI_SEA,lowvig,moneyline,away,,310,2026-11-06 00:28:43,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:away:20261106T025810,2026_09_ARI_SEA,lowvig,moneyline,away,,310,2026-11-06 02:58:10,false,odds_api,false
@@ -130,6 +144,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:lowvig:moneyline:away:20261108T173732,2026_09_ARI_SEA,lowvig,moneyline,away,,316,2026-11-08 17:37:32,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:away:20261108T183832,2026_09_ARI_SEA,lowvig,moneyline,away,,316,2026-11-08 18:38:32,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:away:20261108T204733,2026_09_ARI_SEA,lowvig,moneyline,away,,318,2026-11-08 20:47:33,false,odds_api,false
+2026_09_ARI_SEA:lowvig:moneyline:away:20261108T211515,2026_09_ARI_SEA,lowvig,moneyline,away,,350,2026-11-08 21:15:15,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:home:20261105T223559,2026_09_ARI_SEA,lowvig,moneyline,home,,-390,2026-11-05 22:35:59,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:home:20261106T002843,2026_09_ARI_SEA,lowvig,moneyline,home,,-390,2026-11-06 00:28:43,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:home:20261106T025810,2026_09_ARI_SEA,lowvig,moneyline,home,,-390,2026-11-06 02:58:10,false,odds_api,false
@@ -137,6 +152,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:lowvig:moneyline:home:20261108T173732,2026_09_ARI_SEA,lowvig,moneyline,home,,-400,2026-11-08 17:37:32,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:home:20261108T183832,2026_09_ARI_SEA,lowvig,moneyline,home,,-400,2026-11-08 18:38:32,false,odds_api,false
 2026_09_ARI_SEA:lowvig:moneyline:home:20261108T204733,2026_09_ARI_SEA,lowvig,moneyline,home,,-402,2026-11-08 20:47:33,false,odds_api,false
+2026_09_ARI_SEA:lowvig:moneyline:home:20261108T211515,2026_09_ARI_SEA,lowvig,moneyline,home,,-450,2026-11-08 21:15:15,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:away:20261105T223534,2026_09_ARI_SEA,mybookieag,moneyline,away,,324,2026-11-05 22:35:34,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:away:20261106T002756,2026_09_ARI_SEA,mybookieag,moneyline,away,,324,2026-11-06 00:27:56,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:away:20261106T025830,2026_09_ARI_SEA,mybookieag,moneyline,away,,324,2026-11-06 02:58:30,false,odds_api,false
@@ -144,6 +160,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:mybookieag:moneyline:away:20261108T173618,2026_09_ARI_SEA,mybookieag,moneyline,away,,343,2026-11-08 17:36:18,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:away:20261108T183736,2026_09_ARI_SEA,mybookieag,moneyline,away,,343,2026-11-08 18:37:36,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:away:20261108T204656,2026_09_ARI_SEA,mybookieag,moneyline,away,,315,2026-11-08 20:46:56,false,odds_api,false
+2026_09_ARI_SEA:mybookieag:moneyline:away:20261108T211422,2026_09_ARI_SEA,mybookieag,moneyline,away,,315,2026-11-08 21:14:22,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:home:20261105T223534,2026_09_ARI_SEA,mybookieag,moneyline,home,,-435,2026-11-05 22:35:34,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:home:20261106T002756,2026_09_ARI_SEA,mybookieag,moneyline,home,,-435,2026-11-06 00:27:56,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:home:20261106T025830,2026_09_ARI_SEA,mybookieag,moneyline,home,,-435,2026-11-06 02:58:30,false,odds_api,false
@@ -151,6 +168,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_ARI_SEA:mybookieag:moneyline:home:20261108T173618,2026_09_ARI_SEA,mybookieag,moneyline,home,,-436,2026-11-08 17:36:18,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:home:20261108T183736,2026_09_ARI_SEA,mybookieag,moneyline,home,,-436,2026-11-08 18:37:36,false,odds_api,false
 2026_09_ARI_SEA:mybookieag:moneyline:home:20261108T204656,2026_09_ARI_SEA,mybookieag,moneyline,home,,-398,2026-11-08 20:46:56,false,odds_api,false
+2026_09_ARI_SEA:mybookieag:moneyline:home:20261108T211422,2026_09_ARI_SEA,mybookieag,moneyline,home,,-398,2026-11-08 21:14:22,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:away:20261102T013509,2026_09_BUF_MIN,betmgm,moneyline,away,,-155,2026-11-02 01:35:09,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:away:20261105T223536,2026_09_BUF_MIN,betmgm,moneyline,away,,-175,2026-11-05 22:35:36,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:away:20261106T002841,2026_09_BUF_MIN,betmgm,moneyline,away,,-175,2026-11-06 00:28:41,false,odds_api,false
@@ -159,6 +177,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betmgm:moneyline:away:20261108T173633,2026_09_BUF_MIN,betmgm,moneyline,away,,-175,2026-11-08 17:36:33,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:away:20261108T183831,2026_09_BUF_MIN,betmgm,moneyline,away,,-175,2026-11-08 18:38:31,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:away:20261108T204733,2026_09_BUF_MIN,betmgm,moneyline,away,,-175,2026-11-08 20:47:33,false,odds_api,false
+2026_09_BUF_MIN:betmgm:moneyline:away:20261108T211532,2026_09_BUF_MIN,betmgm,moneyline,away,,-175,2026-11-08 21:15:32,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:home:20261102T013509,2026_09_BUF_MIN,betmgm,moneyline,home,,130,2026-11-02 01:35:09,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:home:20261105T223536,2026_09_BUF_MIN,betmgm,moneyline,home,,145,2026-11-05 22:35:36,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:home:20261106T002841,2026_09_BUF_MIN,betmgm,moneyline,home,,145,2026-11-06 00:28:41,false,odds_api,false
@@ -167,6 +186,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betmgm:moneyline:home:20261108T173633,2026_09_BUF_MIN,betmgm,moneyline,home,,145,2026-11-08 17:36:33,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:home:20261108T183831,2026_09_BUF_MIN,betmgm,moneyline,home,,145,2026-11-08 18:38:31,false,odds_api,false
 2026_09_BUF_MIN:betmgm:moneyline:home:20261108T204733,2026_09_BUF_MIN,betmgm,moneyline,home,,145,2026-11-08 20:47:33,false,odds_api,false
+2026_09_BUF_MIN:betmgm:moneyline:home:20261108T211532,2026_09_BUF_MIN,betmgm,moneyline,home,,145,2026-11-08 21:15:32,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:away:20261105T223559,2026_09_BUF_MIN,betonlineag,moneyline,away,,-168,2026-11-05 22:35:59,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:away:20261106T002905,2026_09_BUF_MIN,betonlineag,moneyline,away,,-168,2026-11-06 00:29:05,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:away:20261106T025806,2026_09_BUF_MIN,betonlineag,moneyline,away,,-168,2026-11-06 02:58:06,false,odds_api,false
@@ -174,6 +194,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betonlineag:moneyline:away:20261108T173729,2026_09_BUF_MIN,betonlineag,moneyline,away,,-176,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:away:20261108T183907,2026_09_BUF_MIN,betonlineag,moneyline,away,,-177,2026-11-08 18:39:07,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:away:20261108T204732,2026_09_BUF_MIN,betonlineag,moneyline,away,,-177,2026-11-08 20:47:32,false,odds_api,false
+2026_09_BUF_MIN:betonlineag:moneyline:away:20261108T211549,2026_09_BUF_MIN,betonlineag,moneyline,away,,-177,2026-11-08 21:15:49,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:home:20261105T223559,2026_09_BUF_MIN,betonlineag,moneyline,home,,148,2026-11-05 22:35:59,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:home:20261106T002905,2026_09_BUF_MIN,betonlineag,moneyline,home,,148,2026-11-06 00:29:05,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:home:20261106T025806,2026_09_BUF_MIN,betonlineag,moneyline,home,,148,2026-11-06 02:58:06,false,odds_api,false
@@ -181,6 +202,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betonlineag:moneyline:home:20261108T173729,2026_09_BUF_MIN,betonlineag,moneyline,home,,154,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:home:20261108T183907,2026_09_BUF_MIN,betonlineag,moneyline,home,,155,2026-11-08 18:39:07,false,odds_api,false
 2026_09_BUF_MIN:betonlineag:moneyline:home:20261108T204732,2026_09_BUF_MIN,betonlineag,moneyline,home,,155,2026-11-08 20:47:32,false,odds_api,false
+2026_09_BUF_MIN:betonlineag:moneyline:home:20261108T211549,2026_09_BUF_MIN,betonlineag,moneyline,home,,155,2026-11-08 21:15:49,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:away:20261102T013533,2026_09_BUF_MIN,betrivers,moneyline,away,,-148,2026-11-02 01:35:33,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:away:20261105T223515,2026_09_BUF_MIN,betrivers,moneyline,away,,-180,2026-11-05 22:35:15,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:away:20261106T002822,2026_09_BUF_MIN,betrivers,moneyline,away,,-180,2026-11-06 00:28:22,false,odds_api,false
@@ -189,6 +211,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betrivers:moneyline:away:20261108T173729,2026_09_BUF_MIN,betrivers,moneyline,away,,-180,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:away:20261108T183832,2026_09_BUF_MIN,betrivers,moneyline,away,,-180,2026-11-08 18:38:32,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:away:20261108T204732,2026_09_BUF_MIN,betrivers,moneyline,away,,-180,2026-11-08 20:47:32,false,odds_api,false
+2026_09_BUF_MIN:betrivers:moneyline:away:20261108T211533,2026_09_BUF_MIN,betrivers,moneyline,away,,-180,2026-11-08 21:15:33,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:home:20261102T013533,2026_09_BUF_MIN,betrivers,moneyline,home,,120,2026-11-02 01:35:33,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:home:20261105T223515,2026_09_BUF_MIN,betrivers,moneyline,home,,145,2026-11-05 22:35:15,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:home:20261106T002822,2026_09_BUF_MIN,betrivers,moneyline,home,,145,2026-11-06 00:28:22,false,odds_api,false
@@ -197,6 +220,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betrivers:moneyline:home:20261108T173729,2026_09_BUF_MIN,betrivers,moneyline,home,,145,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:home:20261108T183832,2026_09_BUF_MIN,betrivers,moneyline,home,,145,2026-11-08 18:38:32,false,odds_api,false
 2026_09_BUF_MIN:betrivers:moneyline:home:20261108T204732,2026_09_BUF_MIN,betrivers,moneyline,home,,145,2026-11-08 20:47:32,false,odds_api,false
+2026_09_BUF_MIN:betrivers:moneyline:home:20261108T211533,2026_09_BUF_MIN,betrivers,moneyline,home,,145,2026-11-08 21:15:33,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:away:20261105T223512,2026_09_BUF_MIN,betus,moneyline,away,,-170,2026-11-05 22:35:12,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:away:20261106T002907,2026_09_BUF_MIN,betus,moneyline,away,,-170,2026-11-06 00:29:07,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:away:20261106T025830,2026_09_BUF_MIN,betus,moneyline,away,,-170,2026-11-06 02:58:30,false,odds_api,false
@@ -204,6 +228,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betus:moneyline:away:20261108T173806,2026_09_BUF_MIN,betus,moneyline,away,,-175,2026-11-08 17:38:06,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:away:20261108T183849,2026_09_BUF_MIN,betus,moneyline,away,,-175,2026-11-08 18:38:49,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:away:20261108T204713,2026_09_BUF_MIN,betus,moneyline,away,,-175,2026-11-08 20:47:13,false,odds_api,false
+2026_09_BUF_MIN:betus:moneyline:away:20261108T211609,2026_09_BUF_MIN,betus,moneyline,away,,-175,2026-11-08 21:16:09,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:home:20261105T223512,2026_09_BUF_MIN,betus,moneyline,home,,146,2026-11-05 22:35:12,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:home:20261106T002907,2026_09_BUF_MIN,betus,moneyline,home,,146,2026-11-06 00:29:07,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:home:20261106T025830,2026_09_BUF_MIN,betus,moneyline,home,,146,2026-11-06 02:58:30,false,odds_api,false
@@ -211,6 +236,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:betus:moneyline:home:20261108T173806,2026_09_BUF_MIN,betus,moneyline,home,,150,2026-11-08 17:38:06,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:home:20261108T183849,2026_09_BUF_MIN,betus,moneyline,home,,150,2026-11-08 18:38:49,false,odds_api,false
 2026_09_BUF_MIN:betus:moneyline:home:20261108T204713,2026_09_BUF_MIN,betus,moneyline,home,,150,2026-11-08 20:47:13,false,odds_api,false
+2026_09_BUF_MIN:betus:moneyline:home:20261108T211609,2026_09_BUF_MIN,betus,moneyline,home,,150,2026-11-08 21:16:09,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:away:20261105T223603,2026_09_BUF_MIN,bovada,moneyline,away,,-173,2026-11-05 22:36:03,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:away:20261106T002825,2026_09_BUF_MIN,bovada,moneyline,away,,-173,2026-11-06 00:28:25,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:away:20261106T025636,2026_09_BUF_MIN,bovada,moneyline,away,,-173,2026-11-06 02:56:36,false,odds_api,false
@@ -218,6 +244,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:bovada:moneyline:away:20261108T173525,2026_09_BUF_MIN,bovada,moneyline,away,,-175,2026-11-08 17:35:25,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:away:20261108T183628,2026_09_BUF_MIN,bovada,moneyline,away,,-175,2026-11-08 18:36:28,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:away:20261108T204605,2026_09_BUF_MIN,bovada,moneyline,away,,-175,2026-11-08 20:46:05,false,odds_api,false
+2026_09_BUF_MIN:bovada:moneyline:away:20261108T211613,2026_09_BUF_MIN,bovada,moneyline,away,,-175,2026-11-08 21:16:13,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:home:20261105T223603,2026_09_BUF_MIN,bovada,moneyline,home,,148,2026-11-05 22:36:03,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:home:20261106T002825,2026_09_BUF_MIN,bovada,moneyline,home,,148,2026-11-06 00:28:25,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:home:20261106T025636,2026_09_BUF_MIN,bovada,moneyline,home,,148,2026-11-06 02:56:36,false,odds_api,false
@@ -225,6 +252,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:bovada:moneyline:home:20261108T173525,2026_09_BUF_MIN,bovada,moneyline,home,,150,2026-11-08 17:35:25,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:home:20261108T183628,2026_09_BUF_MIN,bovada,moneyline,home,,150,2026-11-08 18:36:28,false,odds_api,false
 2026_09_BUF_MIN:bovada:moneyline:home:20261108T204605,2026_09_BUF_MIN,bovada,moneyline,home,,150,2026-11-08 20:46:05,false,odds_api,false
+2026_09_BUF_MIN:bovada:moneyline:home:20261108T211613,2026_09_BUF_MIN,bovada,moneyline,home,,150,2026-11-08 21:16:13,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:away:20261102T013250,2026_09_BUF_MIN,draftkings,moneyline,away,,-155,2026-11-02 01:32:50,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:away:20261105T223558,2026_09_BUF_MIN,draftkings,moneyline,away,,-170,2026-11-05 22:35:58,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:away:20261106T002907,2026_09_BUF_MIN,draftkings,moneyline,away,,-170,2026-11-06 00:29:07,false,odds_api,false
@@ -233,6 +261,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:draftkings:moneyline:away:20261108T173729,2026_09_BUF_MIN,draftkings,moneyline,away,,-175,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:away:20261108T183832,2026_09_BUF_MIN,draftkings,moneyline,away,,-175,2026-11-08 18:38:32,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:away:20261108T204732,2026_09_BUF_MIN,draftkings,moneyline,away,,-175,2026-11-08 20:47:32,false,odds_api,false
+2026_09_BUF_MIN:draftkings:moneyline:away:20261108T211533,2026_09_BUF_MIN,draftkings,moneyline,away,,-175,2026-11-08 21:15:33,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:home:20261102T013250,2026_09_BUF_MIN,draftkings,moneyline,home,,130,2026-11-02 01:32:50,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:home:20261105T223558,2026_09_BUF_MIN,draftkings,moneyline,home,,142,2026-11-05 22:35:58,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:home:20261106T002907,2026_09_BUF_MIN,draftkings,moneyline,home,,142,2026-11-06 00:29:07,false,odds_api,false
@@ -241,6 +270,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:draftkings:moneyline:home:20261108T173729,2026_09_BUF_MIN,draftkings,moneyline,home,,145,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:home:20261108T183832,2026_09_BUF_MIN,draftkings,moneyline,home,,145,2026-11-08 18:38:32,false,odds_api,false
 2026_09_BUF_MIN:draftkings:moneyline:home:20261108T204732,2026_09_BUF_MIN,draftkings,moneyline,home,,145,2026-11-08 20:47:32,false,odds_api,false
+2026_09_BUF_MIN:draftkings:moneyline:home:20261108T211533,2026_09_BUF_MIN,draftkings,moneyline,home,,145,2026-11-08 21:15:33,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:away:20261102T013556,2026_09_BUF_MIN,fanduel,moneyline,away,,-146,2026-11-02 01:35:56,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:away:20261105T223558,2026_09_BUF_MIN,fanduel,moneyline,away,,-174,2026-11-05 22:35:58,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:away:20261106T002909,2026_09_BUF_MIN,fanduel,moneyline,away,,-174,2026-11-06 00:29:09,false,odds_api,false
@@ -249,6 +279,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:fanduel:moneyline:away:20261108T173729,2026_09_BUF_MIN,fanduel,moneyline,away,,-174,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:away:20261108T183907,2026_09_BUF_MIN,fanduel,moneyline,away,,-174,2026-11-08 18:39:07,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:away:20261108T204733,2026_09_BUF_MIN,fanduel,moneyline,away,,-174,2026-11-08 20:47:33,false,odds_api,false
+2026_09_BUF_MIN:fanduel:moneyline:away:20261108T211549,2026_09_BUF_MIN,fanduel,moneyline,away,,-174,2026-11-08 21:15:49,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:home:20261102T013556,2026_09_BUF_MIN,fanduel,moneyline,home,,124,2026-11-02 01:35:56,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:home:20261105T223558,2026_09_BUF_MIN,fanduel,moneyline,home,,146,2026-11-05 22:35:58,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:home:20261106T002909,2026_09_BUF_MIN,fanduel,moneyline,home,,146,2026-11-06 00:29:09,false,odds_api,false
@@ -257,6 +288,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:fanduel:moneyline:home:20261108T173729,2026_09_BUF_MIN,fanduel,moneyline,home,,146,2026-11-08 17:37:29,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:home:20261108T183907,2026_09_BUF_MIN,fanduel,moneyline,home,,146,2026-11-08 18:39:07,false,odds_api,false
 2026_09_BUF_MIN:fanduel:moneyline:home:20261108T204733,2026_09_BUF_MIN,fanduel,moneyline,home,,146,2026-11-08 20:47:33,false,odds_api,false
+2026_09_BUF_MIN:fanduel:moneyline:home:20261108T211549,2026_09_BUF_MIN,fanduel,moneyline,home,,146,2026-11-08 21:15:49,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:away:20261105T223559,2026_09_BUF_MIN,lowvig,moneyline,away,,-168,2026-11-05 22:35:59,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:away:20261106T002843,2026_09_BUF_MIN,lowvig,moneyline,away,,-168,2026-11-06 00:28:43,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:away:20261106T025810,2026_09_BUF_MIN,lowvig,moneyline,away,,-168,2026-11-06 02:58:10,false,odds_api,false
@@ -264,6 +296,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:lowvig:moneyline:away:20261108T173732,2026_09_BUF_MIN,lowvig,moneyline,away,,-176,2026-11-08 17:37:32,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:away:20261108T183832,2026_09_BUF_MIN,lowvig,moneyline,away,,-177,2026-11-08 18:38:32,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:away:20261108T204733,2026_09_BUF_MIN,lowvig,moneyline,away,,-177,2026-11-08 20:47:33,false,odds_api,false
+2026_09_BUF_MIN:lowvig:moneyline:away:20261108T211515,2026_09_BUF_MIN,lowvig,moneyline,away,,-177,2026-11-08 21:15:15,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:home:20261105T223559,2026_09_BUF_MIN,lowvig,moneyline,home,,148,2026-11-05 22:35:59,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:home:20261106T002843,2026_09_BUF_MIN,lowvig,moneyline,home,,148,2026-11-06 00:28:43,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:home:20261106T025810,2026_09_BUF_MIN,lowvig,moneyline,home,,148,2026-11-06 02:58:10,false,odds_api,false
@@ -271,6 +304,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:lowvig:moneyline:home:20261108T173732,2026_09_BUF_MIN,lowvig,moneyline,home,,154,2026-11-08 17:37:32,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:home:20261108T183832,2026_09_BUF_MIN,lowvig,moneyline,home,,155,2026-11-08 18:38:32,false,odds_api,false
 2026_09_BUF_MIN:lowvig:moneyline:home:20261108T204733,2026_09_BUF_MIN,lowvig,moneyline,home,,155,2026-11-08 20:47:33,false,odds_api,false
+2026_09_BUF_MIN:lowvig:moneyline:home:20261108T211515,2026_09_BUF_MIN,lowvig,moneyline,home,,155,2026-11-08 21:15:15,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:away:20261102T013358,2026_09_BUF_MIN,mybookieag,moneyline,away,,-156,2026-11-02 01:33:58,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:away:20261105T223534,2026_09_BUF_MIN,mybookieag,moneyline,away,,-177,2026-11-05 22:35:34,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:away:20261106T002756,2026_09_BUF_MIN,mybookieag,moneyline,away,,-177,2026-11-06 00:27:56,false,odds_api,false
@@ -279,6 +313,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:mybookieag:moneyline:away:20261108T173618,2026_09_BUF_MIN,mybookieag,moneyline,away,,-176,2026-11-08 17:36:18,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:away:20261108T183736,2026_09_BUF_MIN,mybookieag,moneyline,away,,-178,2026-11-08 18:37:36,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:away:20261108T204656,2026_09_BUF_MIN,mybookieag,moneyline,away,,-178,2026-11-08 20:46:56,false,odds_api,false
+2026_09_BUF_MIN:mybookieag:moneyline:away:20261108T211422,2026_09_BUF_MIN,mybookieag,moneyline,away,,-178,2026-11-08 21:14:22,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:home:20261102T013358,2026_09_BUF_MIN,mybookieag,moneyline,home,,127,2026-11-02 01:33:58,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:home:20261105T223534,2026_09_BUF_MIN,mybookieag,moneyline,home,,144,2026-11-05 22:35:34,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:home:20261106T002756,2026_09_BUF_MIN,mybookieag,moneyline,home,,144,2026-11-06 00:27:56,false,odds_api,false
@@ -287,6 +322,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_BUF_MIN:mybookieag:moneyline:home:20261108T173618,2026_09_BUF_MIN,mybookieag,moneyline,home,,142,2026-11-08 17:36:18,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:home:20261108T183736,2026_09_BUF_MIN,mybookieag,moneyline,home,,144,2026-11-08 18:37:36,false,odds_api,false
 2026_09_BUF_MIN:mybookieag:moneyline:home:20261108T204656,2026_09_BUF_MIN,mybookieag,moneyline,home,,144,2026-11-08 20:46:56,false,odds_api,false
+2026_09_BUF_MIN:mybookieag:moneyline:home:20261108T211422,2026_09_BUF_MIN,mybookieag,moneyline,home,,144,2026-11-08 21:14:22,false,odds_api,false
 2026_09_CIN_ATL:betmgm:moneyline:away:20261102T013509,2026_09_CIN_ATL,betmgm,moneyline,away,,-190,2026-11-02 01:35:09,false,odds_api,false
 2026_09_CIN_ATL:betmgm:moneyline:away:20261105T223535,2026_09_CIN_ATL,betmgm,moneyline,away,,-175,2026-11-05 22:35:35,false,odds_api,false
 2026_09_CIN_ATL:betmgm:moneyline:away:20261106T002841,2026_09_CIN_ATL,betmgm,moneyline,away,,-175,2026-11-06 00:28:41,false,odds_api,false
@@ -769,6 +805,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betmgm:moneyline:away:20261108T173633,2026_09_GB_NE,betmgm,moneyline,away,,150,2026-11-08 17:36:33,false,odds_api,false
 2026_09_GB_NE:betmgm:moneyline:away:20261108T183831,2026_09_GB_NE,betmgm,moneyline,away,,145,2026-11-08 18:38:31,false,odds_api,false
 2026_09_GB_NE:betmgm:moneyline:away:20261108T204733,2026_09_GB_NE,betmgm,moneyline,away,,155,2026-11-08 20:47:33,false,odds_api,false
+2026_09_GB_NE:betmgm:moneyline:away:20261108T211532,2026_09_GB_NE,betmgm,moneyline,away,,155,2026-11-08 21:15:32,false,odds_api,false
 2026_09_GB_NE:betmgm:moneyline:home:20261102T013509,2026_09_GB_NE,betmgm,moneyline,home,,-145,2026-11-02 01:35:09,false,odds_api,false
 2026_09_GB_NE:betmgm:moneyline:home:20261105T223535,2026_09_GB_NE,betmgm,moneyline,home,,-165,2026-11-05 22:35:35,false,odds_api,false
 2026_09_GB_NE:betmgm:moneyline:home:20261106T002841,2026_09_GB_NE,betmgm,moneyline,home,,-165,2026-11-06 00:28:41,false,odds_api,false
@@ -777,6 +814,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betmgm:moneyline:home:20261108T173633,2026_09_GB_NE,betmgm,moneyline,home,,-185,2026-11-08 17:36:33,false,odds_api,false
 2026_09_GB_NE:betmgm:moneyline:home:20261108T183831,2026_09_GB_NE,betmgm,moneyline,home,,-175,2026-11-08 18:38:31,false,odds_api,false
 2026_09_GB_NE:betmgm:moneyline:home:20261108T204733,2026_09_GB_NE,betmgm,moneyline,home,,-185,2026-11-08 20:47:33,false,odds_api,false
+2026_09_GB_NE:betmgm:moneyline:home:20261108T211532,2026_09_GB_NE,betmgm,moneyline,home,,-185,2026-11-08 21:15:32,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:away:20261105T223559,2026_09_GB_NE,betonlineag,moneyline,away,,149,2026-11-05 22:35:59,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:away:20261106T002905,2026_09_GB_NE,betonlineag,moneyline,away,,149,2026-11-06 00:29:05,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:away:20261106T025806,2026_09_GB_NE,betonlineag,moneyline,away,,149,2026-11-06 02:58:06,false,odds_api,false
@@ -784,6 +822,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betonlineag:moneyline:away:20261108T173729,2026_09_GB_NE,betonlineag,moneyline,away,,157,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:away:20261108T183907,2026_09_GB_NE,betonlineag,moneyline,away,,157,2026-11-08 18:39:07,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:away:20261108T204732,2026_09_GB_NE,betonlineag,moneyline,away,,157,2026-11-08 20:47:32,false,odds_api,false
+2026_09_GB_NE:betonlineag:moneyline:away:20261108T211549,2026_09_GB_NE,betonlineag,moneyline,away,,155,2026-11-08 21:15:49,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:home:20261105T223559,2026_09_GB_NE,betonlineag,moneyline,home,,-170,2026-11-05 22:35:59,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:home:20261106T002905,2026_09_GB_NE,betonlineag,moneyline,home,,-170,2026-11-06 00:29:05,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:home:20261106T025806,2026_09_GB_NE,betonlineag,moneyline,home,,-170,2026-11-06 02:58:06,false,odds_api,false
@@ -791,6 +830,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betonlineag:moneyline:home:20261108T173729,2026_09_GB_NE,betonlineag,moneyline,home,,-180,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:home:20261108T183907,2026_09_GB_NE,betonlineag,moneyline,home,,-180,2026-11-08 18:39:07,false,odds_api,false
 2026_09_GB_NE:betonlineag:moneyline:home:20261108T204732,2026_09_GB_NE,betonlineag,moneyline,home,,-180,2026-11-08 20:47:32,false,odds_api,false
+2026_09_GB_NE:betonlineag:moneyline:home:20261108T211549,2026_09_GB_NE,betonlineag,moneyline,home,,-177,2026-11-08 21:15:49,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:away:20261102T013533,2026_09_GB_NE,betrivers,moneyline,away,,120,2026-11-02 01:35:33,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:away:20261105T223515,2026_09_GB_NE,betrivers,moneyline,away,,140,2026-11-05 22:35:15,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:away:20261106T002821,2026_09_GB_NE,betrivers,moneyline,away,,140,2026-11-06 00:28:21,false,odds_api,false
@@ -799,6 +839,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betrivers:moneyline:away:20261108T173729,2026_09_GB_NE,betrivers,moneyline,away,,140,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:away:20261108T183831,2026_09_GB_NE,betrivers,moneyline,away,,140,2026-11-08 18:38:31,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:away:20261108T204732,2026_09_GB_NE,betrivers,moneyline,away,,140,2026-11-08 20:47:32,false,odds_api,false
+2026_09_GB_NE:betrivers:moneyline:away:20261108T211533,2026_09_GB_NE,betrivers,moneyline,away,,140,2026-11-08 21:15:33,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:home:20261102T013533,2026_09_GB_NE,betrivers,moneyline,home,,-148,2026-11-02 01:35:33,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:home:20261105T223515,2026_09_GB_NE,betrivers,moneyline,home,,-175,2026-11-05 22:35:15,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:home:20261106T002821,2026_09_GB_NE,betrivers,moneyline,home,,-175,2026-11-06 00:28:21,false,odds_api,false
@@ -807,6 +848,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betrivers:moneyline:home:20261108T173729,2026_09_GB_NE,betrivers,moneyline,home,,-175,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:home:20261108T183831,2026_09_GB_NE,betrivers,moneyline,home,,-175,2026-11-08 18:38:31,false,odds_api,false
 2026_09_GB_NE:betrivers:moneyline:home:20261108T204732,2026_09_GB_NE,betrivers,moneyline,home,,-175,2026-11-08 20:47:32,false,odds_api,false
+2026_09_GB_NE:betrivers:moneyline:home:20261108T211533,2026_09_GB_NE,betrivers,moneyline,home,,-175,2026-11-08 21:15:33,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:away:20261105T223512,2026_09_GB_NE,betus,moneyline,away,,150,2026-11-05 22:35:12,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:away:20261106T002907,2026_09_GB_NE,betus,moneyline,away,,150,2026-11-06 00:29:07,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:away:20261106T025830,2026_09_GB_NE,betus,moneyline,away,,150,2026-11-06 02:58:30,false,odds_api,false
@@ -814,6 +856,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betus:moneyline:away:20261108T173806,2026_09_GB_NE,betus,moneyline,away,,150,2026-11-08 17:38:06,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:away:20261108T183849,2026_09_GB_NE,betus,moneyline,away,,150,2026-11-08 18:38:49,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:away:20261108T204713,2026_09_GB_NE,betus,moneyline,away,,155,2026-11-08 20:47:13,false,odds_api,false
+2026_09_GB_NE:betus:moneyline:away:20261108T211609,2026_09_GB_NE,betus,moneyline,away,,150,2026-11-08 21:16:09,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:home:20261105T223512,2026_09_GB_NE,betus,moneyline,home,,-175,2026-11-05 22:35:12,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:home:20261106T002907,2026_09_GB_NE,betus,moneyline,home,,-175,2026-11-06 00:29:07,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:home:20261106T025830,2026_09_GB_NE,betus,moneyline,home,,-175,2026-11-06 02:58:30,false,odds_api,false
@@ -821,6 +864,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:betus:moneyline:home:20261108T173806,2026_09_GB_NE,betus,moneyline,home,,-175,2026-11-08 17:38:06,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:home:20261108T183849,2026_09_GB_NE,betus,moneyline,home,,-175,2026-11-08 18:38:49,false,odds_api,false
 2026_09_GB_NE:betus:moneyline:home:20261108T204713,2026_09_GB_NE,betus,moneyline,home,,-180,2026-11-08 20:47:13,false,odds_api,false
+2026_09_GB_NE:betus:moneyline:home:20261108T211609,2026_09_GB_NE,betus,moneyline,home,,-175,2026-11-08 21:16:09,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:away:20261105T223603,2026_09_GB_NE,bovada,moneyline,away,,145,2026-11-05 22:36:03,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:away:20261106T002825,2026_09_GB_NE,bovada,moneyline,away,,145,2026-11-06 00:28:25,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:away:20261106T025636,2026_09_GB_NE,bovada,moneyline,away,,145,2026-11-06 02:56:36,false,odds_api,false
@@ -828,6 +872,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:bovada:moneyline:away:20261108T173525,2026_09_GB_NE,bovada,moneyline,away,,155,2026-11-08 17:35:25,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:away:20261108T183628,2026_09_GB_NE,bovada,moneyline,away,,155,2026-11-08 18:36:28,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:away:20261108T204605,2026_09_GB_NE,bovada,moneyline,away,,155,2026-11-08 20:46:05,false,odds_api,false
+2026_09_GB_NE:bovada:moneyline:away:20261108T211613,2026_09_GB_NE,bovada,moneyline,away,,150,2026-11-08 21:16:13,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:home:20261105T223603,2026_09_GB_NE,bovada,moneyline,home,,-170,2026-11-05 22:36:03,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:home:20261106T002825,2026_09_GB_NE,bovada,moneyline,home,,-170,2026-11-06 00:28:25,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:home:20261106T025636,2026_09_GB_NE,bovada,moneyline,home,,-170,2026-11-06 02:56:36,false,odds_api,false
@@ -835,6 +880,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:bovada:moneyline:home:20261108T173525,2026_09_GB_NE,bovada,moneyline,home,,-180,2026-11-08 17:35:25,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:home:20261108T183628,2026_09_GB_NE,bovada,moneyline,home,,-180,2026-11-08 18:36:28,false,odds_api,false
 2026_09_GB_NE:bovada:moneyline:home:20261108T204605,2026_09_GB_NE,bovada,moneyline,home,,-180,2026-11-08 20:46:05,false,odds_api,false
+2026_09_GB_NE:bovada:moneyline:home:20261108T211613,2026_09_GB_NE,bovada,moneyline,home,,-175,2026-11-08 21:16:13,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:away:20261102T013250,2026_09_GB_NE,draftkings,moneyline,away,,124,2026-11-02 01:32:50,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:away:20261105T223558,2026_09_GB_NE,draftkings,moneyline,away,,140,2026-11-05 22:35:58,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:away:20261106T002907,2026_09_GB_NE,draftkings,moneyline,away,,140,2026-11-06 00:29:07,false,odds_api,false
@@ -843,6 +889,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:draftkings:moneyline:away:20261108T173729,2026_09_GB_NE,draftkings,moneyline,away,,142,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:away:20261108T183832,2026_09_GB_NE,draftkings,moneyline,away,,142,2026-11-08 18:38:32,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:away:20261108T204732,2026_09_GB_NE,draftkings,moneyline,away,,154,2026-11-08 20:47:32,false,odds_api,false
+2026_09_GB_NE:draftkings:moneyline:away:20261108T211533,2026_09_GB_NE,draftkings,moneyline,away,,154,2026-11-08 21:15:33,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:home:20261102T013250,2026_09_GB_NE,draftkings,moneyline,home,,-148,2026-11-02 01:32:50,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:home:20261105T223558,2026_09_GB_NE,draftkings,moneyline,home,,-166,2026-11-05 22:35:58,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:home:20261106T002907,2026_09_GB_NE,draftkings,moneyline,home,,-166,2026-11-06 00:29:07,false,odds_api,false
@@ -851,6 +898,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:draftkings:moneyline:home:20261108T173729,2026_09_GB_NE,draftkings,moneyline,home,,-170,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:home:20261108T183832,2026_09_GB_NE,draftkings,moneyline,home,,-170,2026-11-08 18:38:32,false,odds_api,false
 2026_09_GB_NE:draftkings:moneyline:home:20261108T204732,2026_09_GB_NE,draftkings,moneyline,home,,-185,2026-11-08 20:47:32,false,odds_api,false
+2026_09_GB_NE:draftkings:moneyline:home:20261108T211533,2026_09_GB_NE,draftkings,moneyline,home,,-185,2026-11-08 21:15:33,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:away:20261102T013556,2026_09_GB_NE,fanduel,moneyline,away,,120,2026-11-02 01:35:56,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:away:20261105T223558,2026_09_GB_NE,fanduel,moneyline,away,,138,2026-11-05 22:35:58,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:away:20261106T002909,2026_09_GB_NE,fanduel,moneyline,away,,140,2026-11-06 00:29:09,false,odds_api,false
@@ -859,6 +907,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:fanduel:moneyline:away:20261108T173729,2026_09_GB_NE,fanduel,moneyline,away,,146,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:away:20261108T183907,2026_09_GB_NE,fanduel,moneyline,away,,146,2026-11-08 18:39:07,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:away:20261108T204733,2026_09_GB_NE,fanduel,moneyline,away,,146,2026-11-08 20:47:33,false,odds_api,false
+2026_09_GB_NE:fanduel:moneyline:away:20261108T211549,2026_09_GB_NE,fanduel,moneyline,away,,150,2026-11-08 21:15:49,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:home:20261102T013556,2026_09_GB_NE,fanduel,moneyline,home,,-142,2026-11-02 01:35:56,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:home:20261105T223558,2026_09_GB_NE,fanduel,moneyline,home,,-164,2026-11-05 22:35:58,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:home:20261106T002909,2026_09_GB_NE,fanduel,moneyline,home,,-166,2026-11-06 00:29:09,false,odds_api,false
@@ -867,6 +916,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:fanduel:moneyline:home:20261108T173729,2026_09_GB_NE,fanduel,moneyline,home,,-174,2026-11-08 17:37:29,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:home:20261108T183907,2026_09_GB_NE,fanduel,moneyline,home,,-174,2026-11-08 18:39:07,false,odds_api,false
 2026_09_GB_NE:fanduel:moneyline:home:20261108T204733,2026_09_GB_NE,fanduel,moneyline,home,,-174,2026-11-08 20:47:33,false,odds_api,false
+2026_09_GB_NE:fanduel:moneyline:home:20261108T211549,2026_09_GB_NE,fanduel,moneyline,home,,-178,2026-11-08 21:15:49,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:away:20261105T223559,2026_09_GB_NE,lowvig,moneyline,away,,149,2026-11-05 22:35:59,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:away:20261106T002843,2026_09_GB_NE,lowvig,moneyline,away,,149,2026-11-06 00:28:43,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:away:20261106T025810,2026_09_GB_NE,lowvig,moneyline,away,,149,2026-11-06 02:58:10,false,odds_api,false
@@ -874,6 +924,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:lowvig:moneyline:away:20261108T173732,2026_09_GB_NE,lowvig,moneyline,away,,157,2026-11-08 17:37:32,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:away:20261108T183832,2026_09_GB_NE,lowvig,moneyline,away,,157,2026-11-08 18:38:32,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:away:20261108T204733,2026_09_GB_NE,lowvig,moneyline,away,,157,2026-11-08 20:47:33,false,odds_api,false
+2026_09_GB_NE:lowvig:moneyline:away:20261108T211515,2026_09_GB_NE,lowvig,moneyline,away,,155,2026-11-08 21:15:15,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:home:20261105T223559,2026_09_GB_NE,lowvig,moneyline,home,,-170,2026-11-05 22:35:59,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:home:20261106T002843,2026_09_GB_NE,lowvig,moneyline,home,,-170,2026-11-06 00:28:43,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:home:20261106T025810,2026_09_GB_NE,lowvig,moneyline,home,,-170,2026-11-06 02:58:10,false,odds_api,false
@@ -881,6 +932,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:lowvig:moneyline:home:20261108T173732,2026_09_GB_NE,lowvig,moneyline,home,,-180,2026-11-08 17:37:32,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:home:20261108T183832,2026_09_GB_NE,lowvig,moneyline,home,,-180,2026-11-08 18:38:32,false,odds_api,false
 2026_09_GB_NE:lowvig:moneyline:home:20261108T204733,2026_09_GB_NE,lowvig,moneyline,home,,-180,2026-11-08 20:47:33,false,odds_api,false
+2026_09_GB_NE:lowvig:moneyline:home:20261108T211515,2026_09_GB_NE,lowvig,moneyline,home,,-177,2026-11-08 21:15:15,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:away:20261105T223534,2026_09_GB_NE,mybookieag,moneyline,away,,141,2026-11-05 22:35:34,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:away:20261106T002756,2026_09_GB_NE,mybookieag,moneyline,away,,141,2026-11-06 00:27:56,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:away:20261106T025830,2026_09_GB_NE,mybookieag,moneyline,away,,141,2026-11-06 02:58:30,false,odds_api,false
@@ -888,6 +940,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:mybookieag:moneyline:away:20261108T173618,2026_09_GB_NE,mybookieag,moneyline,away,,149,2026-11-08 17:36:18,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:away:20261108T183736,2026_09_GB_NE,mybookieag,moneyline,away,,149,2026-11-08 18:37:36,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:away:20261108T204656,2026_09_GB_NE,mybookieag,moneyline,away,,150,2026-11-08 20:46:56,false,odds_api,false
+2026_09_GB_NE:mybookieag:moneyline:away:20261108T211422,2026_09_GB_NE,mybookieag,moneyline,away,,150,2026-11-08 21:14:22,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:home:20261105T223534,2026_09_GB_NE,mybookieag,moneyline,home,,-175,2026-11-05 22:35:34,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:home:20261106T002756,2026_09_GB_NE,mybookieag,moneyline,home,,-175,2026-11-06 00:27:56,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:home:20261106T025830,2026_09_GB_NE,mybookieag,moneyline,home,,-175,2026-11-06 02:58:30,false,odds_api,false
@@ -895,6 +948,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_GB_NE:mybookieag:moneyline:home:20261108T173618,2026_09_GB_NE,mybookieag,moneyline,home,,-176,2026-11-08 17:36:18,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:home:20261108T183736,2026_09_GB_NE,mybookieag,moneyline,home,,-176,2026-11-08 18:37:36,false,odds_api,false
 2026_09_GB_NE:mybookieag:moneyline:home:20261108T204656,2026_09_GB_NE,mybookieag,moneyline,home,,-178,2026-11-08 20:46:56,false,odds_api,false
+2026_09_GB_NE:mybookieag:moneyline:home:20261108T211422,2026_09_GB_NE,mybookieag,moneyline,home,,-178,2026-11-08 21:14:22,false,odds_api,false
 2026_09_HOU_LAC:betmgm:moneyline:away:20261102T013509,2026_09_HOU_LAC,betmgm,moneyline,away,,-190,2026-11-02 01:35:09,false,odds_api,false
 2026_09_HOU_LAC:betmgm:moneyline:away:20261105T223535,2026_09_HOU_LAC,betmgm,moneyline,away,,-235,2026-11-05 22:35:35,false,odds_api,false
 2026_09_HOU_LAC:betmgm:moneyline:away:20261106T002841,2026_09_HOU_LAC,betmgm,moneyline,away,,-235,2026-11-06 00:28:41,false,odds_api,false
@@ -1179,6 +1233,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betmgm:moneyline:away:20261108T173633,2026_09_LV_SF,betmgm,moneyline,away,,375,2026-11-08 17:36:33,false,odds_api,false
 2026_09_LV_SF:betmgm:moneyline:away:20261108T183831,2026_09_LV_SF,betmgm,moneyline,away,,375,2026-11-08 18:38:31,false,odds_api,false
 2026_09_LV_SF:betmgm:moneyline:away:20261108T204733,2026_09_LV_SF,betmgm,moneyline,away,,360,2026-11-08 20:47:33,false,odds_api,false
+2026_09_LV_SF:betmgm:moneyline:away:20261108T211532,2026_09_LV_SF,betmgm,moneyline,away,,360,2026-11-08 21:15:32,false,odds_api,false
 2026_09_LV_SF:betmgm:moneyline:home:20261102T013509,2026_09_LV_SF,betmgm,moneyline,home,,-525,2026-11-02 01:35:09,false,odds_api,false
 2026_09_LV_SF:betmgm:moneyline:home:20261105T223535,2026_09_LV_SF,betmgm,moneyline,home,,-475,2026-11-05 22:35:35,false,odds_api,false
 2026_09_LV_SF:betmgm:moneyline:home:20261106T002841,2026_09_LV_SF,betmgm,moneyline,home,,-475,2026-11-06 00:28:41,false,odds_api,false
@@ -1187,6 +1242,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betmgm:moneyline:home:20261108T173633,2026_09_LV_SF,betmgm,moneyline,home,,-475,2026-11-08 17:36:33,false,odds_api,false
 2026_09_LV_SF:betmgm:moneyline:home:20261108T183831,2026_09_LV_SF,betmgm,moneyline,home,,-475,2026-11-08 18:38:31,false,odds_api,false
 2026_09_LV_SF:betmgm:moneyline:home:20261108T204733,2026_09_LV_SF,betmgm,moneyline,home,,-450,2026-11-08 20:47:33,false,odds_api,false
+2026_09_LV_SF:betmgm:moneyline:home:20261108T211532,2026_09_LV_SF,betmgm,moneyline,home,,-450,2026-11-08 21:15:32,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:away:20261105T223559,2026_09_LV_SF,betonlineag,moneyline,away,,358,2026-11-05 22:35:59,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:away:20261106T002905,2026_09_LV_SF,betonlineag,moneyline,away,,358,2026-11-06 00:29:05,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:away:20261106T025806,2026_09_LV_SF,betonlineag,moneyline,away,,358,2026-11-06 02:58:06,false,odds_api,false
@@ -1194,6 +1250,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betonlineag:moneyline:away:20261108T173729,2026_09_LV_SF,betonlineag,moneyline,away,,374,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:away:20261108T183907,2026_09_LV_SF,betonlineag,moneyline,away,,370,2026-11-08 18:39:07,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:away:20261108T204732,2026_09_LV_SF,betonlineag,moneyline,away,,372,2026-11-08 20:47:32,false,odds_api,false
+2026_09_LV_SF:betonlineag:moneyline:away:20261108T211549,2026_09_LV_SF,betonlineag,moneyline,away,,374,2026-11-08 21:15:49,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:home:20261105T223559,2026_09_LV_SF,betonlineag,moneyline,home,,-460,2026-11-05 22:35:59,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:home:20261106T002905,2026_09_LV_SF,betonlineag,moneyline,home,,-460,2026-11-06 00:29:05,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:home:20261106T025806,2026_09_LV_SF,betonlineag,moneyline,home,,-460,2026-11-06 02:58:06,false,odds_api,false
@@ -1201,6 +1258,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betonlineag:moneyline:home:20261108T173729,2026_09_LV_SF,betonlineag,moneyline,home,,-485,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:home:20261108T183907,2026_09_LV_SF,betonlineag,moneyline,home,,-480,2026-11-08 18:39:07,false,odds_api,false
 2026_09_LV_SF:betonlineag:moneyline:home:20261108T204732,2026_09_LV_SF,betonlineag,moneyline,home,,-482,2026-11-08 20:47:32,false,odds_api,false
+2026_09_LV_SF:betonlineag:moneyline:home:20261108T211549,2026_09_LV_SF,betonlineag,moneyline,home,,-485,2026-11-08 21:15:49,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:away:20261102T013533,2026_09_LV_SF,betrivers,moneyline,away,,405,2026-11-02 01:35:33,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:away:20261105T223515,2026_09_LV_SF,betrivers,moneyline,away,,380,2026-11-05 22:35:15,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:away:20261106T002821,2026_09_LV_SF,betrivers,moneyline,away,,380,2026-11-06 00:28:21,false,odds_api,false
@@ -1209,6 +1267,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betrivers:moneyline:away:20261108T173729,2026_09_LV_SF,betrivers,moneyline,away,,380,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:away:20261108T183831,2026_09_LV_SF,betrivers,moneyline,away,,380,2026-11-08 18:38:31,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:away:20261108T204732,2026_09_LV_SF,betrivers,moneyline,away,,380,2026-11-08 20:47:32,false,odds_api,false
+2026_09_LV_SF:betrivers:moneyline:away:20261108T211533,2026_09_LV_SF,betrivers,moneyline,away,,380,2026-11-08 21:15:33,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:home:20261102T013533,2026_09_LV_SF,betrivers,moneyline,home,,-560,2026-11-02 01:35:33,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:home:20261105T223515,2026_09_LV_SF,betrivers,moneyline,home,,-530,2026-11-05 22:35:15,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:home:20261106T002821,2026_09_LV_SF,betrivers,moneyline,home,,-530,2026-11-06 00:28:21,false,odds_api,false
@@ -1217,6 +1276,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betrivers:moneyline:home:20261108T173729,2026_09_LV_SF,betrivers,moneyline,home,,-530,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:home:20261108T183831,2026_09_LV_SF,betrivers,moneyline,home,,-530,2026-11-08 18:38:31,false,odds_api,false
 2026_09_LV_SF:betrivers:moneyline:home:20261108T204732,2026_09_LV_SF,betrivers,moneyline,home,,-530,2026-11-08 20:47:32,false,odds_api,false
+2026_09_LV_SF:betrivers:moneyline:home:20261108T211533,2026_09_LV_SF,betrivers,moneyline,home,,-530,2026-11-08 21:15:33,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:away:20261105T223512,2026_09_LV_SF,betus,moneyline,away,,345,2026-11-05 22:35:12,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:away:20261106T002906,2026_09_LV_SF,betus,moneyline,away,,345,2026-11-06 00:29:06,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:away:20261106T025830,2026_09_LV_SF,betus,moneyline,away,,345,2026-11-06 02:58:30,false,odds_api,false
@@ -1224,6 +1284,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betus:moneyline:away:20261108T173806,2026_09_LV_SF,betus,moneyline,away,,333,2026-11-08 17:38:06,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:away:20261108T183849,2026_09_LV_SF,betus,moneyline,away,,333,2026-11-08 18:38:49,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:away:20261108T204713,2026_09_LV_SF,betus,moneyline,away,,333,2026-11-08 20:47:13,false,odds_api,false
+2026_09_LV_SF:betus:moneyline:away:20261108T211608,2026_09_LV_SF,betus,moneyline,away,,370,2026-11-08 21:16:08,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:home:20261105T223512,2026_09_LV_SF,betus,moneyline,home,,-440,2026-11-05 22:35:12,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:home:20261106T002906,2026_09_LV_SF,betus,moneyline,home,,-440,2026-11-06 00:29:06,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:home:20261106T025830,2026_09_LV_SF,betus,moneyline,home,,-440,2026-11-06 02:58:30,false,odds_api,false
@@ -1231,6 +1292,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:betus:moneyline:home:20261108T173806,2026_09_LV_SF,betus,moneyline,home,,-425,2026-11-08 17:38:06,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:home:20261108T183849,2026_09_LV_SF,betus,moneyline,home,,-425,2026-11-08 18:38:49,false,odds_api,false
 2026_09_LV_SF:betus:moneyline:home:20261108T204713,2026_09_LV_SF,betus,moneyline,home,,-425,2026-11-08 20:47:13,false,odds_api,false
+2026_09_LV_SF:betus:moneyline:home:20261108T211608,2026_09_LV_SF,betus,moneyline,home,,-470,2026-11-08 21:16:08,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:away:20261105T223603,2026_09_LV_SF,bovada,moneyline,away,,355,2026-11-05 22:36:03,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:away:20261106T002825,2026_09_LV_SF,bovada,moneyline,away,,355,2026-11-06 00:28:25,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:away:20261106T025636,2026_09_LV_SF,bovada,moneyline,away,,355,2026-11-06 02:56:36,false,odds_api,false
@@ -1238,6 +1300,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:bovada:moneyline:away:20261108T173525,2026_09_LV_SF,bovada,moneyline,away,,375,2026-11-08 17:35:25,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:away:20261108T183628,2026_09_LV_SF,bovada,moneyline,away,,365,2026-11-08 18:36:28,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:away:20261108T204605,2026_09_LV_SF,bovada,moneyline,away,,355,2026-11-08 20:46:05,false,odds_api,false
+2026_09_LV_SF:bovada:moneyline:away:20261108T211613,2026_09_LV_SF,bovada,moneyline,away,,355,2026-11-08 21:16:13,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:home:20261105T223603,2026_09_LV_SF,bovada,moneyline,home,,-460,2026-11-05 22:36:03,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:home:20261106T002825,2026_09_LV_SF,bovada,moneyline,home,,-460,2026-11-06 00:28:25,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:home:20261106T025636,2026_09_LV_SF,bovada,moneyline,home,,-460,2026-11-06 02:56:36,false,odds_api,false
@@ -1245,6 +1308,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:bovada:moneyline:home:20261108T173525,2026_09_LV_SF,bovada,moneyline,home,,-500,2026-11-08 17:35:25,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:home:20261108T183628,2026_09_LV_SF,bovada,moneyline,home,,-480,2026-11-08 18:36:28,false,odds_api,false
 2026_09_LV_SF:bovada:moneyline:home:20261108T204605,2026_09_LV_SF,bovada,moneyline,home,,-460,2026-11-08 20:46:05,false,odds_api,false
+2026_09_LV_SF:bovada:moneyline:home:20261108T211613,2026_09_LV_SF,bovada,moneyline,home,,-460,2026-11-08 21:16:13,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:away:20261102T013250,2026_09_LV_SF,draftkings,moneyline,away,,425,2026-11-02 01:32:50,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:away:20261105T223558,2026_09_LV_SF,draftkings,moneyline,away,,390,2026-11-05 22:35:58,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:away:20261106T002907,2026_09_LV_SF,draftkings,moneyline,away,,380,2026-11-06 00:29:07,false,odds_api,false
@@ -1253,6 +1317,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:draftkings:moneyline:away:20261108T173729,2026_09_LV_SF,draftkings,moneyline,away,,340,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:away:20261108T183832,2026_09_LV_SF,draftkings,moneyline,away,,340,2026-11-08 18:38:32,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:away:20261108T204732,2026_09_LV_SF,draftkings,moneyline,away,,320,2026-11-08 20:47:32,false,odds_api,false
+2026_09_LV_SF:draftkings:moneyline:away:20261108T211533,2026_09_LV_SF,draftkings,moneyline,away,,320,2026-11-08 21:15:33,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:home:20261102T013250,2026_09_LV_SF,draftkings,moneyline,home,,-575,2026-11-02 01:32:50,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:home:20261105T223558,2026_09_LV_SF,draftkings,moneyline,home,,-520,2026-11-05 22:35:58,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:home:20261106T002907,2026_09_LV_SF,draftkings,moneyline,home,,-500,2026-11-06 00:29:07,false,odds_api,false
@@ -1261,6 +1326,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:draftkings:moneyline:home:20261108T173729,2026_09_LV_SF,draftkings,moneyline,home,,-440,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:home:20261108T183832,2026_09_LV_SF,draftkings,moneyline,home,,-440,2026-11-08 18:38:32,false,odds_api,false
 2026_09_LV_SF:draftkings:moneyline:home:20261108T204732,2026_09_LV_SF,draftkings,moneyline,home,,-410,2026-11-08 20:47:32,false,odds_api,false
+2026_09_LV_SF:draftkings:moneyline:home:20261108T211533,2026_09_LV_SF,draftkings,moneyline,home,,-410,2026-11-08 21:15:33,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:away:20261102T013556,2026_09_LV_SF,fanduel,moneyline,away,,440,2026-11-02 01:35:56,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:away:20261105T223558,2026_09_LV_SF,fanduel,moneyline,away,,385,2026-11-05 22:35:58,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:away:20261106T002909,2026_09_LV_SF,fanduel,moneyline,away,,385,2026-11-06 00:29:09,false,odds_api,false
@@ -1269,6 +1335,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:fanduel:moneyline:away:20261108T173729,2026_09_LV_SF,fanduel,moneyline,away,,380,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:away:20261108T183907,2026_09_LV_SF,fanduel,moneyline,away,,380,2026-11-08 18:39:07,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:away:20261108T204733,2026_09_LV_SF,fanduel,moneyline,away,,380,2026-11-08 20:47:33,false,odds_api,false
+2026_09_LV_SF:fanduel:moneyline:away:20261108T211549,2026_09_LV_SF,fanduel,moneyline,away,,350,2026-11-08 21:15:49,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:home:20261102T013556,2026_09_LV_SF,fanduel,moneyline,home,,-590,2026-11-02 01:35:56,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:home:20261105T223558,2026_09_LV_SF,fanduel,moneyline,home,,-500,2026-11-05 22:35:58,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:home:20261106T002909,2026_09_LV_SF,fanduel,moneyline,home,,-500,2026-11-06 00:29:09,false,odds_api,false
@@ -1277,6 +1344,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:fanduel:moneyline:home:20261108T173729,2026_09_LV_SF,fanduel,moneyline,home,,-490,2026-11-08 17:37:29,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:home:20261108T183907,2026_09_LV_SF,fanduel,moneyline,home,,-490,2026-11-08 18:39:07,false,odds_api,false
 2026_09_LV_SF:fanduel:moneyline:home:20261108T204733,2026_09_LV_SF,fanduel,moneyline,home,,-490,2026-11-08 20:47:33,false,odds_api,false
+2026_09_LV_SF:fanduel:moneyline:home:20261108T211549,2026_09_LV_SF,fanduel,moneyline,home,,-450,2026-11-08 21:15:49,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:away:20261105T223559,2026_09_LV_SF,lowvig,moneyline,away,,358,2026-11-05 22:35:59,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:away:20261106T002843,2026_09_LV_SF,lowvig,moneyline,away,,358,2026-11-06 00:28:43,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:away:20261106T025809,2026_09_LV_SF,lowvig,moneyline,away,,358,2026-11-06 02:58:09,false,odds_api,false
@@ -1284,6 +1352,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:lowvig:moneyline:away:20261108T173732,2026_09_LV_SF,lowvig,moneyline,away,,374,2026-11-08 17:37:32,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:away:20261108T183832,2026_09_LV_SF,lowvig,moneyline,away,,370,2026-11-08 18:38:32,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:away:20261108T204733,2026_09_LV_SF,lowvig,moneyline,away,,372,2026-11-08 20:47:33,false,odds_api,false
+2026_09_LV_SF:lowvig:moneyline:away:20261108T211515,2026_09_LV_SF,lowvig,moneyline,away,,374,2026-11-08 21:15:15,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:home:20261105T223559,2026_09_LV_SF,lowvig,moneyline,home,,-460,2026-11-05 22:35:59,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:home:20261106T002843,2026_09_LV_SF,lowvig,moneyline,home,,-460,2026-11-06 00:28:43,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:home:20261106T025809,2026_09_LV_SF,lowvig,moneyline,home,,-460,2026-11-06 02:58:09,false,odds_api,false
@@ -1291,6 +1360,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:lowvig:moneyline:home:20261108T173732,2026_09_LV_SF,lowvig,moneyline,home,,-485,2026-11-08 17:37:32,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:home:20261108T183832,2026_09_LV_SF,lowvig,moneyline,home,,-480,2026-11-08 18:38:32,false,odds_api,false
 2026_09_LV_SF:lowvig:moneyline:home:20261108T204733,2026_09_LV_SF,lowvig,moneyline,home,,-482,2026-11-08 20:47:33,false,odds_api,false
+2026_09_LV_SF:lowvig:moneyline:home:20261108T211515,2026_09_LV_SF,lowvig,moneyline,home,,-485,2026-11-08 21:15:15,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:away:20261105T223534,2026_09_LV_SF,mybookieag,moneyline,away,,360,2026-11-05 22:35:34,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:away:20261106T002756,2026_09_LV_SF,mybookieag,moneyline,away,,360,2026-11-06 00:27:56,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:away:20261106T025830,2026_09_LV_SF,mybookieag,moneyline,away,,360,2026-11-06 02:58:30,false,odds_api,false
@@ -1298,6 +1368,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:mybookieag:moneyline:away:20261108T173618,2026_09_LV_SF,mybookieag,moneyline,away,,345,2026-11-08 17:36:18,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:away:20261108T183736,2026_09_LV_SF,mybookieag,moneyline,away,,345,2026-11-08 18:37:36,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:away:20261108T204656,2026_09_LV_SF,mybookieag,moneyline,away,,334,2026-11-08 20:46:56,false,odds_api,false
+2026_09_LV_SF:mybookieag:moneyline:away:20261108T211422,2026_09_LV_SF,mybookieag,moneyline,away,,334,2026-11-08 21:14:22,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:home:20261105T223534,2026_09_LV_SF,mybookieag,moneyline,home,,-500,2026-11-05 22:35:34,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:home:20261106T002756,2026_09_LV_SF,mybookieag,moneyline,home,,-490,2026-11-06 00:27:56,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:home:20261106T025830,2026_09_LV_SF,mybookieag,moneyline,home,,-490,2026-11-06 02:58:30,false,odds_api,false
@@ -1305,6 +1376,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_LV_SF:mybookieag:moneyline:home:20261108T173618,2026_09_LV_SF,mybookieag,moneyline,home,,-439,2026-11-08 17:36:18,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:home:20261108T183736,2026_09_LV_SF,mybookieag,moneyline,home,,-439,2026-11-08 18:37:36,false,odds_api,false
 2026_09_LV_SF:mybookieag:moneyline:home:20261108T204656,2026_09_LV_SF,mybookieag,moneyline,home,,-439,2026-11-08 20:46:56,false,odds_api,false
+2026_09_LV_SF:mybookieag:moneyline:home:20261108T211422,2026_09_LV_SF,mybookieag,moneyline,home,,-420,2026-11-08 21:14:22,false,odds_api,false
 2026_09_NYG_PHI:betmgm:moneyline:away:20261102T013509,2026_09_NYG_PHI,betmgm,moneyline,away,,-140,2026-11-02 01:35:09,false,odds_api,false
 2026_09_NYG_PHI:betmgm:moneyline:away:20261105T223535,2026_09_NYG_PHI,betmgm,moneyline,away,,-175,2026-11-05 22:35:35,false,odds_api,false
 2026_09_NYG_PHI:betmgm:moneyline:away:20261106T002841,2026_09_NYG_PHI,betmgm,moneyline,away,,-175,2026-11-06 00:28:41,false,odds_api,false
@@ -1511,6 +1583,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betmgm:moneyline:away:20261108T173633,2026_09_TB_CHI,betmgm,moneyline,away,,225,2026-11-08 17:36:33,false,odds_api,false
 2026_09_TB_CHI:betmgm:moneyline:away:20261108T183831,2026_09_TB_CHI,betmgm,moneyline,away,,225,2026-11-08 18:38:31,false,odds_api,false
 2026_09_TB_CHI:betmgm:moneyline:away:20261108T204733,2026_09_TB_CHI,betmgm,moneyline,away,,225,2026-11-08 20:47:33,false,odds_api,false
+2026_09_TB_CHI:betmgm:moneyline:away:20261108T211532,2026_09_TB_CHI,betmgm,moneyline,away,,225,2026-11-08 21:15:32,false,odds_api,false
 2026_09_TB_CHI:betmgm:moneyline:home:20261102T013509,2026_09_TB_CHI,betmgm,moneyline,home,,-275,2026-11-02 01:35:09,false,odds_api,false
 2026_09_TB_CHI:betmgm:moneyline:home:20261105T223536,2026_09_TB_CHI,betmgm,moneyline,home,,-275,2026-11-05 22:35:36,false,odds_api,false
 2026_09_TB_CHI:betmgm:moneyline:home:20261106T002841,2026_09_TB_CHI,betmgm,moneyline,home,,-275,2026-11-06 00:28:41,false,odds_api,false
@@ -1519,6 +1592,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betmgm:moneyline:home:20261108T173633,2026_09_TB_CHI,betmgm,moneyline,home,,-275,2026-11-08 17:36:33,false,odds_api,false
 2026_09_TB_CHI:betmgm:moneyline:home:20261108T183831,2026_09_TB_CHI,betmgm,moneyline,home,,-275,2026-11-08 18:38:31,false,odds_api,false
 2026_09_TB_CHI:betmgm:moneyline:home:20261108T204733,2026_09_TB_CHI,betmgm,moneyline,home,,-275,2026-11-08 20:47:33,false,odds_api,false
+2026_09_TB_CHI:betmgm:moneyline:home:20261108T211532,2026_09_TB_CHI,betmgm,moneyline,home,,-275,2026-11-08 21:15:32,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:away:20261105T223559,2026_09_TB_CHI,betonlineag,moneyline,away,,222,2026-11-05 22:35:59,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:away:20261106T002905,2026_09_TB_CHI,betonlineag,moneyline,away,,222,2026-11-06 00:29:05,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:away:20261106T025806,2026_09_TB_CHI,betonlineag,moneyline,away,,222,2026-11-06 02:58:06,false,odds_api,false
@@ -1526,6 +1600,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betonlineag:moneyline:away:20261108T173729,2026_09_TB_CHI,betonlineag,moneyline,away,,212,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:away:20261108T183907,2026_09_TB_CHI,betonlineag,moneyline,away,,211,2026-11-08 18:39:07,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:away:20261108T204732,2026_09_TB_CHI,betonlineag,moneyline,away,,211,2026-11-08 20:47:32,false,odds_api,false
+2026_09_TB_CHI:betonlineag:moneyline:away:20261108T211549,2026_09_TB_CHI,betonlineag,moneyline,away,,211,2026-11-08 21:15:49,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:home:20261105T223559,2026_09_TB_CHI,betonlineag,moneyline,home,,-270,2026-11-05 22:35:59,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:home:20261106T002905,2026_09_TB_CHI,betonlineag,moneyline,home,,-270,2026-11-06 00:29:05,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:home:20261106T025806,2026_09_TB_CHI,betonlineag,moneyline,home,,-270,2026-11-06 02:58:06,false,odds_api,false
@@ -1533,6 +1608,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betonlineag:moneyline:home:20261108T173729,2026_09_TB_CHI,betonlineag,moneyline,home,,-257,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:home:20261108T183907,2026_09_TB_CHI,betonlineag,moneyline,home,,-255,2026-11-08 18:39:07,false,odds_api,false
 2026_09_TB_CHI:betonlineag:moneyline:home:20261108T204732,2026_09_TB_CHI,betonlineag,moneyline,home,,-255,2026-11-08 20:47:32,false,odds_api,false
+2026_09_TB_CHI:betonlineag:moneyline:home:20261108T211549,2026_09_TB_CHI,betonlineag,moneyline,home,,-255,2026-11-08 21:15:49,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:away:20261102T013533,2026_09_TB_CHI,betrivers,moneyline,away,,240,2026-11-02 01:35:33,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:away:20261105T223515,2026_09_TB_CHI,betrivers,moneyline,away,,220,2026-11-05 22:35:15,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:away:20261106T002821,2026_09_TB_CHI,betrivers,moneyline,away,,220,2026-11-06 00:28:21,false,odds_api,false
@@ -1541,6 +1617,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betrivers:moneyline:away:20261108T173729,2026_09_TB_CHI,betrivers,moneyline,away,,220,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:away:20261108T183831,2026_09_TB_CHI,betrivers,moneyline,away,,220,2026-11-08 18:38:31,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:away:20261108T204732,2026_09_TB_CHI,betrivers,moneyline,away,,220,2026-11-08 20:47:32,false,odds_api,false
+2026_09_TB_CHI:betrivers:moneyline:away:20261108T211533,2026_09_TB_CHI,betrivers,moneyline,away,,220,2026-11-08 21:15:33,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:home:20261102T013533,2026_09_TB_CHI,betrivers,moneyline,home,,-305,2026-11-02 01:35:33,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:home:20261105T223515,2026_09_TB_CHI,betrivers,moneyline,home,,-275,2026-11-05 22:35:15,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:home:20261106T002821,2026_09_TB_CHI,betrivers,moneyline,home,,-275,2026-11-06 00:28:21,false,odds_api,false
@@ -1549,6 +1626,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betrivers:moneyline:home:20261108T173729,2026_09_TB_CHI,betrivers,moneyline,home,,-275,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:home:20261108T183831,2026_09_TB_CHI,betrivers,moneyline,home,,-275,2026-11-08 18:38:31,false,odds_api,false
 2026_09_TB_CHI:betrivers:moneyline:home:20261108T204732,2026_09_TB_CHI,betrivers,moneyline,home,,-275,2026-11-08 20:47:32,false,odds_api,false
+2026_09_TB_CHI:betrivers:moneyline:home:20261108T211533,2026_09_TB_CHI,betrivers,moneyline,home,,-275,2026-11-08 21:15:33,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:away:20261105T223512,2026_09_TB_CHI,betus,moneyline,away,,225,2026-11-05 22:35:12,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:away:20261106T002907,2026_09_TB_CHI,betus,moneyline,away,,225,2026-11-06 00:29:07,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:away:20261106T025830,2026_09_TB_CHI,betus,moneyline,away,,225,2026-11-06 02:58:30,false,odds_api,false
@@ -1556,6 +1634,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betus:moneyline:away:20261108T173806,2026_09_TB_CHI,betus,moneyline,away,,205,2026-11-08 17:38:06,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:away:20261108T183849,2026_09_TB_CHI,betus,moneyline,away,,205,2026-11-08 18:38:49,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:away:20261108T204713,2026_09_TB_CHI,betus,moneyline,away,,210,2026-11-08 20:47:13,false,odds_api,false
+2026_09_TB_CHI:betus:moneyline:away:20261108T211609,2026_09_TB_CHI,betus,moneyline,away,,210,2026-11-08 21:16:09,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:home:20261105T223512,2026_09_TB_CHI,betus,moneyline,home,,-270,2026-11-05 22:35:12,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:home:20261106T002907,2026_09_TB_CHI,betus,moneyline,home,,-270,2026-11-06 00:29:07,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:home:20261106T025830,2026_09_TB_CHI,betus,moneyline,home,,-270,2026-11-06 02:58:30,false,odds_api,false
@@ -1563,6 +1642,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:betus:moneyline:home:20261108T173806,2026_09_TB_CHI,betus,moneyline,home,,-245,2026-11-08 17:38:06,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:home:20261108T183849,2026_09_TB_CHI,betus,moneyline,home,,-245,2026-11-08 18:38:49,false,odds_api,false
 2026_09_TB_CHI:betus:moneyline:home:20261108T204713,2026_09_TB_CHI,betus,moneyline,home,,-250,2026-11-08 20:47:13,false,odds_api,false
+2026_09_TB_CHI:betus:moneyline:home:20261108T211609,2026_09_TB_CHI,betus,moneyline,home,,-250,2026-11-08 21:16:09,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:away:20261105T223603,2026_09_TB_CHI,bovada,moneyline,away,,220,2026-11-05 22:36:03,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:away:20261106T002825,2026_09_TB_CHI,bovada,moneyline,away,,220,2026-11-06 00:28:25,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:away:20261106T025636,2026_09_TB_CHI,bovada,moneyline,away,,220,2026-11-06 02:56:36,false,odds_api,false
@@ -1570,6 +1650,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:bovada:moneyline:away:20261108T173525,2026_09_TB_CHI,bovada,moneyline,away,,225,2026-11-08 17:35:25,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:away:20261108T183628,2026_09_TB_CHI,bovada,moneyline,away,,225,2026-11-08 18:36:28,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:away:20261108T204605,2026_09_TB_CHI,bovada,moneyline,away,,225,2026-11-08 20:46:05,false,odds_api,false
+2026_09_TB_CHI:bovada:moneyline:away:20261108T211613,2026_09_TB_CHI,bovada,moneyline,away,,225,2026-11-08 21:16:13,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:home:20261105T223603,2026_09_TB_CHI,bovada,moneyline,home,,-270,2026-11-05 22:36:03,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:home:20261106T002825,2026_09_TB_CHI,bovada,moneyline,home,,-270,2026-11-06 00:28:25,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:home:20261106T025636,2026_09_TB_CHI,bovada,moneyline,home,,-270,2026-11-06 02:56:36,false,odds_api,false
@@ -1577,6 +1658,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:bovada:moneyline:home:20261108T173525,2026_09_TB_CHI,bovada,moneyline,home,,-275,2026-11-08 17:35:25,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:home:20261108T183628,2026_09_TB_CHI,bovada,moneyline,home,,-275,2026-11-08 18:36:28,false,odds_api,false
 2026_09_TB_CHI:bovada:moneyline:home:20261108T204605,2026_09_TB_CHI,bovada,moneyline,home,,-275,2026-11-08 20:46:05,false,odds_api,false
+2026_09_TB_CHI:bovada:moneyline:home:20261108T211613,2026_09_TB_CHI,bovada,moneyline,home,,-275,2026-11-08 21:16:13,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:away:20261102T013250,2026_09_TB_CHI,draftkings,moneyline,away,,190,2026-11-02 01:32:50,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:away:20261105T223558,2026_09_TB_CHI,draftkings,moneyline,away,,240,2026-11-05 22:35:58,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:away:20261106T002907,2026_09_TB_CHI,draftkings,moneyline,away,,240,2026-11-06 00:29:07,false,odds_api,false
@@ -1585,6 +1667,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:draftkings:moneyline:away:20261108T173729,2026_09_TB_CHI,draftkings,moneyline,away,,220,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:away:20261108T183832,2026_09_TB_CHI,draftkings,moneyline,away,,220,2026-11-08 18:38:32,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:away:20261108T204732,2026_09_TB_CHI,draftkings,moneyline,away,,220,2026-11-08 20:47:32,false,odds_api,false
+2026_09_TB_CHI:draftkings:moneyline:away:20261108T211533,2026_09_TB_CHI,draftkings,moneyline,away,,220,2026-11-08 21:15:33,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:home:20261102T013250,2026_09_TB_CHI,draftkings,moneyline,home,,-230,2026-11-02 01:32:50,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:home:20261105T223558,2026_09_TB_CHI,draftkings,moneyline,home,,-298,2026-11-05 22:35:58,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:home:20261106T002907,2026_09_TB_CHI,draftkings,moneyline,home,,-298,2026-11-06 00:29:07,false,odds_api,false
@@ -1593,6 +1676,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:draftkings:moneyline:home:20261108T173729,2026_09_TB_CHI,draftkings,moneyline,home,,-270,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:home:20261108T183832,2026_09_TB_CHI,draftkings,moneyline,home,,-270,2026-11-08 18:38:32,false,odds_api,false
 2026_09_TB_CHI:draftkings:moneyline:home:20261108T204732,2026_09_TB_CHI,draftkings,moneyline,home,,-270,2026-11-08 20:47:32,false,odds_api,false
+2026_09_TB_CHI:draftkings:moneyline:home:20261108T211533,2026_09_TB_CHI,draftkings,moneyline,home,,-270,2026-11-08 21:15:33,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:away:20261102T013556,2026_09_TB_CHI,fanduel,moneyline,away,,235,2026-11-02 01:35:56,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:away:20261105T223558,2026_09_TB_CHI,fanduel,moneyline,away,,220,2026-11-05 22:35:58,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:away:20261106T002909,2026_09_TB_CHI,fanduel,moneyline,away,,220,2026-11-06 00:29:09,false,odds_api,false
@@ -1601,6 +1685,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:fanduel:moneyline:away:20261108T173729,2026_09_TB_CHI,fanduel,moneyline,away,,220,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:away:20261108T183907,2026_09_TB_CHI,fanduel,moneyline,away,,220,2026-11-08 18:39:07,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:away:20261108T204733,2026_09_TB_CHI,fanduel,moneyline,away,,220,2026-11-08 20:47:33,false,odds_api,false
+2026_09_TB_CHI:fanduel:moneyline:away:20261108T211549,2026_09_TB_CHI,fanduel,moneyline,away,,220,2026-11-08 21:15:49,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:home:20261102T013556,2026_09_TB_CHI,fanduel,moneyline,home,,-290,2026-11-02 01:35:56,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:home:20261105T223558,2026_09_TB_CHI,fanduel,moneyline,home,,-270,2026-11-05 22:35:58,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:home:20261106T002909,2026_09_TB_CHI,fanduel,moneyline,home,,-270,2026-11-06 00:29:09,false,odds_api,false
@@ -1609,6 +1694,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:fanduel:moneyline:home:20261108T173729,2026_09_TB_CHI,fanduel,moneyline,home,,-270,2026-11-08 17:37:29,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:home:20261108T183907,2026_09_TB_CHI,fanduel,moneyline,home,,-270,2026-11-08 18:39:07,false,odds_api,false
 2026_09_TB_CHI:fanduel:moneyline:home:20261108T204733,2026_09_TB_CHI,fanduel,moneyline,home,,-270,2026-11-08 20:47:33,false,odds_api,false
+2026_09_TB_CHI:fanduel:moneyline:home:20261108T211549,2026_09_TB_CHI,fanduel,moneyline,home,,-270,2026-11-08 21:15:49,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:away:20261105T223559,2026_09_TB_CHI,lowvig,moneyline,away,,222,2026-11-05 22:35:59,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:away:20261106T002843,2026_09_TB_CHI,lowvig,moneyline,away,,222,2026-11-06 00:28:43,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:away:20261106T025810,2026_09_TB_CHI,lowvig,moneyline,away,,222,2026-11-06 02:58:10,false,odds_api,false
@@ -1616,6 +1702,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:lowvig:moneyline:away:20261108T173732,2026_09_TB_CHI,lowvig,moneyline,away,,212,2026-11-08 17:37:32,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:away:20261108T183832,2026_09_TB_CHI,lowvig,moneyline,away,,211,2026-11-08 18:38:32,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:away:20261108T204733,2026_09_TB_CHI,lowvig,moneyline,away,,211,2026-11-08 20:47:33,false,odds_api,false
+2026_09_TB_CHI:lowvig:moneyline:away:20261108T211515,2026_09_TB_CHI,lowvig,moneyline,away,,211,2026-11-08 21:15:15,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:home:20261105T223559,2026_09_TB_CHI,lowvig,moneyline,home,,-270,2026-11-05 22:35:59,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:home:20261106T002843,2026_09_TB_CHI,lowvig,moneyline,home,,-270,2026-11-06 00:28:43,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:home:20261106T025810,2026_09_TB_CHI,lowvig,moneyline,home,,-270,2026-11-06 02:58:10,false,odds_api,false
@@ -1623,6 +1710,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:lowvig:moneyline:home:20261108T173732,2026_09_TB_CHI,lowvig,moneyline,home,,-257,2026-11-08 17:37:32,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:home:20261108T183832,2026_09_TB_CHI,lowvig,moneyline,home,,-255,2026-11-08 18:38:32,false,odds_api,false
 2026_09_TB_CHI:lowvig:moneyline:home:20261108T204733,2026_09_TB_CHI,lowvig,moneyline,home,,-255,2026-11-08 20:47:33,false,odds_api,false
+2026_09_TB_CHI:lowvig:moneyline:home:20261108T211515,2026_09_TB_CHI,lowvig,moneyline,home,,-255,2026-11-08 21:15:15,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:away:20261102T013358,2026_09_TB_CHI,mybookieag,moneyline,away,,210,2026-11-02 01:33:58,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:away:20261105T223534,2026_09_TB_CHI,mybookieag,moneyline,away,,229,2026-11-05 22:35:34,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:away:20261106T002756,2026_09_TB_CHI,mybookieag,moneyline,away,,229,2026-11-06 00:27:56,false,odds_api,false
@@ -1631,6 +1719,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:mybookieag:moneyline:away:20261108T173618,2026_09_TB_CHI,mybookieag,moneyline,away,,219,2026-11-08 17:36:18,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:away:20261108T183736,2026_09_TB_CHI,mybookieag,moneyline,away,,219,2026-11-08 18:37:36,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:away:20261108T204656,2026_09_TB_CHI,mybookieag,moneyline,away,,219,2026-11-08 20:46:56,false,odds_api,false
+2026_09_TB_CHI:mybookieag:moneyline:away:20261108T211422,2026_09_TB_CHI,mybookieag,moneyline,away,,219,2026-11-08 21:14:22,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:home:20261102T013358,2026_09_TB_CHI,mybookieag,moneyline,home,,-265,2026-11-02 01:33:58,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:home:20261105T223534,2026_09_TB_CHI,mybookieag,moneyline,home,,-291,2026-11-05 22:35:34,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:home:20261106T002756,2026_09_TB_CHI,mybookieag,moneyline,home,,-291,2026-11-06 00:27:56,false,odds_api,false
@@ -1639,6 +1728,7 @@ odds_id,game_id,book,market,side,line,price_american,captured_at,is_closing,sour
 2026_09_TB_CHI:mybookieag:moneyline:home:20261108T173618,2026_09_TB_CHI,mybookieag,moneyline,home,,-268,2026-11-08 17:36:18,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:home:20261108T183736,2026_09_TB_CHI,mybookieag,moneyline,home,,-268,2026-11-08 18:37:36,false,odds_api,false
 2026_09_TB_CHI:mybookieag:moneyline:home:20261108T204656,2026_09_TB_CHI,mybookieag,moneyline,home,,-268,2026-11-08 20:46:56,false,odds_api,false
+2026_09_TB_CHI:mybookieag:moneyline:home:20261108T211422,2026_09_TB_CHI,mybookieag,moneyline,home,,-268,2026-11-08 21:14:22,false,odds_api,false
 2026_10_BUF_NYJ:betrivers:moneyline:away:20261105T223516,2026_10_BUF_NYJ,betrivers,moneyline,away,,-480,2026-11-05 22:35:16,false,odds_api,false
 2026_10_BUF_NYJ:betrivers:moneyline:away:20261106T002822,2026_10_BUF_NYJ,betrivers,moneyline,away,,-480,2026-11-06 00:28:22,false,odds_api,false
 2026_10_BUF_NYJ:betrivers:moneyline:away:20261106T025832,2026_10_BUF_NYJ,betrivers,moneyline,away,,-480,2026-11-06 02:58:32,false,odds_api,false
