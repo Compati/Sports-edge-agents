@@ -8,6 +8,7 @@ Run:  python -m agents.orchestrator "Which Week 18 games have the best moneyline
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import sys
 from typing import Any
@@ -138,6 +139,11 @@ def mcp_config(db_path: str | None) -> dict[str, Any]:
     }
 
 
+def model_usage_json(model_usage: dict[str, Any] | None) -> str | None:
+    """Per-model usage (tokens, cache, cost) for a run, as JSON. None when the SDK reported none."""
+    return json.dumps(model_usage, default=str) if model_usage else None
+
+
 def token_usage(
     usage: dict[str, Any] | None, model_usage: dict[str, Any] | None = None
 ) -> tuple[int | None, int | None]:
@@ -202,7 +208,7 @@ async def collect(
     """Run one SDK query and close the run in the log. Returns (structured output or None, final text,
     'ok' | 'error', input tokens, output tokens)."""
     structured, text, status = None, "", "error"
-    input_tokens = output_tokens = None
+    input_tokens = output_tokens = total_cost_usd = usage_json = None
     try:
         async for msg in query(prompt=question, options=options):
             if isinstance(msg, AssistantMessage):
@@ -213,8 +219,10 @@ async def collect(
                 if msg.structured_output is not None:
                     structured = msg.structured_output
                 input_tokens, output_tokens = token_usage(msg.usage, msg.model_usage)
+                total_cost_usd = msg.total_cost_usd
+                usage_json = model_usage_json(msg.model_usage)
     finally:
-        log.finish_run(run_id, status, text, input_tokens, output_tokens)
+        log.finish_run(run_id, status, text, input_tokens, output_tokens, total_cost_usd, usage_json)
     return structured, text, status, input_tokens, output_tokens
 
 

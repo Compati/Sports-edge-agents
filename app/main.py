@@ -1,4 +1,4 @@
-"""Streamlit shell: ask a question, see ranked picks with edge, EV and reasoning.
+"""Streamlit app: ask the agents, then read the answer as modules (answer, metrics, picks, activity, trace).
 
 Run:  streamlit run app/main.py
 Reads the decision log (picks, agent_runs, tool_calls, pick_outcomes) from $DB_PATH.
@@ -6,6 +6,7 @@ Reads the decision log (picks, agent_runs, tool_calls, pick_outcomes) from $DB_P
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 
 import duckdb
@@ -31,6 +32,27 @@ def default_db() -> str:
 DB_PATH = DEMO_DB if DEMO else default_db()
 
 
+@st.cache_resource(show_spinner=False)
+def migrate_db() -> None:
+    """Bring an older database up to the current schema (new columns) before the app reads it.
+    Runs once per server process; skipped in demo mode, when the file is missing, or when busy."""
+    if DEMO or not os.path.exists(DB_PATH):
+        return
+    try:
+        conn = connect(DB_PATH)
+    except duckdb.IOException:
+        return
+    try:
+        init_schema(conn)
+    finally:
+        conn.close()
+
+
+migrate_db()
+
+
+# ---- data access ------------------------------------------------------------------------------
+
 def query_df(sql: str, params: list | None = None) -> pd.DataFrame:
     """Short-lived read-only connection, so the MCP servers and logger are never blocked."""
     try:
@@ -47,7 +69,7 @@ def query_df(sql: str, params: list | None = None) -> pd.DataFrame:
 
 def recent_runs() -> pd.DataFrame:
     return query_df(
-        "SELECT run_id, started_at, status, question, input_tokens, output_tokens FROM agent_runs ORDER BY started_at DESC LIMIT 20"
+        "SELECT run_id, started_at, status, question FROM agent_runs ORDER BY started_at DESC LIMIT 20"
     )
 
 
@@ -62,18 +84,162 @@ def picks_for_run(run_id: str) -> pd.DataFrame:
 
 def trace_for_run(run_id: str) -> pd.DataFrame:
     return query_df(
-        "SELECT called_at, tool, result_source, latency_ms, error FROM tool_calls"
+        "SELECT called_at, agent, tool, result_source, latency_ms, error FROM tool_calls"
         " WHERE run_id = ? ORDER BY called_at", [run_id],
     )
 
 
-def show_run(run_id: str) -> None:
-    picks = picks_for_run(run_id)
-    run_info = query_df("SELECT input_tokens, output_tokens FROM agent_runs WHERE run_id = ?", [run_id])
+def runs_performance() -> pd.DataFrame:
+    """One row per finished run: wall-clock duration, tokens, tool-call count and mean latency."""
+    df = query_df(
+        "SELECT a.run_id, a.started_at, a.finished_at, a.status, a.demo_mode, a.input_tokens, a.output_tokens,"
+        " a.total_cost_usd, a.model_usage, count(t.call_id) AS tool_calls, avg(t.latency_ms) AS avg_latency_ms"
+        " FROM agent_runs a LEFT JOIN tool_calls t USING (run_id)"
+        " WHERE a.finished_at IS NOT NULL"
+        " GROUP BY a.run_id, a.started_at, a.finished_at, a.status, a.demo_mode, a.input_tokens, a.output_tokens,"
+        " a.total_cost_usd, a.model_usage"
+        " ORDER BY a.started_at DESC LIMIT 50"
+    )
+    if df.empty:
+        return df
+    df["duration_s"] = (df["finished_at"] - df["started_at"]).dt.total_seconds()
+    # NaN when neither count was recorded (runs made before token tracking)
+    df["total_tokens"] = df[["input_tokens", "output_tokens"]].sum(axis=1, min_count=1)
+    df["models"] = df["model_usage"].apply(lambda s: ", ".join(json.loads(s)) if isinstance(s, str) else None)
+    return df
 
-    if picks.empty:
-        st.info("No picks flagged in this run. That is a valid answer: it means no edge cleared the threshold.")
-    else:
+
+def usage_by_model(model_usage: object) -> pd.DataFrame:
+    """One row per model from the SDK's per-model usage JSON (empty when none was recorded)."""
+    if not isinstance(model_usage, str):
+        return pd.DataFrame()
+    return pd.DataFrame([{
+        "model": name,
+        "input tokens": u.get("inputTokens", 0),
+        "output tokens": u.get("outputTokens", 0),
+        "cache read": u.get("cacheReadInputTokens", 0),
+        "cache write": u.get("cacheCreationInputTokens", 0),
+        "cost (USD)": u.get("costUSD", 0.0),
+    } for name, u in json.loads(model_usage).items()])
+
+
+def fmt_cost(value: object) -> str:
+    return f"${value:.4f}" if pd.notna(value) else "not recorded"
+
+
+def agent_timing(run_id: str) -> pd.DataFrame:
+    return query_df(
+        "SELECT agent, count(*) AS calls, round(avg(latency_ms)) AS avg_ms, max(latency_ms) AS max_ms,"
+        " count(*) FILTER (WHERE error IS NOT NULL) AS errors"
+        " FROM tool_calls WHERE run_id = ? GROUP BY agent ORDER BY calls DESC", [run_id],
+    )
+
+
+def fmt_tokens(value: float | None) -> str:
+    return f"{int(value):,}" if pd.notna(value) else "not recorded"
+
+
+# ---- modules -----------------------------------------------------------------------------------
+
+def header() -> None:
+    st.title("Sports Edge Agents")
+    st.caption(f"Mode: {'DEMO replay' if DEMO else 'live'} · Database: {DB_PATH}")
+    if DEMO:
+        st.warning(
+            "DEMO MODE: replaying a recorded run of real Week 9 data. No model or network is used; "
+            "the guardrail checks the recorded tool calls live."
+        )
+    st.caption(DISCLAIMER)
+
+
+def ask_module() -> None:
+    with st.container(border=True):
+        st.subheader("Ask the agents")
+        col1, col2 = st.columns([4, 1], vertical_alignment="bottom")
+        with col1:
+            if DEMO:
+                from agents.demo import golden_question
+
+                question = st.text_input("Question (the recording answers this one)", golden_question(),
+                                         disabled=True)
+            else:
+                question = st.text_input("Question", "Which upcoming games have the best moneyline value?")
+        with col2:
+            if st.button("Replay recorded run" if DEMO else "Run agents", type="primary",
+                         use_container_width=True):
+                from agents.orchestrator import (
+                    run,  # imported lazily: needs the Claude SDK and an API key
+                )
+
+                with st.spinner("Agents are working..."):
+                    try:
+                        answer = asyncio.run(run(question, DB_PATH))
+                    except Exception as exc:  # noqa: BLE001 - show auth/network problems, not a stack trace
+                        st.error(f"Run failed: {exc}")
+                    else:
+                        st.session_state["run_id"] = answer.run_id
+                        st.session_state["summary"] = answer
+                        st.rerun()
+
+
+def answer_module() -> None:
+    answer = st.session_state.get("summary")
+    if answer is None:
+        return
+    with st.container(border=True):
+        st.subheader("Answer")
+        st.write(answer.summary)
+        for c in answer.caveats:
+            st.caption(f"⚠ {c}")
+
+
+def kpi_module(run_id: str, picks: pd.DataFrame) -> None:
+    """Headline numbers for one run: picks by tier, best EV, timing and tokens."""
+    perf = runs_performance()
+    row = perf[perf["run_id"] == run_id] if not perf.empty else perf
+    strong = int((picks["tier"] == "strong").sum()) if not picks.empty else 0
+    cols = st.columns(8)
+    cols[0].metric("Strong picks", strong)
+    cols[1].metric("Lean picks", len(picks) - strong)
+    cols[2].metric("Best EV", f"{picks['ev'].max():+.1%}" if not picks.empty else "none")
+    if row.empty:
+        cols[3].metric("Duration", "running")
+        cols[4].metric("Tool calls", "-")
+        cols[5].metric("Cost", "-")
+        cols[6].metric("Input tokens", "-")
+        cols[7].metric("Output tokens", "-")
+        return
+    r = row.iloc[0]
+    if r["demo_mode"]:
+        st.caption("Demo replay: timings are for the replay, not a live model call.")
+    cols[3].metric("Duration", f"{r['duration_s']:.0f} s")
+    cols[4].metric("Tool calls", f"{int(r['tool_calls']):,}")
+    cols[5].metric("Cost", fmt_cost(r["total_cost_usd"]))
+    cols[6].metric("Input tokens", fmt_tokens(r["input_tokens"]))
+    cols[7].metric("Output tokens", fmt_tokens(r["output_tokens"]))
+
+
+def models_module(run_id: str) -> None:
+    """Which models the run used, and what each one cost."""
+    perf = runs_performance()
+    row = perf[perf["run_id"] == run_id] if not perf.empty else perf
+    with st.container(border=True):
+        st.subheader("Models and cost")
+        usage = usage_by_model(row.iloc[0]["model_usage"]) if not row.empty else pd.DataFrame()
+        if usage.empty:
+            st.info("No per-model usage was recorded for this run. It was made before cost tracking.")
+            return
+        st.dataframe(usage, width="stretch", hide_index=True,
+                     column_config={"cost (USD)": st.column_config.NumberColumn(format="$%.4f")})
+        st.caption("Input tokens include cached reads and writes. The cache columns show how much was cached.")
+
+
+def picks_module(picks: pd.DataFrame) -> None:
+    with st.container(border=True):
+        st.subheader("Picks")
+        if picks.empty:
+            st.info("No picks flagged in this run. That is a valid answer: it means no edge cleared the threshold.")
+            return
         if picks["is_synthetic"].any():
             st.warning("DEMO DATA: these picks come from synthetic games and odds.")
         for _, p in picks.iterrows():
@@ -89,24 +255,60 @@ def show_run(run_id: str) -> None:
                 if pd.notna(p["result"]):
                     st.caption(f"Graded: {p['result']} · {p['profit_units']:+.2f}u")
 
-    with st.expander("Tool calls behind this answer"):
+
+def activity_module(run_id: str) -> None:
+    """Per-agent calls, latency and errors, as a table and a bar chart of average latency."""
+    timing = agent_timing(run_id)
+    with st.container(border=True):
+        st.subheader("Agent activity")
+        if timing.empty:
+            st.caption("No tool calls were logged for this run.")
+            return
+        table, chart = st.columns([1, 1], gap="large")
+        with table:
+            st.dataframe(timing, width="stretch", hide_index=True,
+                         column_config={"avg_ms": st.column_config.NumberColumn("avg latency (ms)"),
+                                        "max_ms": st.column_config.NumberColumn("max latency (ms)")})
+        with chart:
+            st.caption("Average tool latency by agent (ms)")
+            st.bar_chart(timing.set_index("agent")["avg_ms"], horizontal=True)
+        errors = int(timing["errors"].sum())
+        if errors:
+            st.caption(f"{errors} tool call(s) failed in this run. See the trace below.")
+
+
+def trace_module(run_id: str) -> None:
+    with st.expander("Tool call trace"):
         st.dataframe(trace_for_run(run_id), width="stretch", hide_index=True)
 
-    # Token usage footer
-    if not run_info.empty:
-        input_tok = run_info.iloc[0].get("input_tokens")
-        output_tok = run_info.iloc[0].get("output_tokens")
-        # Handle NULL/NA values from database
-        input_tok = int(input_tok) if pd.notna(input_tok) else 0
-        output_tok = int(output_tok) if pd.notna(output_tok) else 0
-        total = input_tok + output_tok
-        if total > 0:
-            st.divider()
-            c1, c2, c3 = st.columns(3)
-            c1.metric("Input tokens", f"{input_tok:,}")
-            c2.metric("Output tokens", f"{output_tok:,}")
-            c3.metric("Total", f"{total:,}")
 
+def run_selector() -> str | None:
+    runs = recent_runs()
+    if runs.empty:
+        st.info(f"No runs logged yet in {DB_PATH}.")
+        return None
+    labels = {r.run_id: f"{r.started_at:%m-%d %H:%M} · {r.status} · {r.question[:60]}"
+              for r in runs.itertuples()}
+    default = st.session_state.get("run_id", runs.iloc[0]["run_id"])
+    return st.selectbox("Select run to view details", list(labels), index=list(labels).index(default)
+                        if default in labels else 0, format_func=labels.get, label_visibility="collapsed")
+
+
+def run_tab() -> None:
+    ask_module()
+    answer_module()
+    run_id = run_selector()
+    if run_id is None:
+        return
+    picks = picks_for_run(run_id)
+    kpi_module(run_id, picks)
+    models_module(run_id)
+    picks_module(picks)
+    activity_module(run_id)
+    trace_module(run_id)
+
+
+# ---- performance tab ---------------------------------------------------------------------------
 
 @st.cache_data(ttl=300, show_spinner=False)
 def market_view() -> tuple[int, int, pd.DataFrame] | None:
@@ -134,6 +336,52 @@ def market_view() -> tuple[int, int, pd.DataFrame] | None:
     } for r in resp.rows])
     return season, week, df
 
+
+def performance_tab() -> None:
+    perf = runs_performance()
+    if perf.empty:
+        st.info("No finished runs yet.")
+        return
+    live = perf[(~perf["demo_mode"].astype(bool)) & (perf["status"] == "ok")]
+
+    with st.container(border=True):
+        st.subheader("Benchmarks")
+        if live.empty:
+            st.info("No finished live runs yet. Demo replays are not benchmarked.")
+        else:
+            tokens = live["total_tokens"].dropna()
+            costs = live["total_cost_usd"].dropna()
+            c1, c2, c3, c4, c5 = st.columns(5)
+            c1.metric("Live runs", len(live))
+            c2.metric("Median duration", f"{live['duration_s'].median():.0f} s")
+            c3.metric("Median tokens per run", f"{tokens.median():,.0f}" if not tokens.empty else "not recorded")
+            c4.metric("Median cost per run", fmt_cost(costs.median()) if not costs.empty else "not recorded")
+            c5.metric("Total spend", f"${costs.sum():.4f}" if not costs.empty else "not recorded")
+            st.caption("Medians use live runs with status ok. Demo replays are excluded.")
+
+    if not live.empty:
+        with st.container(border=True):
+            st.subheader("Duration trend")
+            st.line_chart(live.sort_values("started_at").set_index("started_at")["duration_s"])
+
+    with st.container(border=True):
+        st.subheader("Run history")
+        st.dataframe(
+            perf[["started_at", "status", "demo_mode", "models", "duration_s", "tool_calls", "total_tokens",
+                  "total_cost_usd", "avg_latency_ms"]],
+            width="stretch", hide_index=True,
+            column_config={
+                "started_at": st.column_config.DatetimeColumn("started (UTC)", format="MM-DD HH:mm"),
+                "models": st.column_config.TextColumn("models"),
+                "duration_s": st.column_config.NumberColumn("duration (s)", format="%.0f"),
+                "total_tokens": st.column_config.NumberColumn("tokens", format="%d"),
+                "total_cost_usd": st.column_config.NumberColumn("cost (USD)", format="$%.4f"),
+                "avg_latency_ms": st.column_config.NumberColumn("avg tool latency (ms)", format="%.0f"),
+            },
+        )
+
+
+# ---- weekly report tab (unchanged content) ----------------------------------------------------
 
 def weekly_report() -> None:
     from model.slate_report import evaluate, format_report
@@ -245,93 +493,19 @@ def predictions_tab() -> None:
         st.dataframe(lessons, width="stretch", hide_index=True)
 
 
-@st.cache_resource
-def migrate_db() -> None:
-    """Bring an older database up to the current schema (new columns) before the app reads it."""
-    if DEMO or not os.path.exists(DB_PATH):
-        return
-    try:
-        conn = connect(DB_PATH)
-    except duckdb.IOException:  # held by another process: the next writer migrates it
-        return
-    try:
-        init_schema(conn)
-    finally:
-        conn.close()
-
-
 def main() -> None:
     st.set_page_config(page_title="Sports Edge Agents", layout="wide")
-    migrate_db()
-    st.title("Sports Edge Agents")
-    if DEMO:
-        st.warning(
-            "DEMO MODE: replaying a recorded run of real Week 9 data. No model or network is used; "
-            "the guardrail checks the recorded tool calls live."
-        )
-    st.caption(DISCLAIMER)
-    ask_tab, predict_tab, report_tab = st.tabs(["Ask the agents", "Predictions", "Weekly report"])
-    with report_tab:
-        weekly_report()
-    with predict_tab:
+    header()
+    run_tab_ui, predict_tab_ui, performance_tab_ui, report_tab_ui = st.tabs(
+        ["Run", "Predictions", "Performance", "Weekly report"])
+    with run_tab_ui:
+        run_tab()
+    with predict_tab_ui:
         predictions_tab()
-    with ask_tab:
-        ask_tab_body()
-
-
-def ask_tab_body() -> None:
-    col1, col2 = st.columns([3, 1], gap="large")
-
-    with col1:
-        st.subheader("Ask the agents")
-        if DEMO:
-            from agents.demo import golden_question
-
-            question = st.text_input("Question (the recording answers this one)", golden_question(),
-                                     disabled=True)
-        else:
-            question = st.text_input("Question", "Which upcoming games have the best moneyline value?")
-
-    with col2:
-        st.subheader("Action")
-        if st.button("Replay recorded run" if DEMO else "Run agents", type="primary", width="stretch"):
-            from agents.orchestrator import (
-                run,  # imported lazily: needs the Claude SDK and an API key
-            )
-
-            with st.spinner("Agents are working..."):
-                try:
-                    answer = asyncio.run(run(question, DB_PATH))
-                except Exception as exc:  # noqa: BLE001 - show auth/network problems, not a stack trace
-                    st.error(f"Run failed: {exc}")
-                else:
-                    st.session_state["run_id"] = answer.run_id
-                    st.session_state["summary"] = answer
-                    st.rerun()
-
-    answer = st.session_state.get("summary")
-    if answer is not None:
-        st.divider()
-        st.subheader("Answer")
-        st.write(answer.summary)
-        if answer.caveats:
-            st.subheader("Caveats")
-            for c in answer.caveats:
-                st.caption(f"⚠ {c}")
-
-    runs = recent_runs()
-    if runs.empty:
-        st.info(f"No runs logged yet in {DB_PATH}.")
-        return
-
-    st.divider()
-    st.subheader("Previous runs")
-    labels = {r.run_id: f"{r.started_at:%m-%d %H:%M} · {r.status} · {r.question[:60]}"
-              for r in runs.itertuples()}
-    default = st.session_state.get("run_id", runs.iloc[0]["run_id"])
-    run_id = st.selectbox("Select run to view details", list(labels), index=list(labels).index(default)
-                          if default in labels else 0, format_func=labels.get, label_visibility="collapsed")
-    show_run(run_id)
+    with performance_tab_ui:
+        performance_tab()
+    with report_tab_ui:
+        weekly_report()
 
 
 main()
