@@ -5,6 +5,36 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-09 - Scheduled runs verified, PR #5 merged (cost tracking + app reorganized)
+
+**What was done**
+- **Scheduled picks verified end to end.** Every Weekly picks and Refresh data run since Nov 5 is green, and the bot
+  commits "Weekly picks data ..." to `main` (Nov 5, 6 and 8). Week 9: the early run (`ff89c6ff...`) picked JAX@BAL and
+  CIN@ATL, the Sunday `--slate all` run (`30ca9ed9...`) picked the other 13. All 15 games have exactly one pick, none
+  picked twice, so the commit step, the Sunday run and the skip-if-picked rule all work.
+- **PR #5 merged** (`47b5af3`, branch `token-cost-tracking`, by Jacob Otiende): `agent_runs` gets `total_cost_usd` and
+  `model_usage` (per-model JSON); both are added to existing databases by `ADD COLUMN IF NOT EXISTS`. `app/main.py` is
+  split into modules with tabs Run / Predictions / Performance / Weekly report (per-run cost, tokens, duration, per-model
+  usage, per-agent latency; Performance tab has live-run medians and total spend). Adds a project `CLAUDE.md` (Docker
+  rebuild rules). Checked before merging on top of current `main`: no conflicts, 210 tests pass, ruff clean. Docker
+  image rebuilt and the app loaded locally.
+- This replaces the token footer from the Nov 2 entries with a KPI row and the Models and cost panel.
+
+**Known issues**
+- The new layout was tested but not looked at in a browser, and no live run has filled in cost yet. Runs made before
+  the change show "not recorded".
+- If another process holds the database when the app starts, the migration is skipped until something else migrates it.
+- `weekly-picks-and-exchanges` is a stale remote branch (merged in PR #2, nothing ahead of `main`); left in place for now.
+- Week 9 is not graded yet: the last game was not final when this was written.
+
+**Next steps**
+1. After the Week 9 games are final, let the next run grade them, then review the picks against results.
+2. Run the agents once live and read the real cost per run from the Performance tab (the "about a dollar" figure in
+   the Nov 3 entry is an estimate).
+3. Look at the new app layout in a browser; delete the stale branch when ready.
+4. Still open from before: first lessons need 8+ graded games per group (about week 11-12); re-check the cron times
+   in March.
+
 ## 2026-11-03 (later) - Dry run verified on GitHub, PRs merged, what to check next
 
 **What was done**
