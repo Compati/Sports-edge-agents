@@ -5,6 +5,14 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-10 (later) - Week 9 write-up, model selection
+
+- `docs/week-09-results.md`: games table, calibration, honest caveats (agent = market favourite in all 15 games; ~2 sd lucky; n too small).
+- **Model options**: the model was hard-coded (`claude-sonnet-5-5`). Now `SEA_MODEL` (orchestrator) and `SEA_SUBAGENT_MODEL` (specialists, default inherit) env vars, `--model` / `--subagent-model` flags on `agents.predictor`, and `model` / `subagent_model` inputs plus repo variables of the same names in `weekly-picks.yml`. Aliases (opus/sonnet/haiku) or full ids. Default unchanged. Test added (211 pass).
+- Not yet run live with a non-default model; do a dry run (Dry run ticked) to compare cost.
+
+---
+
 ## 2026-11-10 - Week 9 graded
 
 - Pulled `main`, imported `collected/`, refreshed 2026 results, ran `python -m model.prediction_grading --db var/nfl.duckdb`: **15 graded**.

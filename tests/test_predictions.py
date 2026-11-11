@@ -556,3 +556,18 @@ def test_weekly_picks_workflow_is_consistent_with_the_code():
     assert "dry_run:" in text and re.search(r"Commit collected data\n\s+if: \$\{\{ !inputs\.dry_run \}\}", text)
     assert "git push" not in text.split("Commit collected data")[0]  # nothing pushes before that step
     assert "group: refresh-data" in (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "refresh.yml").read_text()
+
+
+def test_model_selection_env(monkeypatch):
+    from agents import orchestrator as o
+
+    monkeypatch.delenv("SEA_MODEL", raising=False)
+    monkeypatch.delenv("SEA_SUBAGENT_MODEL", raising=False)
+    assert o.get_model() == o.DEFAULT_MODEL
+    assert o.get_subagents() is o.SUBAGENTS
+    monkeypatch.setenv("SEA_MODEL", "opus")
+    monkeypatch.setenv("SEA_SUBAGENT_MODEL", "haiku")
+    assert o.get_model() == "opus"
+    subs = o.get_subagents()
+    assert set(subs) == set(o.SUBAGENTS) and all(a.model == "haiku" for a in subs.values())
+    assert all(a.model is None for a in o.SUBAGENTS.values())  # originals untouched

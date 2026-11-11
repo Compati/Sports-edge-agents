@@ -30,7 +30,14 @@ from datetime import UTC, datetime, timedelta
 from claude_agent_sdk import ClaudeAgentOptions
 
 from agents.decision_log import DecisionLog
-from agents.orchestrator import MODEL, SUBAGENTS, collect, logging_hooks, mcp_config
+from agents.orchestrator import (
+    SUBAGENTS,
+    collect,
+    get_model,
+    get_subagents,
+    logging_hooks,
+    mcp_config,
+)
 from agents.predictions import DraftSlate, build_predictions, store_predictions
 from contracts.agents import DISCLAIMER
 from contracts.prediction import Prediction
@@ -197,10 +204,10 @@ async def predict_week(
     log = DecisionLog(db_path)
     run_id = log.start_run(question)
     options = ClaudeAgentOptions(
-        model=MODEL,
+        model=get_model(),
         system_prompt=SYSTEM_PROMPT,
         mcp_servers=mcp_config(db_path),
-        agents=SUBAGENTS,
+        agents=get_subagents(),
         allowed_tools=[*PREDICTOR_TOOLS, *(t for a in SUBAGENTS.values() for t in a.tools)],
         tools=["Agent"],
         max_turns=max_turns,
@@ -290,7 +297,15 @@ def main() -> None:
                     help="rebuild history from this season first (a fresh database needs 2018)")
     ap.add_argument("--no-refresh", action="store_true",
                     help="skip the results, price, grading and lesson refresh before picking")
+    ap.add_argument("--model", default=None,
+                    help="orchestrator model: alias (opus, sonnet, haiku) or full id; default env SEA_MODEL, else the built-in default")
+    ap.add_argument("--subagent-model", default=None,
+                    help="model for the specialist sub-agents; default env SEA_SUBAGENT_MODEL, else same as the orchestrator")
     args = ap.parse_args()
+    if args.model:
+        os.environ["SEA_MODEL"] = args.model
+    if args.subagent_model:
+        os.environ["SEA_SUBAGENT_MODEL"] = args.subagent_model
     if bool(args.season) != bool(args.weeks):
         raise SystemExit("give both --season and --weeks, or neither")
     _runs, failures = asyncio.run(predict_weeks(

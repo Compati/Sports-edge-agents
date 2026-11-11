@@ -207,7 +207,7 @@ nightly scheduler beyond item 1.
 ## Phase 4: Paper trade and demo (Week 6). Demo day
 - [ ] C One week of live logging: `scan_slate` snapshots before kickoff (market, model, gap) graded after the games, plus any `picks`. Few or no picks expected with one book (see priority 2)
 - [~] C Weekly feedback report built (`model.slate_report`, by tier; Weekly report tab in the app), waiting for 50 graded games: calibration, log loss vs market, gap-bucket outcomes, CLV (needs open lines) and ROI of any picks, by model version
-- [ ] C Write-up with honest results: no edge over the closing line, the gap analysis, and the market-anchored design (`NOTES.md` has the material)
+- [~] C Write-up with honest results (Week 9 done: docs/week-09-results.md; add a section per week): no edge over the closing line, the gap analysis, and the market-anchored design (`NOTES.md` has the material)
 - [ ] ? Slides and rehearsal on the golden past slate
 - [ ] D Demo-day logistics (laptop, offline check, backup video)
 

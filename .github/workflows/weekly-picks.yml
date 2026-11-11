@@ -35,6 +35,14 @@ on:
         type: choice
         options: [all, early]
         default: all
+      model:
+        description: "Orchestrator model (alias opus/sonnet/haiku or full id). Blank = repo variable SEA_MODEL, else the built-in default"
+        type: string
+        default: ""
+      subagent_model:
+        description: "Specialist sub-agent model. Blank = repo variable SEA_SUBAGENT_MODEL, else same as the orchestrator"
+        type: string
+        default: ""
       dry_run:
         description: "Dry run: do everything but do not commit. The picks stay out of collected/, so the scheduled runs still pick those games; download the result from the run's artifacts"
         type: boolean
@@ -67,6 +75,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          SEA_MODEL: ${{ inputs.model || vars.SEA_MODEL }}
+          SEA_SUBAGENT_MODEL: ${{ inputs.subagent_model || vars.SEA_SUBAGENT_MODEL }}
           SLATE: ${{ inputs.slate || ((github.event.schedule == '0 17 * * 4' || github.event.schedule == '30 19 * * 4') && 'early' || 'all') }}
         shell: bash
         run: python -m agents.predictor --db var/ci.duckdb --from-season 2018 --slate "$SLATE" 2>&1 | tee picks.log

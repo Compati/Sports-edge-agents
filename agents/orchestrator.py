@@ -85,7 +85,23 @@ SUBAGENTS: dict[str, AgentDefinition] = {
     ),
 }
 ORCHESTRATOR_TOOLS = ["Agent", "mcp__model__scan_slate"]
-MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
+MODEL = DEFAULT_MODEL  # kept for imports; use get_model() so SEA_MODEL is honoured
+
+
+def get_model() -> str:
+    """Orchestrator model: SEA_MODEL (an alias like "opus"/"sonnet"/"haiku" or a full model id), else the default."""
+    return os.environ.get("SEA_MODEL", "").strip() or DEFAULT_MODEL
+
+
+def get_subagents() -> dict[str, AgentDefinition]:
+    """The specialists. SEA_SUBAGENT_MODEL sets their model (e.g. "haiku" to cut cost); unset they inherit the orchestrator's."""
+    import dataclasses
+
+    sub = os.environ.get("SEA_SUBAGENT_MODEL", "").strip()
+    if not sub:
+        return SUBAGENTS
+    return {k: dataclasses.replace(v, model=sub) for k, v in SUBAGENTS.items()}
 
 SYSTEM_PROMPT = f"""You are the analyst behind a market-anchored NFL betting tool.
 The market's no-vig probability (fair_p) is the best estimate we have. Testing on 2020-2025 showed
@@ -239,10 +255,10 @@ async def run(
     run_id = log.start_run(question)
 
     options = ClaudeAgentOptions(
-        model=MODEL,
+        model=get_model(),
         system_prompt=SYSTEM_PROMPT,
         mcp_servers=mcp_config(db_path),
-        agents=SUBAGENTS,
+        agents=get_subagents(),
         allowed_tools=[*ORCHESTRATOR_TOOLS, *(t for a in SUBAGENTS.values() for t in a.tools)],
         tools=["Agent"],  # no built-in file/shell tools except delegation
         max_turns=max_turns,
