@@ -5,6 +5,15 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-10 - Week 9 graded
+
+- Pulled `main`, imported `collected/`, refreshed 2026 results, ran `python -m model.prediction_grading --db var/nfl.duckdb`: **15 graded**.
+- Agent hit 14/15 (93%), Brier 0.121; market baseline hit 93%, Brier 0.119. No picks against the market, so the agent matched the baseline (no measurable edge or loss yet; n=15 is far too small to conclude anything). Exchanges Brier 0.117 vs books 0.1195.
+- Gotcha: `.env` DB_PATH is `var/sea.duckdb`; pass `--db var/nfl.duckdb` explicitly or grading/report runs on the wrong DB and shows 0 graded.
+- Tests: 210 pass. Next: Week 10 picks (Thu run), first lessons need 8+ graded games per group (~wk 11-12), live-run cost reading from the Performance tab.
+
+---
+
 ## 2026-11-09 - Scheduled runs verified, PR #5 merged (cost tracking + app reorganized)
 
 **What was done**
