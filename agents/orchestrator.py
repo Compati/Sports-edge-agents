@@ -89,16 +89,20 @@ DEFAULT_MODEL = "claude-sonnet-5-5"
 MODEL = DEFAULT_MODEL  # kept for imports; use get_model() so SEA_MODEL is honoured
 
 
-def get_model() -> str:
-    """Orchestrator model: SEA_MODEL (an alias like "opus"/"sonnet"/"haiku" or a full model id), else the default."""
-    return os.environ.get("SEA_MODEL", "").strip() or DEFAULT_MODEL
+# Choices offered in the app: label -> model id.
+MODEL_CHOICES = {"Sonnet 5.5 (default)": DEFAULT_MODEL, "Haiku 5.5 (faster, cheaper)": "claude-haiku-5-5"}
 
 
-def get_subagents() -> dict[str, AgentDefinition]:
+def get_model(override: str | None = None) -> str:
+    """Orchestrator model: the override, else SEA_MODEL (alias like "opus"/"sonnet"/"haiku" or a full id), else the default."""
+    return (override or "").strip() or os.environ.get("SEA_MODEL", "").strip() or DEFAULT_MODEL
+
+
+def get_subagents(override: str | None = None) -> dict[str, AgentDefinition]:
     """The specialists. SEA_SUBAGENT_MODEL sets their model (e.g. "haiku" to cut cost); unset they inherit the orchestrator's."""
     import dataclasses
 
-    sub = os.environ.get("SEA_SUBAGENT_MODEL", "").strip()
+    sub = (override or "").strip() or os.environ.get("SEA_SUBAGENT_MODEL", "").strip()
     if not sub:
         return SUBAGENTS
     return {k: dataclasses.replace(v, model=sub) for k, v in SUBAGENTS.items()}
@@ -243,7 +247,7 @@ async def collect(
 
 
 async def run(
-    question: str, db_path: str | None = None, max_turns: int = 20
+    question: str, db_path: str | None = None, max_turns: int = 20, model: str | None = None
 ) -> OrchestratorAnswer:
     """Answer one question; picks are guardrail-checked and stored. DEMO_MODE=1 replays a recording."""
     from agents import demo
@@ -255,10 +259,10 @@ async def run(
     run_id = log.start_run(question)
 
     options = ClaudeAgentOptions(
-        model=get_model(),
+        model=get_model(model),
         system_prompt=SYSTEM_PROMPT,
         mcp_servers=mcp_config(db_path),
-        agents=get_subagents(),
+        agents=get_subagents(model),
         allowed_tools=[*ORCHESTRATOR_TOOLS, *(t for a in SUBAGENTS.values() for t in a.tools)],
         tools=["Agent"],  # no built-in file/shell tools except delegation
         max_turns=max_turns,

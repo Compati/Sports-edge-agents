@@ -571,3 +571,13 @@ def test_model_selection_env(monkeypatch):
     subs = o.get_subagents()
     assert set(subs) == set(o.SUBAGENTS) and all(a.model == "haiku" for a in subs.values())
     assert all(a.model is None for a in o.SUBAGENTS.values())  # originals untouched
+
+
+def test_model_override_beats_env(monkeypatch):
+    from agents import orchestrator as o
+
+    monkeypatch.setenv("SEA_MODEL", "opus")
+    monkeypatch.setenv("SEA_SUBAGENT_MODEL", "opus")
+    assert o.get_model("claude-haiku-5-5") == "claude-haiku-5-5"
+    assert all(a.model == "claude-haiku-5-5" for a in o.get_subagents("claude-haiku-5-5").values())
+    assert set(o.MODEL_CHOICES.values()) == {o.DEFAULT_MODEL, "claude-haiku-5-5"}

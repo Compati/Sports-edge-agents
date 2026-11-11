@@ -155,7 +155,7 @@ def header() -> None:
 def ask_module() -> None:
     with st.container(border=True):
         st.subheader("Ask the agents")
-        col1, col2 = st.columns([4, 1], vertical_alignment="bottom")
+        col1, col_model, col2 = st.columns([4, 2, 1], vertical_alignment="bottom")
         with col1:
             if DEMO:
                 from agents.demo import golden_question
@@ -164,6 +164,11 @@ def ask_module() -> None:
                                          disabled=True)
             else:
                 question = st.text_input("Question", "Which upcoming games have the best moneyline value?")
+        with col_model:
+            from agents.orchestrator import MODEL_CHOICES
+
+            label = st.selectbox("Model", list(MODEL_CHOICES), disabled=DEMO,
+                                 help="Used by the orchestrator and all specialist agents for this run.")
         with col2:
             if st.button("Replay recorded run" if DEMO else "Run agents", type="primary",
                          use_container_width=True):
@@ -173,7 +178,7 @@ def ask_module() -> None:
 
                 with st.spinner("Agents are working..."):
                     try:
-                        answer = asyncio.run(run(question, DB_PATH))
+                        answer = asyncio.run(run(question, DB_PATH, model=MODEL_CHOICES[label]))
                     except Exception as exc:  # noqa: BLE001 - show auth/network problems, not a stack trace
                         st.error(f"Run failed: {exc}")
                     else:

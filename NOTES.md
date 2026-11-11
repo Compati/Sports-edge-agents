@@ -5,6 +5,33 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-10 (evening) - Streamlit model picker; Sonnet vs Haiku trial
+
+**What was done**
+- Streamlit "Ask the agents" has a Model dropdown: Sonnet 5.5 (default) or Haiku 5.5. It goes through `run(..., model=...)` (per session, beats `SEA_MODEL` / `SEA_SUBAGENT_MODEL`), covers the orchestrator and all specialists. `MODEL_CHOICES` in `agents/orchestrator.py`. Weekly picker and scheduled runs unchanged (Sonnet). Test added (212 pass); Docker rebuilt, dropdown verified.
+- **Trial, same question** ("Which Week 10 games have the best moneyline value?", local `var/nfl.duckdb`):
+
+| | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|
+| Run | 4b77fa93c0d3 | 0a98f7b55169 |
+| Cost | $0.392 | $0.020 |
+| Duration | 61 s | 56 s |
+| Tool calls | 32 (5 agents) | 26 (5 agents) |
+| Tokens in (incl. cache) / out | 260k / 14.6k | 165k / 15.8k |
+| Picks | NYJ +380 strong, TEN +460 strong, LAC +124 lean | same three, same tiers |
+
+- Picks are deterministic from `scan_slate` tiers, so both models returned the identical three. The difference is in the written summary: Sonnet added recent form (BUF 4 of 5, NYJ 4 straight losses) and flagged unreliable rest-day numbers; Haiku was shorter, reported the model gap sizes, and noted its stats agent inferred home/away rest from game_id. Both gave the model-worse-than-market caveat (0.6296 vs 0.6070) and no injury reports.
+- `model_usage` lists only the chosen model in each run: the specialist sub-agents inherit the orchestrator's model (settles the earlier question). Real cost per run is now known: **about $0.39 on Sonnet, about $0.02 on Haiku**, well below the old "about a dollar" estimate (a pick run is bigger than this Q&A run, so measure it separately).
+
+**Not yet verified**
+- The weekly picker (`agents.predictor`) on Haiku: it writes a confidence for all ~15 games and follows lessons, which is a harder job than this Q&A. Test with Dry run ticked and `model`/`subagent_model` set before switching the schedule. Quality of Haiku on picks is untested.
+
+**Next steps**
+1. GitHub dry run of Weekly picks (default model), then one with Haiku, compare cost and picks.
+2. Thursday's scheduled Week 10 run, then grade Week 10.
+
+---
+
 ## 2026-11-10 (later) - Week 9 write-up, model selection
 
 - `docs/week-09-results.md`: games table, calibration, honest caveats (agent = market favourite in all 15 games; ~2 sd lucky; n too small).
