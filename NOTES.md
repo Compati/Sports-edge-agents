@@ -5,6 +5,37 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-17 (night) - Public hosting: gated public mode, cold-start database, deploy guide
+
+**What was done** (requirement: hosted publicly with a live URL; deploy itself is still to do, see `docs/HOSTING.md`)
+- **`PUBLIC_MODE=1`** in `app/main.py`: anyone can open the page. Visitors get the live read-only tabs and a **replay of the recorded run**
+  written to a database of their own (`var/replays/<id>.duckdb`; the live database is never written). **Live "Run agents" needs
+  `APP_PASSCODE`** (constant-time compare, 5 tries per session, nobody can unlock if it is unset, `MAX_LIVE_RUNS` live runs per unlocked
+  session). The header shows "public demo" and the age of the newest sportsbook price; the database path is hidden.
+- **Cold start (`data/bootstrap.py`)**: a host with only the repo has no database, and rebuilding 8 seasons of play-by-play needs too much memory.
+  History is immutable, so `deploy/history.duckdb.gz` (1.2 MB: games, team stats, QB logs, nflverse lines, injury reports) is committed. Start =
+  restore it, import `collected/`, run only the free refresh steps for the current season (nflverse, injuries, injury_load, news, grade,
+  grade_predictions, lessons). Never the Odds API / exchanges. Measured: 18 s locally, about 35 s in a clean container.
+- `requirements.txt` (a test keeps it identical to `pyproject.toml`), `.streamlit/config.toml`, `.streamlit/secrets.toml.example`, `docs/HOSTING.md`
+  (deploy steps, checklist, known limits). The app puts the repo root on `sys.path`, so no pip install of the project is needed.
+  Dockerfile now also copies `deploy/`, `collected/` and the Streamlit config (a container host is the fallback).
+- **Verified in a real browser** against a clean container (same image, no volumes, no `.env`, `PUBLIC_MODE=1`): spinner then page; Replay shows the
+  answer, 3 picks and agent activity; a wrong passcode keeps the box open with "Wrong passcode."; the right one reveals "Run agents".
+  **Bug found that way and fixed:** the owner-access expander collapsed after a click and hid the error (tests could not see it); the click is
+  now handled in a callback and a regression test checks the box stays open. 229 tests pass, ruff clean, container rebuilt.
+
+**Not verified (say so in the presentation)**
+- Streamlit Community Cloud itself (nobody has deployed yet): whether the bundled Claude CLI runs there for an unlocked live run, memory headroom
+  on a free app, and the sleep policy. Replay and the read-only tabs do not need the CLI.
+- A live agent run in public mode (the clean test container had no API key; the same code path works in the local container).
+
+**Next steps**
+1. Deploy on Streamlit Community Cloud per `docs/HOSTING.md` (needs the owner's GitHub sign-in), put the URL in README.md, run the checklist.
+2. Incident log (`docs/INCIDENTS.md`, at least 4 induced entries).
+3. Agent restructure (tools + context verdict + skeptic).
+
+---
+
 ## 2026-11-17 (later) - `get_data_freshness` tool, stale-price confidence cap, CI fix
 
 **What was done**

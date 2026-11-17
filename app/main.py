@@ -6,20 +6,33 @@ Reads the decision log (picks, agent_runs, tool_calls, pick_outcomes) from $DB_P
 from __future__ import annotations
 
 import asyncio
+import hmac
 import json
 import os
+import sys
+import uuid
+from pathlib import Path
 
 import duckdb
 import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
+# A host that only clones the repo (Streamlit Community Cloud) may not pip-install the project itself.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from agents.demo import DEMO_DB, is_demo
 from contracts.agents import DISCLAIMER
+from data.bootstrap import bootstrap, database_ready
 from data.db import connect, init_schema
 
 load_dotenv(".env")  # real environment variables win; must run before DEMO and DB_PATH are read
 DEMO = is_demo()
+# Public hosting: anyone can open the page, so live agent runs (they spend API credit) need a passcode,
+# and visitors get a replay of a recorded run in a database of their own. See docs/HOSTING.md.
+PUBLIC = os.environ.get("PUBLIC_MODE") == "1"
+MAX_LIVE_RUNS = int(os.environ.get("MAX_LIVE_RUNS", "5"))  # per unlocked session
+MAX_PASSCODE_TRIES = 5  # per session
 REAL_DB = "var/nfl.duckdb"
 SYNTHETIC_DB = "var/sea.duckdb"
 
@@ -29,7 +42,25 @@ def default_db() -> str:
     return os.environ.get("DB_PATH") or (REAL_DB if os.path.exists(REAL_DB) else SYNTHETIC_DB)
 
 
-DB_PATH = DEMO_DB if DEMO else default_db()
+DB_PATH = DEMO_DB if DEMO else (os.environ.get("DB_PATH") or REAL_DB) if PUBLIC else default_db()
+
+
+@st.cache_resource(show_spinner="First start: building the database (about a minute)...")
+def ensure_database() -> str:
+    """On a host that only has the repo, build the database once per server process (data/bootstrap.py).
+    Locally the database already exists, so this does nothing unless AUTO_BOOTSTRAP=1."""
+    if DEMO or database_ready(DB_PATH):
+        return "ready"
+    if PUBLIC or os.environ.get("AUTO_BOOTSTRAP") == "1":
+        return bootstrap(DB_PATH)
+    return "missing"
+
+
+try:
+    ensure_database()
+except Exception as exc:  # noqa: BLE001 - say what failed instead of a stack trace
+    st.error(f"Could not build the database: {exc}")
+    st.stop()
 
 
 @st.cache_resource(show_spinner=False)
@@ -53,10 +84,15 @@ migrate_db()
 
 # ---- data access ------------------------------------------------------------------------------
 
-def query_df(sql: str, params: list | None = None) -> pd.DataFrame:
+def run_db() -> str:
+    """The database the Run tab reads: a visitor's own replay database, else the live one."""
+    return st.session_state.get("run_db") or DB_PATH
+
+
+def query_df(sql: str, params: list | None = None, db: str | None = None) -> pd.DataFrame:
     """Short-lived read-only connection, so the MCP servers and logger are never blocked."""
     try:
-        conn = connect(DB_PATH, read_only=True)
+        conn = connect(db or DB_PATH, read_only=True)
     except duckdb.IOException:
         return pd.DataFrame()
     try:
@@ -69,8 +105,8 @@ def query_df(sql: str, params: list | None = None) -> pd.DataFrame:
 
 def recent_runs() -> pd.DataFrame:
     return query_df(
-        "SELECT run_id, started_at, status, question FROM agent_runs ORDER BY started_at DESC LIMIT 20"
-    )
+        "SELECT run_id, started_at, status, question FROM agent_runs ORDER BY started_at DESC LIMIT 20",
+        db=run_db())
 
 
 def picks_for_run(run_id: str) -> pd.DataFrame:
@@ -78,14 +114,14 @@ def picks_for_run(run_id: str) -> pd.DataFrame:
         "SELECT p.game_id, p.market, p.side, p.line, p.price_american AS price, p.tier, p.model_p, p.fair_p,"
         " p.edge, p.ev, p.reasoning, p.is_synthetic, o.result, o.clv, o.profit_units"
         " FROM picks p LEFT JOIN pick_outcomes o USING (pick_id) WHERE p.run_id = ?"
-        " ORDER BY (p.tier = 'strong') DESC, p.ev DESC", [run_id],
+        " ORDER BY (p.tier = 'strong') DESC, p.ev DESC", [run_id], db=run_db(),
     )
 
 
 def trace_for_run(run_id: str) -> pd.DataFrame:
     return query_df(
         "SELECT called_at, agent, tool, result_source, latency_ms, error FROM tool_calls"
-        " WHERE run_id = ? ORDER BY called_at", [run_id],
+        " WHERE run_id = ? ORDER BY called_at", [run_id], db=run_db(),
     )
 
 
@@ -98,7 +134,7 @@ def runs_performance() -> pd.DataFrame:
         " WHERE a.finished_at IS NOT NULL"
         " GROUP BY a.run_id, a.started_at, a.finished_at, a.status, a.demo_mode, a.input_tokens, a.output_tokens,"
         " a.total_cost_usd, a.model_usage"
-        " ORDER BY a.started_at DESC LIMIT 50"
+        " ORDER BY a.started_at DESC LIMIT 50", db=run_db(),
     )
     if df.empty:
         return df
@@ -131,7 +167,7 @@ def agent_timing(run_id: str) -> pd.DataFrame:
     return query_df(
         "SELECT agent, count(*) AS calls, round(avg(latency_ms)) AS avg_ms, max(latency_ms) AS max_ms,"
         " count(*) FILTER (WHERE error IS NOT NULL) AS errors"
-        " FROM tool_calls WHERE run_id = ? GROUP BY agent ORDER BY calls DESC", [run_id],
+        " FROM tool_calls WHERE run_id = ? GROUP BY agent ORDER BY calls DESC", [run_id], db=run_db(),
     )
 
 
@@ -141,9 +177,20 @@ def fmt_tokens(value: float | None) -> str:
 
 # ---- modules -----------------------------------------------------------------------------------
 
+def data_as_of() -> str:
+    """When the newest sportsbook price in the live database was captured (UTC), for the public header."""
+    df = query_df("SELECT max(captured_at) AS t FROM odds WHERE source = 'odds_api'")
+    if df.empty or pd.isna(df.iloc[0]["t"]):
+        return "no sportsbook prices loaded"
+    return f"newest sportsbook price {df.iloc[0]['t']:%Y-%m-%d %H:%M} UTC"
+
+
 def header() -> None:
     st.title("Sports Edge Agents")
-    st.caption(f"Mode: {'DEMO replay' if DEMO else 'live'} · Database: {DB_PATH}")
+    if PUBLIC:
+        st.caption(f"Mode: public demo · data: {data_as_of()} · live agent runs are passcode-gated")
+    else:
+        st.caption(f"Mode: {'DEMO replay' if DEMO else 'live'} · Database: {DB_PATH}")
     if DEMO:
         st.warning(
             "DEMO MODE: replaying a recorded run of real Week 9 data. No model or network is used; "
@@ -152,7 +199,57 @@ def header() -> None:
     st.caption(DISCLAIMER)
 
 
+def public_locked_ask() -> None:
+    """What a visitor sees: a replay of a recorded run in their own database, and a passcode box."""
+    from agents.demo import golden_question, replay
+
+    st.info(
+        "Live agent runs are locked on the public site because each one spends API credit. Replay a recorded "
+        "run of real Week 9 data (the guardrail re-checks it live), or browse the other tabs, which use the "
+        "current data. The instructor or project owner can unlock live runs with the passcode."
+    )
+    st.text_input("Question (the recording answers this one)", golden_question(), disabled=True)
+    if st.button("Replay recorded run", type="primary"):
+        path = st.session_state.setdefault("replay_db", f"var/replays/{uuid.uuid4().hex}.duckdb")
+        with st.spinner("Replaying..."):
+            answer = replay(path)
+        st.session_state["run_db"] = path
+        st.session_state["run_id"] = answer.run_id
+        st.session_state["summary"] = answer
+        st.rerun()
+    # The click is handled in a callback, which runs before this script reruns: the box stays open with its
+    # message (a message drawn after the click would sit inside an expander that has already collapsed).
+    message = st.session_state.get("passcode_msg")
+    with st.expander("Instructor / owner access", expanded=bool(message)):
+        st.text_input("Passcode", type="password", key="passcode_input")
+        st.button("Unlock live runs", on_click=try_unlock)
+        if message:
+            st.error(message)
+
+
+def try_unlock() -> None:
+    tries = st.session_state.get("passcode_tries", 0)
+    if tries >= MAX_PASSCODE_TRIES:
+        st.session_state["passcode_msg"] = "Too many attempts in this session. Reload the page to try again."
+    elif passcode_ok(st.session_state.get("passcode_input", "")):
+        st.session_state["unlocked"] = True
+        st.session_state.pop("passcode_msg", None)
+    else:
+        st.session_state["passcode_tries"] = tries + 1
+        st.session_state["passcode_msg"] = "Wrong passcode."
+
+
+def passcode_ok(entered: str) -> bool:
+    expected = os.environ.get("APP_PASSCODE", "")
+    return bool(expected) and hmac.compare_digest(entered.encode(), expected.encode())
+
+
 def ask_module() -> None:
+    if PUBLIC and not st.session_state.get("unlocked"):
+        with st.container(border=True):
+            st.subheader("Ask the agents")
+            public_locked_ask()
+        return
     with st.container(border=True):
         st.subheader("Ask the agents")
         col1, col_model, col2 = st.columns([4, 2, 1], vertical_alignment="bottom")
@@ -176,6 +273,11 @@ def ask_module() -> None:
                     run,  # imported lazily: needs the Claude SDK and an API key
                 )
 
+                if PUBLIC and st.session_state.get("live_runs", 0) >= MAX_LIVE_RUNS:
+                    st.error(f"Live-run limit reached for this session ({MAX_LIVE_RUNS}). Reload to reset.")
+                    return
+                st.session_state["live_runs"] = st.session_state.get("live_runs", 0) + 1
+                st.session_state.pop("run_db", None)  # read the live database again, not a replay
                 with st.spinner("Agents are working..."):
                     try:
                         answer = asyncio.run(run(question, DB_PATH, model=MODEL_CHOICES[label]))
@@ -290,7 +392,7 @@ def trace_module(run_id: str) -> None:
 def run_selector() -> str | None:
     runs = recent_runs()
     if runs.empty:
-        st.info(f"No runs logged yet in {DB_PATH}.")
+        st.info("No runs logged yet." if PUBLIC else f"No runs logged yet in {DB_PATH}.")
         return None
     labels = {r.run_id: f"{r.started_at:%m-%d %H:%M} · {r.status} · {r.question[:60]}"
               for r in runs.itertuples()}

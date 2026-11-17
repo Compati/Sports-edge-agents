@@ -20,3 +20,6 @@ var/*
 data/raw/
 cache/
 .DS_Store
+
+# Streamlit secrets (see .streamlit/secrets.toml.example)
+.streamlit/secrets.toml

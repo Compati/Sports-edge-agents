@@ -10,6 +10,9 @@ COPY model model
 COPY agents agents
 COPY app app
 COPY demo demo
+COPY deploy deploy
+COPY collected collected
+COPY .streamlit/config.toml .streamlit/config.toml
 RUN pip install --no-cache-dir -e ".[dev]"
 
 COPY tests tests
