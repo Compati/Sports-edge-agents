@@ -42,9 +42,15 @@ delegated once to each agent; the verdict and objection JSON was copied into the
   design working, and it is also how little the agents move the pick. No high-severity objection appeared, so the two binding rules did not fire live (they are covered by tests).
 - Bug found from the data: `skeptic_consulted` was a run-level flag (13/13); it is now per game (candidate and the skeptic ran, or it returned an objection for the game).
 - The scratch database is `var/scratch.duckdb` (gitignored); real picks were not touched.
+- **Same test on Sonnet 5.5 (the scheduled model; scratch copy `var/scratch_sonnet.duckdb`, run `e00f2099e770`):** cost **$0.47** (about 12x Haiku), 88 s, 321k tokens
+  in / 21k out, no tool errors, sub-agents inherited Sonnet (the 1.4k Haiku tokens in `model_usage` are SDK-internal). Same structure: 13 verdicts all verified (the same
+  Marvin Harrison Jr. under a Houston document was dropped again), 8 candidates, 0 flips, 5 confidence moves (all -1). **Sonnet's skeptic was far more conservative: 1 objection
+  (MIN_SF line move, medium, grounded, accepted) against Haiku's 7**; Sonnet found "no credible objection" for 7 of its 8 candidates. Two of Sonnet's trims (KC and BUF from 9
+  to 8: "model is lower", "caution on a 90% price") rest on no verified verdict or objection: the orchestrator's own discretion, which the checks do not govern.
+  Neither run's results say whether any of this beats the baseline: that needs graded games.
 
 **Known issues / next steps**
-1. One live run with Sonnet (the scheduled model) on a scratch copy to compare with Haiku; the first Thursday scheduled run will use the new prompts.
+1. Decide whether the orchestrator's own confidence moves (not backed by a verdict, an accepted objection or a lesson) should need a cited reason in code. The first Thursday scheduled run will use the new prompts on Sonnet.
 2. Ablation: compare code baseline vs full agent vs agent without skeptic on graded games using `game_analysis`; report objection accept rate and
    whether accepted objections beat rejected ones. Synthetic data with planted signals is the controlled test.
 3. The interactive orchestrator uses the same agents but does not store verdicts (objections go into caveats text).
