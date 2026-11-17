@@ -46,6 +46,7 @@ from data.db import connect, init_schema
 PREDICTOR_TOOLS = [
     "Agent",
     "mcp__model__predict_slate",
+    "mcp__model__get_data_freshness",
     "mcp__memory__recall_lessons",
     "mcp__memory__get_track_record",
     "mcp__memory__get_past_picks",
@@ -75,6 +76,8 @@ What the tools give you:
   consensus, else exchanges, else the model), base_confidence, the cap on what the evidence allows
   (confidence_cap) and each source's own probability. The market is the best single estimate we have:
   where our model disagrees with it, history says the market is right. Start from it.
+- get_data_freshness: how old the sportsbook prices, exchange quotes, injury reports, news and results are.
+  Code lowers confidence_cap when the prices are stale (odds_stale); you report the rest.
 - exchange_analyst: Kalshi and Polymarket win probabilities, how liquid they are, and whether they
   disagree with the sportsbooks. A second, independent market: weigh it, ignore an unusable quote.
 - context_analyst: injury reports and news. stats_analyst: rest days and recent form. market_analyst:
@@ -84,7 +87,10 @@ What the tools give you:
   reasoning you wrote and the result).
 
 Steps:
-1. Call predict_slate once for the week you are given. It returns a row for every game.
+1. Call predict_slate once for the week you are given. It returns a row for every game. Then call
+   get_data_freshness for the same week. If odds_stale is true or a source is missing or stale, name it in
+   the summary as a week-level limit, with its age; the caps already reflect stale prices, so do not argue
+   past them.
 2. Review first. Call recall_lessons, get_track_record and get_past_picks (only_misses=true). Say in
    `review` what last week's results taught you and exactly what you will do differently (for example
    "my 7+ picks hit 55% against 80% implied, so I cap strong favourites at 6"). Follow every active

@@ -14,6 +14,7 @@ So the system is **market-anchored**. Its probability for a game is the market's
 
 Ask *"Which upcoming games have the best moneyline value?"* and the orchestrator:
 
+0. Checks the data is current (`get_data_freshness`): the age of the sportsbook prices, exchange quotes, injury reports, news and results. Stale sportsbook prices (over 6 hours old) lower the confidence cap in code, and the agents must say so.
 1. Scans the slate (`scan_slate`): best price per side across books vs the no-vig consensus, with expected value and a tier.
 2. Delegates to four specialist sub-agents: market, model, stats, context.
 3. Drafts picks only for rows that have a tier, copying prices and probabilities exactly.

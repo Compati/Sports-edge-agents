@@ -262,6 +262,8 @@ class ScanSlateResponse(ToolResponse):
     ev_threshold: float
     rows: list[SlateRow]  # best ev (market-anchored) first, at most `limit`
     skipped: list[str] = Field(default_factory=list)  # game_id: reason
+    odds_stale: bool = False  # sportsbook prices for the week are older than the freshness limit: treat tiers with care
+    odds_age_hours: float | None = None  # age of the newest sportsbook quote for the week's upcoming games
 
 
 class PredictSlateRequest(ToolRequest):
@@ -302,6 +304,35 @@ class PredictSlateResponse(ToolResponse):
     n_games: int
     rows: list[GamePredictionRow]
     skipped: list[str] = Field(default_factory=list)  # game_id: reason (no market and no model)
+    odds_stale: bool = False  # true: every confidence_cap below was lowered to CAP_STALE
+    odds_age_hours: float | None = None
+
+
+class GetDataFreshnessRequest(ToolRequest):
+    """How current is the data behind one week's picks?"""
+
+    season: int
+    week: int
+
+
+class SourceFreshnessRow(BaseModel):
+    source: str  # sportsbooks | exchanges | injuries | news | results
+    status: str  # ok | stale | missing | not_applicable
+    newest_at: UtcDatetime | None = None
+    age_hours: float | None = None
+    detail: str
+
+
+class GetDataFreshnessResponse(ToolResponse):
+    """Measured in code. `odds_stale` is what lowers confidence_cap in predict_slate; the rest is advisory."""
+
+    season: int
+    week: int
+    as_of: UtcDatetime  # the moment the ages were measured
+    sources: list[SourceFreshnessRow]
+    odds_stale: bool
+    odds_age_hours: float | None = None
+    summary: str
 
 
 class BacktestRequest(ToolRequest):
@@ -521,6 +552,7 @@ TOOLS: dict[str, ToolSpec] = {
         _spec("predict", "model", PredictRequest, PredictResponse),
         _spec("scan_slate", "model", ScanSlateRequest, ScanSlateResponse),
         _spec("predict_slate", "model", PredictSlateRequest, PredictSlateResponse),
+        _spec("get_data_freshness", "model", GetDataFreshnessRequest, GetDataFreshnessResponse),
         _spec("backtest", "model", BacktestRequest, BacktestResponse),
         _spec("model_info", "model", ModelInfoRequest, ModelInfoResponse),
         _spec("search_context", "context", SearchContextRequest, SearchContextResponse),

@@ -19,6 +19,7 @@ STEP = 0.05
 # Evidence = sportsbooks quoting the game + usable exchange venues (Kalshi, Polymarket).
 CAP_MODEL_ONLY = 2  # no market at all: only the model, which does not beat the market
 CAP_THIN = 5  # fewer than MIN_SOURCES_FOR_FULL_SCALE independent sources
+CAP_STALE = 3  # sportsbook prices older than model.freshness.STALE_ODDS_HOURS: the price may no longer exist
 MIN_SOURCES_FOR_FULL_SCALE = 3
 
 
@@ -27,16 +28,15 @@ def probability_level(win_p: float) -> int:
     return max(1, min(LEVELS, 1 + int((win_p - 0.5) / STEP + 1e-9)))
 
 
-def confidence_cap(basis: str, n_books: int, n_venues: int) -> int:
+def confidence_cap(basis: str, n_books: int, n_venues: int, stale: bool = False) -> int:
     if basis == "model":
         return CAP_MODEL_ONLY
-    if n_books + n_venues < MIN_SOURCES_FOR_FULL_SCALE:
-        return CAP_THIN
-    return LEVELS
+    cap = CAP_THIN if n_books + n_venues < MIN_SOURCES_FOR_FULL_SCALE else LEVELS
+    return min(cap, CAP_STALE) if stale else cap
 
 
-def base_confidence(win_p: float, basis: str, n_books: int, n_venues: int) -> int:
-    return min(probability_level(win_p), confidence_cap(basis, n_books, n_venues))
+def base_confidence(win_p: float, basis: str, n_books: int, n_venues: int, stale: bool = False) -> int:
+    return min(probability_level(win_p), confidence_cap(basis, n_books, n_venues, stale))
 
 
 def expected_hit_rate(level: int) -> float:

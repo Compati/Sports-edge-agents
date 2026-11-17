@@ -5,6 +5,34 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-17 (later) - `get_data_freshness` tool, stale-price confidence cap, CI fix
+
+**What was done**
+- **New tool `get_data_freshness(season, week)`** on the `model` server (`model/freshness.py` holds the logic, plain code). For one week's
+  upcoming games it reports the age of the newest sportsbook (Odds API) quote, exchange quote, injury doc, news doc, and whether any played
+  game still lacks a final score, each `ok` / `stale` / `missing` / `not_applicable`, plus `odds_stale` and a summary. Limits:
+  sportsbooks 6 h (this one is enforced), exchanges 24 h (stored only when the price changes, so advisory), injuries/news 48 h (advisory),
+  results 6 h past kickoff. Only upcoming games count, synthetic rows are ignored, an nflverse-only game is `missing`, not stale.
+- **Enforced in code, not by the model:** `predict_slate` sets `odds_stale`, adds a `stale_data` flag and lowers every non-model-basis
+  `confidence_cap` to `CAP_STALE = 3` (`contracts/confidence.py`, `stale=` argument; never raises a cap). `scan_slate` now returns
+  `odds_stale` / `odds_age_hours` too (tiers themselves are unchanged: a possible next step).
+- **Agents:** the orchestrator and the weekly predictor can call it (`ORCHESTRATOR_TOOLS`, `PREDICTOR_TOOLS`); prompts tell them to report
+  stale or missing sources first, never to call data fresh unless the tool said so, and to read `n_books=1` as a possible stale database.
+- **Tests:** `tests/test_freshness.py` (8 tests: fresh vs stale, nflverse-only, finished week, advisory sources, cap logic, predict_slate
+  capped and unchanged when fresh, tool equals scan_slate). Whole suite 220 passed, ruff clean. Container rebuilt; checked live on the real
+  database (all sources current after the refresh; Week 11 caps stay 10).
+- **CI fix.** The two pushes before this (`b983afe` backup crons, `c7e007c` notes) turned CI red: `test_weekly_picks_workflow_is_consistent_with_the_code`
+  still asserted the old 4 crons and the old slate expression. I pushed without running the tests. The test now checks 10 unique crons,
+  that every Thursday cron picks "early", and that Sunday crons fall after inactives (16:30 UTC) and before 18:00 UTC.
+
+**Known issues / next steps**
+1. Tiers in `scan_slate` ignore staleness (only the flag is added). Consider downgrading `strong` to `lean` when `odds_stale`.
+2. The 6 h limit is a guess; revisit after a few weeks of runs. Nothing records when the last refresh ran (only data timestamps).
+3. Ablation and groundedness check from the evaluation discussion are still to do.
+4. Watch the next Thursday run for the new backup crons.
+
+---
+
 ## 2026-11-17 - Scheduled-run delays, backup crons, agent evaluation, stale local DB
 
 **What was done**

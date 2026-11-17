@@ -84,7 +84,7 @@ SUBAGENTS: dict[str, AgentDefinition] = {
         tools=["mcp__context__*"],
     ),
 }
-ORCHESTRATOR_TOOLS = ["Agent", "mcp__model__scan_slate"]
+ORCHESTRATOR_TOOLS = ["Agent", "mcp__model__scan_slate", "mcp__model__get_data_freshness"]
 DEFAULT_MODEL = "claude-sonnet-5-5"
 MODEL = DEFAULT_MODEL  # kept for imports; use get_model() so SEA_MODEL is honoured
 
@@ -124,6 +124,12 @@ Rules:
 - exchange_analyst reads Kalshi and Polymarket: a second, independent view of the market. Ask it about
   the games you discuss and mention it when exchanges and books disagree by 5+ points. It never changes
   a tier, which comes from the sportsbook prices alone.
+- Before you trust a slate, call get_data_freshness for that season and week. If odds_stale is true, or a
+  source is missing or stale, say so first in the summary and in caveats, with the ages it returned: a
+  single book (n_books=1) or no tiers can mean the database is out of date, not that the market is thin. Do
+  not treat a tier as current when odds_stale is true, and say the data should be refreshed
+  (python -m data.collect import, then python -m data.refresh) before anyone acts. Never say data is fresh
+  unless the tool did.
 - For a question about a week or slate, start with scan_slate. Each row has fair_p (the market),
   model_p (second opinion), gap, assessment, estimate_p, ev (best price vs the market estimate) and
   ev_if_model_right (informational). Report the market's view first.

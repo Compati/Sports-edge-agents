@@ -547,10 +547,18 @@ def test_weekly_picks_workflow_is_consistent_with_the_code():
 
     text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly-picks.yml").read_text()
     crons = re.findall(r'- cron: "([^"]+)"', text)
-    assert len(crons) == 4
-    for early in ("0 17 * * 4", "30 19 * * 4"):  # the Thursday runs pick the early slate
-        assert early in crons and f"github.event.schedule == '{early}'" in text
-    assert {"45 16 * * 0", "20 17 * * 0"} <= set(crons)  # Sunday, after inactives, plus a backup
+    assert len(crons) == len(set(crons)) == 10  # 2 Thursday + 2 Sunday, plus 3 + 3 off-peak backups
+    thursday = [c for c in crons if c.endswith(" * * 4")]
+    sunday = [c for c in crons if c.endswith(" * * 0")]
+    assert len(thursday) == 5 and len(sunday) == 5 and len(thursday) + len(sunday) == len(crons)
+    assert {"0 17 * * 4", "30 19 * * 4"} <= set(thursday)  # the original Thursday runs
+    assert "endsWith(github.event.schedule, ' * * 4') && 'early' || 'all'" in text  # every Thursday cron picks "early"
+    assert {"45 16 * * 0", "20 17 * * 0"} <= set(sunday)  # Sunday, after inactives, plus a backup
+    for cron in sunday:  # inactives are out ~16:30 UTC and the 1 p.m. games kick off at 18:00 UTC
+        minute, hour = (int(x) for x in cron.split()[:2])
+        assert 16 * 60 + 30 <= hour * 60 + minute < 18 * 60, cron
+    for cron in thursday:  # Thursday night kickoff is ~01:15 UTC on Friday
+        assert int(cron.split()[1]) < 24 and int(cron.split()[1]) >= 17, cron
     assert "group: refresh-data" in text and "ANTHROPIC_API_KEY" in text and "--from-season 2018" in text
     # a dry run must not commit; every step that writes to the repo is skipped when it is ticked
     assert "dry_run:" in text and re.search(r"Commit collected data\n\s+if: \$\{\{ !inputs\.dry_run \}\}", text)

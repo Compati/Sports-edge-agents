@@ -7,7 +7,7 @@ Run over stdio:  python -m mcp_servers.model
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from mcp.server.mcpserver import MCPServer
 
@@ -18,6 +18,8 @@ from contracts.tools import (
     BacktestRequest,
     BacktestResponse,
     GamePredictionRow,
+    GetDataFreshnessRequest,
+    GetDataFreshnessResponse,
     ModelInfoRequest,
     ModelInfoResponse,
     PredictRequest,
@@ -27,15 +29,32 @@ from contracts.tools import (
     ScanSlateRequest,
     ScanSlateResponse,
     SlateRow,
+    SourceFreshnessRow,
 )
-from contracts.types import Market
+from contracts.types import Market, ResultSource
 from mcp_servers.common import Database, require_game, rows, source_of, tool_errors
-from model import anchor, consensus, logreg
+from model import anchor, consensus, freshness, logreg
 from model.backtest import run_backtest
 from model.elo import MODEL_VERSION as ELO_VERSION
 from model.elo import ratings_before
 
 VERSIONS = (*logreg.FEATURE_SETS, ELO_VERSION)  # first is the default
+
+
+def _now() -> datetime:
+    """Naive UTC, like every timestamp in the database. A function so tests can pin the clock."""
+    return datetime.now(UTC).replace(tzinfo=None)
+
+
+def get_data_freshness(db: Database, req: GetDataFreshnessRequest) -> GetDataFreshnessResponse:
+    now = _now()
+    with db.session() as conn:
+        f = freshness.compute(conn, req.season, req.week, now)
+    return GetDataFreshnessResponse(
+        season=req.season, week=req.week, as_of=now, odds_stale=f.odds_stale, odds_age_hours=f.odds_age_hours,
+        summary=f.summary, result_source=ResultSource.COMPUTED,
+        sources=[SourceFreshnessRow(source=s.source, status=s.status, newest_at=s.newest_at, age_hours=s.age_hours,
+                                    detail=s.detail) for s in f.sources])
 
 
 def _resolve_version(requested: str | None) -> str:
@@ -103,6 +122,7 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
                                           ORDER BY o.captured_at DESC) = 1""",
             [req.season, req.week],
         )
+        fresh = freshness.compute(conn, req.season, req.week, _now())
     # Live books replace nflverse for a game: nflverse odds are a (possibly stale) consensus line,
     # and next to real quotes they win "best price" with prices no book is offering.
     live = {q["game_id"] for q in quotes if q["source"] != "nflverse"}
@@ -145,7 +165,8 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
     return ScanSlateResponse(
         model_version=version, season=req.season, week=req.week, n_games=len(games),
         n_scanned=len(games) - len(skipped), ev_threshold=req.ev_threshold,
-        rows=out[: req.limit], skipped=skipped, result_source=source_of(games),
+        rows=out[: req.limit], skipped=skipped, odds_stale=fresh.odds_stale,
+        odds_age_hours=fresh.odds_age_hours, result_source=source_of(games),
     )
 
 
@@ -178,6 +199,8 @@ def predict_slate(db: Database, req: PredictSlateRequest) -> PredictSlateRespons
         probs = _model_probs(conn, games, version, req.season)
         books = consensus.book_views(conn, ids)
         venues = consensus.venue_views(conn, ids)
+        fresh = freshness.compute(conn, req.season, req.week, _now())
+    stale = fresh.odds_stale
     out, skipped = [], []
     for g in games:
         gid = g["game_id"]
@@ -204,6 +227,8 @@ def predict_slate(db: Database, req: PredictSlateRequest) -> PredictSlateRespons
             flags.append("thin_market")
         if book and book[2] == "nflverse":
             flags.append("stale_line")
+        if stale and basis != "model":
+            flags.append("stale_data")
         if market_p < 0.55:
             flags.append("toss_up")
         kalshi, poly = views.get("kalshi"), views.get("polymarket")
@@ -215,12 +240,12 @@ def predict_slate(db: Database, req: PredictSlateRequest) -> PredictSlateRespons
             kalshi_p=side_p(kalshi.home_p if kalshi and kalshi.usable else None),
             polymarket_p=side_p(poly.home_p if poly and poly.usable else None),
             model_p=side_p(probs.get(gid)), flags=flags,
-            base_confidence=confidence.base_confidence(market_p, basis, n_books, n_venues),
-            confidence_cap=confidence.confidence_cap(basis, n_books, n_venues),
+            base_confidence=confidence.base_confidence(market_p, basis, n_books, n_venues, stale),
+            confidence_cap=confidence.confidence_cap(basis, n_books, n_venues, stale),
         ))
     return PredictSlateResponse(
         season=req.season, week=req.week, model_version=version, n_games=len(games), rows=out,
-        skipped=skipped, result_source=source_of(games))
+        skipped=skipped, odds_stale=stale, odds_age_hours=fresh.odds_age_hours, result_source=source_of(games))
 
 
 def backtest(db: Database, req: BacktestRequest) -> BacktestResponse:
@@ -297,6 +322,18 @@ def build_server(db: Database | None = None) -> MCPServer:
     @tool_errors
     def _predict_slate(request: PredictSlateRequest) -> PredictSlateResponse:
         return predict_slate(db, request)
+
+    @server.tool(
+        name="get_data_freshness",
+        description=(
+            "How old each input for a week is: sportsbook prices, exchange quotes, injury reports, news and game "
+            "results, each ok / stale / missing, plus odds_stale (set in code). Call it before trusting a slate: "
+            "stale sportsbook prices cap confidence in predict_slate, and a stale database explains a thin market."
+        ),
+    )
+    @tool_errors
+    def _freshness(request: GetDataFreshnessRequest) -> GetDataFreshnessResponse:
+        return get_data_freshness(db, request)
 
     @server.tool(name="backtest", description="Walk-forward moneyline backtest: log loss, Brier, ROI with CI, CLV.")
     @tool_errors
