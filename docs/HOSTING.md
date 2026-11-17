@@ -7,6 +7,10 @@ Goal (course requirement): a live URL anyone can open. The app is built so that 
 | Read the Predictions, Performance and Weekly report tabs (live data) | Run the agents live (spends Anthropic credit) |
 | Replay a recorded run of real Week 9 data (the guardrail re-checks it live) | |
 
+A locked visitor never sees the owner's logged questions: the Run tab shows only their own replay. Every run you can
+see has a **Download this run (JSON)** button (question, answer, every tool call, picks). Use it before a restart:
+the hosted database lives on the host's disk and a restart or redeploy wipes it.
+
 A visitor's replay is written to a database of their own (`var/replays/<id>.duckdb`), never the live one. The passcode
 check is constant-time, limited to 5 tries per session, and an unset `APP_PASSCODE` means nobody can unlock.
 Unlocked sessions are limited to `MAX_LIVE_RUNS` (default 5) live runs.
@@ -56,6 +60,7 @@ agents say so. On a hosted copy that is the normal state between scheduled runs,
 - Not yet verified on Streamlit Cloud itself: that the bundled Claude CLI runs there (the unlocked live run), and the memory
   headroom (free apps are small, about 1 GB). Replay and the read-only tabs do not need the CLI.
 - The hosted copy is a read-mostly demo: live prices are as fresh as the last scheduled commit, not real time.
-- Free hosts can restart at any time; visitor replays and any live-run history in `var/` do not survive a restart.
+- Free hosts can restart at any time; visitor replays and any live-run history in `var/` do not survive a restart
+  (download runs you want to keep, see above). Every push to `main` redeploys, including the scheduled data commits.
 - Fallback if Streamlit Cloud will not work: the Dockerfile is a complete image (`docker build`, run with `PUBLIC_MODE=1`,
   `APP_PASSCODE`, `ANTHROPIC_API_KEY`, port 8501) for any container host.

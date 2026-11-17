@@ -22,6 +22,7 @@ from dotenv import load_dotenv
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from agents.demo import DEMO_DB, is_demo
+from agents.run_export import export_json
 from contracts.agents import DISCLAIMER
 from data.bootstrap import bootstrap, database_ready
 from data.db import connect, init_schema
@@ -401,12 +402,26 @@ def run_selector() -> str | None:
                         if default in labels else 0, format_func=labels.get, label_visibility="collapsed")
 
 
+def run_download(run_id: str) -> None:
+    """Save one run as JSON: the hosted database is wiped by a restart or redeploy."""
+    try:
+        data = export_json(run_db(), run_id)
+    except (ValueError, duckdb.Error) as exc:
+        st.caption(f"Could not export this run: {exc}")
+        return
+    st.download_button("Download this run (JSON)", data, file_name=f"run_{run_id}.json",
+                       mime="application/json", help="The question, answer, every tool call and the picks.")
+
+
 def run_tab() -> None:
     ask_module()
     answer_module()
+    if PUBLIC and not st.session_state.get("unlocked") and not st.session_state.get("run_db"):
+        return  # a visitor sees only their own replay, never the owner's logged questions
     run_id = run_selector()
     if run_id is None:
         return
+    run_download(run_id)
     picks = picks_for_run(run_id)
     kpi_module(run_id, picks)
     models_module(run_id)

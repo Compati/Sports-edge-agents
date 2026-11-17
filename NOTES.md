@@ -5,6 +5,22 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-17 (late) - Run download button; locked visitors no longer see the owner's runs
+
+**What was done**
+- **Deployed on Streamlit Community Cloud** (done by the owner). Questions asked there are logged only to the host's own database
+  (`agent_runs`, `tool_calls`, `picks`), which a restart or redeploy wipes; nothing is written back to GitHub.
+- **`Download this run (JSON)` button** in the Run tab (`agents/run_export.py`): the run's question, answer, every tool call (arguments and
+  results as real JSON, not escaped strings) and its picks. Real results turned out to be double-encoded, which the first version missed.
+- **Privacy bug found while adding it and fixed:** in public mode a locked visitor's Run tab read the live database, so the owner's logged
+  questions would have been listed for anyone with the URL. Locked visitors now see only their own replay (tests cover it, including that an
+  owner question never appears in their page or run selector). 232 tests pass, ruff clean.
+
+**Known issues**
+- Runs are still lost on restart unless downloaded. A durable store was judged too big a change before the freeze.
+
+---
+
 ## 2026-11-17 (night) - Public hosting: gated public mode, cold-start database, deploy guide
 
 **What was done** (requirement: hosted publicly with a live URL; deploy itself is still to do, see `docs/HOSTING.md`)
