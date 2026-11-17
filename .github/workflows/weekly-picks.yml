@@ -17,7 +17,8 @@ name: Weekly picks
 # Times are UTC and assume US Eastern Standard Time (UTC-5, November to the start of the next season's
 # daylight time). After the clocks change back in March, and before the next season, check them: in daylight
 # time ET is UTC-4, so these runs would land an hour closer to kickoff.
-#   Thu 17:00 = 12:00 ET (backup 19:30),  Sun 16:45 = 11:45 ET (inactives are out about 11:30; backup 17:20).
+#   Thu 17:00 = 12:00 ET (backups 18:13, 19:30, 20:47, 22:53),  Sun 16:45 = 11:45 ET (inactives are out about
+#   11:30; backups 16:52, 17:20, 17:37, 17:52). The slate is "early" for any Thursday cron, "all" otherwise.
 # GitHub can start scheduled runs hours late; the backups and the skip-if-picked rule cover that.
 #
 # Needs repository secrets: ANTHROPIC_API_KEY (the agents; each run costs about a dollar of API credit)
@@ -28,6 +29,14 @@ on:
     - cron: "30 19 * * 4"
     - cron: "45 16 * * 0"
     - cron: "20 17 * * 0"
+    # Extra backups, off the top of the hour (GitHub delays busy slots by hours). Sunday ones stay after
+    # inactives (16:30 UTC) and before the 18:00 UTC kickoffs; Thursday ones before the ~01:15 UTC kickoff.
+    - cron: "52 16 * * 0"
+    - cron: "37 17 * * 0"
+    - cron: "52 17 * * 0"
+    - cron: "13 18 * * 4"
+    - cron: "47 20 * * 4"
+    - cron: "53 22 * * 4"
   workflow_dispatch:
     inputs:
       slate:
@@ -77,7 +86,7 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           SEA_MODEL: ${{ inputs.model || vars.SEA_MODEL }}
           SEA_SUBAGENT_MODEL: ${{ inputs.subagent_model || vars.SEA_SUBAGENT_MODEL }}
-          SLATE: ${{ inputs.slate || ((github.event.schedule == '0 17 * * 4' || github.event.schedule == '30 19 * * 4') && 'early' || 'all') }}
+          SLATE: ${{ inputs.slate || (endsWith(github.event.schedule, ' * * 4') && 'early' || 'all') }}
         shell: bash
         run: python -m agents.predictor --db var/ci.duckdb --from-season 2018 --slate "$SLATE" 2>&1 | tee picks.log
       - name: Export collected data
