@@ -5,6 +5,43 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-17 - Scheduled-run delays, backup crons, agent evaluation, stale local DB
+
+**What was done**
+- **Checked the scheduled runs (Week 10).** Thu 12 Nov: the primary early-slate run fired at 22:36 UTC against a 17:00 cron (5.5 h late) and
+  picked WAS@NYG and NE@DET (the Munich game); the backup found nothing left to pick. Sun 15 Nov: the scheduled runs fired at 21:17 and
+  21:53 UTC against 16:45 / 17:20 crons (about 4.5 h late, after the 1 p.m. games) and picked nothing; the manual run at 17:12 UTC picked the
+  12 games. GitHub cron delay, not a failure: every run succeeded.
+- **Option 1 fix, commit `b983afe` (pushed, live on GitHub):** six extra off-peak backup crons. Sunday 16:52, 17:37, 17:52 UTC (after
+  inactives ~16:30, before the 18:00 kickoffs); Thursday 18:13, 20:47, 22:53 UTC (before the ~01:15 UTC kickoff). The slate rule is now
+  `endsWith(github.event.schedule, ' * * 4')` -> "early", else "all". Skip-if-picked makes extra runs cheap. Not yet seen firing: check the
+  next Thursday's run list.
+- **Agent evaluation (discussion, no code).** Answered the three class questions. Findings: four of five specialists are thin wrappers over
+  SQL tools; in Week 9 the agent picked the market favourite in 15/15 games, so the baseline code would have scored the same; the one place a
+  model plausibly beats a rule is `context_analyst` reading injury/news text. The guardrail is code, not an LLM judge. Missing: an ablation
+  (code baseline vs full agent vs agent without context) and a groundedness check on injury claims. One test prompt per agent where a rule
+  would fail and an agent should succeed was drafted (context: Darnold-out/Lock-starts QB ambiguity; exchanges: thin-market gap; market:
+  stale-book outlier; model: big gap vs backtest; stats: hot streak vs schedule; orchestrator: split signals plus late injury).
+- **Ran the app in Docker** (`docker compose up -d --build`; Docker Desktop had to be started). First container came up with an empty
+  `ANTHROPIC_API_KEY` ("Not logged in" error in Run agents); `docker compose up -d --force-recreate` fixed it. Cause not found.
+- **Found the local DB was stale.** `var/nfl.duckdb` had Odds API prices, news and injuries only up to 8 Nov and Week 10 ungraded, so the
+  interactive agent saw Week 11 with one nflverse line per game (`n_books=1`) and found no value. Fixed with
+  `python -m data.collect import --db var/nfl.duckdb` then `python -m data.refresh --db var/nfl.duckdb` (190 new docs, 198 odds quotes,
+  29 picks and 13 predictions graded). The scheduled runs keep `collected/` current but nothing imports it locally.
+- Logged questions (agent_runs): moneyline value Week 11 (no tiers, no picks; scan returned 10 of 13 games, default limit) and a Hutchinson
+  injury question (agent searched context, found nothing, noticed DET is on a bye in Week 11).
+
+**Known issues**
+- The interactive app can run on a stale database and cannot tell (next: freshness tool, below).
+- `scan_slate` default limit of 10 hides 3 of 13 games unless the agent raises it.
+
+**Next steps**
+1. Freshness tool: `get_data_freshness`, ages in `scan_slate`/`predict_slate`, and a code-set confidence cap when data is stale.
+2. Ablation and groundedness check; turn the per-agent test prompts into a runnable eval.
+3. Watch the next Thursday run for the new backup crons.
+
+---
+
 ## 2026-11-10 (evening) - Streamlit model picker; Sonnet vs Haiku trial
 
 **What was done**
