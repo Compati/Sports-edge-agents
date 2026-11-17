@@ -15,7 +15,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
-from agents.analysis import assess, candidates_from_calls, flip_justified, raise_blockers
+from agents.analysis import (
+    assess,
+    candidates_from_calls,
+    flip_justified,
+    move_backing,
+    raise_blockers,
+)
 from agents.guardrail import load_run_calls
 from agents.picks import _retrieved, _rows
 from contracts.confidence import LEVELS
@@ -160,10 +166,12 @@ def build_analysis(
         reasons = candidates.get(p.game_id, [])
         # Per game: the skeptic ran and the game was one the code sent it, or it returned an objection for the game.
         consulted = (skeptic_ran and bool(reasons)) or bool(objs)
+        backing = "none" if p.source != "agent" else move_backing(
+            p.confidence, p.base_confidence, p.flipped, verdict, objs, p.factors, calls)
         out.append(GameAnalysis(
             prediction_id=p.prediction_id or "", run_id=run_id, game_id=p.game_id, season=p.season, week=p.week,
             context_verdict=verdict, objections=objs, skeptic_candidate=bool(reasons), candidate_reasons=reasons,
-            skeptic_consulted=consulted, created_at=now, is_synthetic=is_synthetic))
+            skeptic_consulted=consulted, move_backing=backing, created_at=now, is_synthetic=is_synthetic))
     return out
 
 
@@ -174,12 +182,12 @@ def store_analysis(analyses: list[GameAnalysis], db_path: str | None) -> int:
         for a in analyses:
             conn.execute(
                 "INSERT INTO game_analysis (analysis_id, prediction_id, run_id, game_id, season, week, context_verdict,"
-                " objections, skeptic_candidate, candidate_reasons, skeptic_consulted, created_at, is_synthetic)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " objections, skeptic_candidate, candidate_reasons, skeptic_consulted, created_at, is_synthetic,"
+                " move_backing) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 [uuid.uuid4().hex[:12], a.prediction_id, a.run_id, a.game_id, a.season, a.week,
                  json.dumps(a.context_verdict) if a.context_verdict is not None else None, json.dumps(a.objections),
                  a.skeptic_candidate, json.dumps(a.candidate_reasons), a.skeptic_consulted, a.created_at,
-                 a.is_synthetic])
+                 a.is_synthetic, a.move_backing])
     finally:
         conn.close()
     return len(analyses)

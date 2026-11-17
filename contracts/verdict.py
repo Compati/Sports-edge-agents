@@ -69,5 +69,8 @@ class GameAnalysis(BaseModel):
     skeptic_candidate: bool = False  # code marked the game as worth a skeptic (get_game_evidence)
     candidate_reasons: list[str] = Field(default_factory=list)
     skeptic_consulted: bool = False  # the skeptic made at least one successful tool call in this run
+    # What a move away from the baseline rests on: 'none' (no move), or 'verdict' / 'objection' / 'lesson' joined by
+    # '+', or 'unbacked' (the orchestrator's own discretion, which no check governs). Tagged, not restricted.
+    move_backing: str = "none"
     created_at: datetime
     is_synthetic: bool = False

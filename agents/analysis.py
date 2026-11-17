@@ -104,6 +104,39 @@ def assess(verdict: ContextVerdict | None, objections: list[Objection],
     return (check_verdict(verdict, calls) if verdict else None), [check_objection(o, calls) for o in objections]
 
 
+def move_backing(
+    confidence: int, base: int, flipped: bool, verdict: dict | None, objections: list[dict],
+    factors: list[str], calls: dict[str, dict],
+) -> str:
+    """What a move away from the baseline rests on, as a tag. Nothing is blocked: the tag lets graded games show
+    whether backed moves beat unbacked ones.
+
+    'none'      confidence equals the baseline and the pick was not flipped
+    'verdict'   a verified verdict with a confidence_delta in the direction of the move
+    'objection' an accepted, grounded objection (backs a move down or a flip, not a move up)
+    'lesson'    a factor cites an active lesson id that recall_lessons really returned in this run
+    'unbacked'  none of the above: the orchestrator's own discretion
+    Combinations are joined with '+' in that order.
+    """
+    if confidence == base and not flipped:
+        return "none"
+    down = confidence < base
+    backed = []
+    if verdict and verdict["verified"] and verdict["confidence_delta"] != 0 and (
+            flipped or (verdict["confidence_delta"] < 0) == down):
+        backed.append("verdict")
+    if (down or flipped) and any(o["grounded"] and o["accepted"] for o in objections):
+        backed.append("objection")
+    lessons = [c["result"] for c in calls.values() if not c["error"] and c["tool"] == "mcp__memory__recall_lessons"]
+    for f in factors:
+        if "lesson" in f.lower():
+            cited = f.lower().split("lesson", 1)[1].strip(" :")
+            if cited and any(cited in text.lower() for text in lessons):
+                backed.append("lesson")
+                break
+    return "+".join(backed) or "unbacked"
+
+
 def favourite_hurt(verdict: dict | None, market_side: str) -> bool:
     """A verified verdict reports a major impact on the market favourite's team."""
     return bool(verdict and verdict["verified"] and verdict[f"{market_side}_impact"] == "major")

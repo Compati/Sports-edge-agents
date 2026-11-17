@@ -5,6 +5,21 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-17 (tagging) - every confidence move is tagged backed or unbacked
+
+**Why:** the Sonnet live test showed the orchestrator trimming KC and BUF from 9 to 8 on "the model is lower" and "caution on a 90% price", with no verdict, objection or
+lesson behind it. The checks govern backed moves only. Rather than ban discretion, it is now **tagged** so graded games can show whether it helps.
+- `game_analysis.move_backing` (new column, ALTER for existing databases, collected in `game_analysis.csv`): `none` (no move), or `verdict` / `objection` / `lesson` joined with
+  `+`, or `unbacked`. Computed in code by `agents/analysis.py move_backing`: a verdict backs a move only if verified, non-zero and in the move's direction; an objection only if
+  accepted and grounded, and only for a move down or a flip; a lesson only if the cited id was really returned by `recall_lessons` in the run.
+- **Nothing is restricted.** Replayed over the two live runs already on disk: Haiku 4 moves, all backed (2 verdict, 2 objection); Sonnet 5 moves, 3 backed (2 verdict, 1 objection)
+  and **2 unbacked (KC, BUF)**.
+- 8 new tests (255 -> 263 pass); ruff clean; container rebuilt.
+- **How to read it later** (once ~50 games are graded): join `game_analysis` to `game_predictions` and `game_prediction_outcomes` on `prediction_id`, group by whether
+  `move_backing` is `unbacked`, and compare `brier_agent` against `brier_market`. If unbacked moves lose, add the strict rule (revert to baseline); if they win, keep the discretion.
+
+---
+
 ## 2026-11-17 (agent restructure) - two judging agents, the rest become tools
 
 **Why:** four of the five specialists (market, exchanges, model, stats) only called a tool and restated its numbers, so the multi-agent

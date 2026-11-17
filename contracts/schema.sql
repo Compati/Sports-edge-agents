@@ -347,5 +347,10 @@ CREATE TABLE IF NOT EXISTS game_analysis (
     candidate_reasons  VARCHAR,
     skeptic_consulted  BOOLEAN NOT NULL DEFAULT FALSE,
     created_at         TIMESTAMP NOT NULL,
-    is_synthetic       BOOLEAN NOT NULL DEFAULT FALSE
+    is_synthetic       BOOLEAN NOT NULL DEFAULT FALSE,
+    move_backing       VARCHAR
 );
+-- Added after the first live run: databases that already have game_analysis get the column on the next init_schema.
+-- 'none' = the confidence stayed at the baseline; otherwise what the move rests on (agents/analysis.py move_backing):
+-- 'verdict', 'objection', 'lesson', combined with '+', or 'unbacked' = the orchestrator's own discretion.
+ALTER TABLE game_analysis ADD COLUMN IF NOT EXISTS move_backing VARCHAR;

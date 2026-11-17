@@ -66,7 +66,7 @@ ANALYSIS_COLUMNS = {
     "analysis_id": "VARCHAR", "prediction_id": "VARCHAR", "run_id": "VARCHAR", "game_id": "VARCHAR",
     "season": "INTEGER", "week": "INTEGER", "context_verdict": "VARCHAR", "objections": "VARCHAR",
     "skeptic_candidate": "BOOLEAN", "candidate_reasons": "VARCHAR", "skeptic_consulted": "BOOLEAN",
-    "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN",
+    "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN", "move_backing": "VARCHAR",
 }
 FILES = {
     "news.csv": ("rag_docs", "kind = 'news'", ["doc_id"], NEWS_COLUMNS),

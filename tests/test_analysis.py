@@ -262,3 +262,97 @@ def test_game_analysis_survives_the_collect_round_trip(tmp_path):
     assert collect.import_all(dst, out)["game_analysis.csv"] == 0  # idempotent
     verdict = json.loads(dst.execute("SELECT context_verdict FROM game_analysis").fetchone()[0])
     assert verdict["verified"] and verdict["home_impact"] == "major"
+
+
+# ---------------------------------------------------------------- tagging confidence moves
+
+
+LESSON_CALLS = {"l1": {"tool": "mcp__memory__recall_lessons", "error": None, "agent": "orchestrator",
+                       "result": json.dumps({"lessons": [{"lesson_id": "auto:band:high (7-10)", "text": "t"}]})}}
+
+
+def _mv(conf, base, *, flipped=False, verdict=None, objs=(), factors=(), calls=None):
+    return analysis.move_backing(conf, base, flipped, verdict, list(objs), list(factors), calls or {})
+
+
+def _v(delta, verified=True):
+    return {"verified": verified, "confidence_delta": delta}
+
+
+def _o(grounded=True, accepted=True):
+    return {"grounded": grounded, "accepted": accepted}
+
+
+def test_no_move_is_tagged_none():
+    assert _mv(5, 5) == "none"
+    assert _mv(5, 5, verdict=_v(-2), objs=[_o()]) == "none"  # evidence existed but the pick did not move
+
+
+def test_a_move_backed_by_nothing_is_tagged_unbacked():
+    assert _mv(8, 9, factors=["model is lower at 83%"]) == "unbacked"  # the KC/BUF case from the Sonnet run
+    assert _mv(8, 9) == "unbacked"
+
+
+def test_a_verdict_backs_a_move_only_in_its_own_direction_and_only_if_verified():
+    assert _mv(4, 5, verdict=_v(-1)) == "verdict"
+    assert _mv(6, 5, verdict=_v(1)) == "verdict"
+    assert _mv(6, 5, verdict=_v(-1)) == "unbacked"  # the verdict says lower, the move went up
+    assert _mv(4, 5, verdict=_v(0)) == "unbacked"  # a verdict that changed nothing backs nothing
+    assert _mv(4, 5, verdict=_v(-1, verified=False)) == "unbacked"
+    assert _mv(4, 5, verdict=None) == "unbacked"
+
+
+def test_only_an_accepted_grounded_objection_backs_a_move_down_or_a_flip():
+    assert _mv(4, 5, objs=[_o()]) == "objection"
+    assert _mv(4, 5, objs=[_o(accepted=False)]) == "unbacked"  # rejected
+    assert _mv(4, 5, objs=[_o(grounded=False)]) == "unbacked"  # accepted but not grounded
+    assert _mv(6, 5, objs=[_o()]) == "unbacked"  # an objection argues against the favourite, never for raising it
+    assert _mv(3, 5, flipped=True, objs=[_o()]) == "objection"
+
+
+def test_a_lesson_backs_a_move_only_if_recall_lessons_really_returned_it():
+    assert _mv(6, 7, factors=["lesson auto:band:high (7-10)"], calls=LESSON_CALLS) == "lesson"
+    assert _mv(6, 7, factors=["lesson auto:band:made-up"], calls=LESSON_CALLS) == "unbacked"  # invented id
+    assert _mv(6, 7, factors=["lesson auto:band:high (7-10)"], calls={}) == "unbacked"  # no recall in this run
+    failed = {"l1": {**LESSON_CALLS["l1"], "error": "boom"}}
+    assert _mv(6, 7, factors=["lesson auto:band:high (7-10)"], calls=failed) == "unbacked"
+
+
+def test_several_backings_are_joined_in_a_fixed_order():
+    assert _mv(4, 5, verdict=_v(-1), objs=[_o()], factors=["lesson auto:band:high (7-10)"],
+               calls=LESSON_CALLS) == "verdict+objection+lesson"
+    assert _mv(4, 5, verdict=_v(-1), factors=["lesson auto:band:high (7-10)"], calls=LESSON_CALLS) == "verdict+lesson"
+
+
+def test_the_tag_is_stored_and_survives_the_collect_round_trip(tmp_path):
+    from data import collect
+
+    db, rid, _ = _run(tmp_path)
+    hunch = _draft(confidence=3, factors=["a hunch"])  # the base is 5: an unbacked move
+    draft = DraftSlate(summary="s", predictions=[hunch])
+    preds, _ = build_predictions(draft, rid, db, 2026, 9)
+    analyses = build_analysis(draft, store_predictions(preds, db), rid, db)
+    assert analyses[0].move_backing == "unbacked"
+    store_analysis(analyses, db)
+    assert connect(db, read_only=True).execute("SELECT move_backing FROM game_analysis").fetchone() == ("unbacked",)
+    out = tmp_path / "collected"
+    collect.export_all(connect(db), out)
+    dst = connect(":memory:")
+    init_schema(dst)
+    collect.import_all(dst, out)
+    assert dst.execute("SELECT move_backing FROM game_analysis").fetchone() == ("unbacked",)
+
+
+def test_a_baseline_pick_is_tagged_none_and_an_older_table_gets_the_column(tmp_path):
+    db, rid, _ = _run(tmp_path)
+    draft = DraftSlate(summary="s", predictions=[])  # no analyst note: the baseline pick stands
+    preds, _ = build_predictions(draft, rid, db, 2026, 9)
+    assert build_analysis(draft, store_predictions(preds, db), rid, db)[0].move_backing == "none"
+    old = connect(":memory:")  # a database made before the column existed
+    old.execute("CREATE TABLE game_analysis (analysis_id VARCHAR PRIMARY KEY, prediction_id VARCHAR NOT NULL,"
+                " run_id VARCHAR NOT NULL, game_id VARCHAR NOT NULL, season INTEGER NOT NULL, week INTEGER NOT NULL,"
+                " context_verdict VARCHAR, objections VARCHAR, skeptic_candidate BOOLEAN NOT NULL DEFAULT FALSE,"
+                " candidate_reasons VARCHAR, skeptic_consulted BOOLEAN NOT NULL DEFAULT FALSE,"
+                " created_at TIMESTAMP NOT NULL, is_synthetic BOOLEAN NOT NULL DEFAULT FALSE)")
+    init_schema(old)
+    assert "move_backing" in {r[0] for r in old.execute("DESCRIBE game_analysis").fetchall()}
