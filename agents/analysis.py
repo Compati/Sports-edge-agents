@@ -1,0 +1,126 @@
+"""Check the judging agents' claims against the run's own tool results.
+
+context_analyst and skeptic return JSON that the orchestrator copies into its answer. Nothing in it is trusted:
+a key player counts only if a retrieved document names them, an objection counts only if every piece of evidence
+it cites is a document some tool returned or a tool the skeptic really called. What fails the check is kept in
+the record (so you can see an agent invent something) but cannot influence a prediction.
+
+Two rules then bind the orchestrator, in code (applied in agents/predictions.py):
+  * it may not raise confidence above the market baseline when a verified verdict reports a major impact on the
+    favourite, or a grounded objection of severity high exists;
+  * it may not pick against the market unless a verified verdict says a flip is plausible or it accepted a
+    grounded high-severity objection.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from agents.picks import _rows
+from contracts.verdict import ContextVerdict, Objection
+
+CONTEXT_TOOLS = ("mcp__context__get_game_context", "mcp__context__search_context")
+
+
+def retrieved_docs(calls: dict[str, dict]) -> dict[str, str]:
+    """doc_id -> body, for every document a successful context tool call returned in this run."""
+    docs: dict[str, str] = {}
+    for c in calls.values():
+        if c["error"] or c["tool"] not in CONTEXT_TOOLS:
+            continue
+        for node in _rows(c["result"]):
+            if "doc_id" in node and isinstance(node.get("body"), str):
+                docs[node["doc_id"]] = node["body"]
+    return docs
+
+
+def candidates_from_calls(calls: dict[str, dict]) -> dict[str, list[str]]:
+    """game_id -> the reasons get_game_evidence gave for sending it to the skeptic (only flagged games)."""
+    found: dict[str, list[str]] = {}
+    for c in calls.values():
+        if c["error"] or c["tool"] != "mcp__model__get_game_evidence":
+            continue
+        for node in _rows(c["result"]):
+            if node.get("skeptic_candidate") and "game_id" in node:
+                found[node["game_id"]] = list(node.get("candidate_reasons") or [])
+    return found
+
+
+def skeptic_tools(calls: dict[str, dict]) -> set[str]:
+    """Short names of the tools the skeptic called successfully (e.g. 'get_rest_days')."""
+    return {c["tool"].rsplit("__", 1)[-1] for c in calls.values() if not c["error"] and c.get("agent") == "skeptic"}
+
+
+def _mentions(body: str, name: str) -> bool:
+    """The document names the player: the full name, or a surname of three letters or more, as whole words."""
+    text, parts = body.lower(), [p for p in re.split(r"\s+", name.lower().strip()) if p]
+    if not parts:
+        return False
+
+    def word(s: str) -> bool:
+        return re.search(rf"\b{re.escape(s)}\b", text) is not None
+
+    return word(" ".join(parts)) or (len(parts[-1]) >= 3 and word(parts[-1]))
+
+
+def check_verdict(v: ContextVerdict, calls: dict[str, dict]) -> dict[str, Any]:
+    """The verdict as stored: unsupported players and documents removed, and `verified` false (all claims reset to
+    'nothing found') when it asserts an effect that no retrieved document backs."""
+    docs, notes = retrieved_docs(calls), []
+    doc_ids = [i for i in v.doc_ids if i in docs]
+    notes += [f"cited document {i} was not returned by any tool" for i in v.doc_ids if i not in docs]
+    players = []
+    for p in v.key_players:
+        if p.doc_id not in docs:
+            notes.append(f"{p.name}: document {p.doc_id} was not returned by any tool; dropped")
+        elif not _mentions(docs[p.doc_id], p.name):
+            notes.append(f"{p.name}: document {p.doc_id} does not name this player; dropped")
+        else:
+            players.append(p)
+    out = v.model_copy(update={"doc_ids": doc_ids, "key_players": players})
+    claims = (out.home_impact != "none" or out.away_impact != "none" or out.confidence_delta != 0
+              or out.flip_plausible or bool(out.key_players))
+    backed = bool(out.key_players or out.doc_ids)
+    if claims and not backed:
+        notes.append("the verdict claims an effect but no retrieved document backs it; reset to no effect")
+        out = out.model_copy(update={"home_impact": "none", "away_impact": "none", "confidence_delta": 0,
+                                     "flip_plausible": False, "favours": "neither"})
+    return {**out.model_dump(), "verified": backed or not claims, "check_notes": notes}
+
+
+def check_objection(o: Objection, calls: dict[str, dict]) -> dict[str, Any]:
+    """The objection as stored, with `grounded` true when it cites evidence and every id checks out."""
+    docs, tools = retrieved_docs(calls), skeptic_tools(calls)
+    bad = [e for e in o.evidence_ids if e not in docs and e not in tools]
+    notes = [f"evidence '{e}' is neither a retrieved document nor a tool the skeptic called" for e in bad]
+    if not o.evidence_ids:
+        notes.append("no evidence cited")
+    return {**o.model_dump(), "grounded": bool(o.evidence_ids) and not bad, "check_notes": notes}
+
+
+def assess(verdict: ContextVerdict | None, objections: list[Objection],
+           calls: dict[str, dict]) -> tuple[dict | None, list[dict]]:
+    """(checked verdict or None, checked objections) for one game."""
+    return (check_verdict(verdict, calls) if verdict else None), [check_objection(o, calls) for o in objections]
+
+
+def favourite_hurt(verdict: dict | None, market_side: str) -> bool:
+    """A verified verdict reports a major impact on the market favourite's team."""
+    return bool(verdict and verdict["verified"] and verdict[f"{market_side}_impact"] == "major")
+
+
+def raise_blockers(verdict: dict | None, objections: list[dict], market_side: str) -> list[str]:
+    """Why confidence may not go above the baseline (empty when it may)."""
+    reasons = []
+    if favourite_hurt(verdict, market_side):
+        reasons.append("a verified verdict reports a major impact on the favourite")
+    if any(o["grounded"] and o["severity"] == "high" for o in objections):
+        reasons.append("the skeptic raised a grounded high-severity objection")
+    return reasons
+
+
+def flip_justified(verdict: dict | None, objections: list[dict]) -> bool:
+    """A pick against the market needs a verified verdict that says a flip is plausible, or an accepted, grounded,
+    high-severity objection."""
+    return bool(verdict and verdict["verified"] and verdict["flip_plausible"]) or any(
+        o["grounded"] and o["accepted"] and o["severity"] == "high" for o in objections)

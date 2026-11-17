@@ -20,6 +20,7 @@ from contracts.tools import (
     PredictSlateRequest,
     RecallLessonsRequest,
 )
+from contracts.verdict import ContextVerdict, KeyPlayer
 from data.db import connect, init_schema
 from mcp_servers import memory as memory_srv
 from mcp_servers import model as model_srv
@@ -155,7 +156,8 @@ def _run(tmp_path, rows):
     log.tool_started("c1", "mcp__model__predict_slate", {})
     log.tool_finished(run_id, "c1", [{"type": "text", "text": json.dumps(result)}])
     log.tool_started("c2", "mcp__context__get_game_context", {})
-    log.tool_finished(run_id, "c2", [{"type": "text", "text": json.dumps({"docs": [{"doc_id": "inj-1"}]})}])
+    doc = {"doc_id": "inj-1", "body": "MIN injury report: starting quarterback Smith is out for Sunday."}
+    log.tool_finished(run_id, "c2", [{"type": "text", "text": json.dumps({"docs": [doc]})}])
     return db, run_id
 
 
@@ -188,8 +190,11 @@ def test_every_game_gets_a_pick_and_numbers_come_from_the_tool(tmp_path):
 def test_picking_against_the_market_needs_factors_and_probabilities_are_home_oriented(tmp_path):
     db, run_id = _run(tmp_path, [_row("g1", side="away", base=6, p=0.75, book_p=0.74, exchange_p=0.78,
                                       kalshi_p=0.78, model_p=0.55)])
+    verdict = ContextVerdict(  # a verdict the documents back: the favourite's QB is out and a flip is plausible
+        away_impact="major", favours="home", confidence_delta=-3, flip_plausible=True, doc_ids=["inj-1"],
+        key_players=[KeyPlayer(name="Smith", team="BUF", position="QB", status="out", doc_id="inj-1")])
     flip = DraftPrediction(game_id="g1", pick_side="home", confidence=2, reasoning="r",
-                           factors=["favourite's QB out (inj-1)"])
+                           factors=["favourite's QB out (inj-1)"], context_verdict=verdict)
     preds, _ = build_predictions(DraftSlate(summary="s", predictions=[flip]), run_id, db, 2026, 9)
     p = preds[0]
     assert p.flipped and p.pick_team == "MIN" and p.market_side == "away"
@@ -445,7 +450,11 @@ def test_orchestrator_cannot_call_a_specialists_tool_itself(tmp_path):
     errors = dict(connect(db, read_only=True).execute("SELECT call_id, error FROM tool_calls").fetchall())
     assert errors["e"] and "delegate" in errors["e"] and "d" not in errors  # the denial is logged as an error
     log.tool_finished(run_id, "d", {"ok": 1})
-    assert missing_specialists(db, run_id) == ["exchange_analyst"]  # context_analyst did get a result
+    assert missing_specialists(db, run_id) == []  # context_analyst got a result; no game was a skeptic candidate
+    log.tool_started("ev", "mcp__model__get_game_evidence", {})
+    log.tool_finished(run_id, "ev", json.dumps({"rows": [{"game_id": "g1", "skeptic_candidate": True,
+                                                         "candidate_reasons": ["toss_up"]}]}))
+    assert missing_specialists(db, run_id) == ["skeptic"]  # a candidate exists and the skeptic never ran
     # without a restriction (the bets orchestrator) nothing is denied
     free = logging_hooks(log, run_id)["PreToolUse"][0].hooks[0]
     assert asyncio.run(free({"tool_name": "mcp__exchanges__get_kalshi_market", "tool_input": {}}, "f", None)) == {}

@@ -46,13 +46,12 @@ def test_tool_calls_attributed_to_agent(tmp_path):
 def test_subagents_only_get_their_own_servers():
     from agents.orchestrator import ORCHESTRATOR_TOOLS, SUBAGENTS
 
-    assert set(SUBAGENTS) == {"market_analyst", "exchange_analyst", "model_analyst", "stats_analyst",
-                          "context_analyst"}
+    # Only the two agents that judge something remain; the numeric specialists became tools the orchestrator calls.
+    assert set(SUBAGENTS) == {"context_analyst", "skeptic"}
     assert SUBAGENTS["context_analyst"].tools == ["mcp__context__*"]
-    assert not any("odds" in t or "context" in t for t in ORCHESTRATOR_TOOLS)
-    assert SUBAGENTS["exchange_analyst"].tools == ["mcp__exchanges__*"]
-    assert SUBAGENTS["stats_analyst"].tools == ["mcp__stats__*"]
-    assert SUBAGENTS["model_analyst"].tools == ["mcp__model__*"]
+    assert set(SUBAGENTS["skeptic"].tools) == {"mcp__context__*", "mcp__exchanges__*", "mcp__stats__*", "mcp__odds__*"}
+    assert not any("context" in t for t in ORCHESTRATOR_TOOLS)  # it cannot read documents itself
+    assert {"mcp__model__get_game_evidence", "mcp__model__scan_slate", "mcp__odds__get_line_history"} <= set(ORCHESTRATOR_TOOLS)
 
 
 def test_token_usage_reads_the_result_usage_dict():

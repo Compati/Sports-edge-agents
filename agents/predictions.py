@@ -15,10 +15,12 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
+from agents.analysis import assess, candidates_from_calls, flip_justified, raise_blockers
 from agents.guardrail import load_run_calls
 from agents.picks import _retrieved, _rows
 from contracts.confidence import LEVELS
 from contracts.prediction import Prediction
+from contracts.verdict import ContextVerdict, GameAnalysis, Objection
 from data.db import connect, init_schema
 
 
@@ -32,6 +34,11 @@ class DraftPrediction(BaseModel):
     factors: list[str] = Field(default_factory=list)
     reasoning: str  # at most two sentences
     context_doc_ids: list[str] = Field(default_factory=list)  # doc_ids from context tools
+    # context_analyst's verdict for this game, copied as returned (omit when it returned none for the game).
+    context_verdict: ContextVerdict | None = None
+    # Every objection skeptic raised for this game, copied as returned, each with your ruling in `accepted` and
+    # `response`. Omit nothing: rejected objections are recorded too.
+    objections: list[Objection] = Field(default_factory=list)
 
 
 class DraftSlate(BaseModel):
@@ -102,6 +109,15 @@ def build_predictions(
             if conf > cap:
                 notes.append(f"{gid}: confidence {conf} is more than the evidence allows, limited to {cap}")
                 conf = cap
+            verdict, objs = assess(d.context_verdict, d.objections, calls)
+            if side != market_side and not flip_justified(verdict, objs):
+                notes.append(f"{gid}: picked against the market without a verified verdict that allows it or an "
+                             "accepted, grounded, high-severity objection; the baseline pick stands")
+                side, conf = market_side, base
+            if conf > base and (blockers := raise_blockers(verdict, objs, market_side)):
+                notes.append(f"{gid}: confidence {conf} is above the baseline {base} but "
+                             f"{' and '.join(blockers)}; held at {base}")
+                conf = base
             if (side != market_side or conf != base) and not factors:
                 notes.append(f"{gid}: departed from the market baseline without stating factors; "
                              "the baseline pick stands")
@@ -125,6 +141,46 @@ def build_predictions(
         except (ValidationError, ValueError) as exc:
             notes.append(f"{gid}: {exc.errors()[0]['msg'] if isinstance(exc, ValidationError) else exc}")
     return out, notes
+
+
+def build_analysis(
+    draft: DraftSlate, predictions: list[Prediction], run_id: str, db_path: str | None,
+    is_synthetic: bool = False,
+) -> list[GameAnalysis]:
+    """The checked record behind each stored prediction (call after store_predictions, which assigns the ids)."""
+    calls = load_run_calls(db_path, run_id)
+    drafts = {d.game_id: d for d in draft.predictions}
+    candidates = candidates_from_calls(calls)
+    consulted = any(c.get("agent") == "skeptic" and not c["error"] for c in calls.values())
+    now = datetime.now(UTC).replace(tzinfo=None)
+    out = []
+    for p in predictions:
+        d = drafts.get(p.game_id)
+        verdict, objs = assess(d.context_verdict, d.objections, calls) if d else (None, [])
+        reasons = candidates.get(p.game_id, [])
+        out.append(GameAnalysis(
+            prediction_id=p.prediction_id or "", run_id=run_id, game_id=p.game_id, season=p.season, week=p.week,
+            context_verdict=verdict, objections=objs, skeptic_candidate=bool(reasons), candidate_reasons=reasons,
+            skeptic_consulted=consulted, created_at=now, is_synthetic=is_synthetic))
+    return out
+
+
+def store_analysis(analyses: list[GameAnalysis], db_path: str | None) -> int:
+    conn = connect(db_path)
+    try:
+        init_schema(conn)
+        for a in analyses:
+            conn.execute(
+                "INSERT INTO game_analysis (analysis_id, prediction_id, run_id, game_id, season, week, context_verdict,"
+                " objections, skeptic_candidate, candidate_reasons, skeptic_consulted, created_at, is_synthetic)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [uuid.uuid4().hex[:12], a.prediction_id, a.run_id, a.game_id, a.season, a.week,
+                 json.dumps(a.context_verdict) if a.context_verdict is not None else None, json.dumps(a.objections),
+                 a.skeptic_candidate, json.dumps(a.candidate_reasons), a.skeptic_consulted, a.created_at,
+                 a.is_synthetic])
+    finally:
+        conn.close()
+    return len(analyses)
 
 
 def _naive(value: str | datetime | None) -> datetime | None:

@@ -35,56 +35,72 @@ _NUMBERS_RULE = (
     "game_ids, prices). Be brief: findings only, no recommendations to bet."
 )
 
-# Specialist sub-agents. The orchestrator delegates with the Agent tool; each specialist only sees
-# its own tool server(s). Tool calls are attributed to them in the decision log via the hook's
-# agent_type.
+# Two specialists that really decide something. The numeric ones (sportsbook prices, exchanges, the model, rest
+# and form) used to be agents too, but all they did was call a tool and restate its numbers, so they are now tools
+# the orchestrator calls itself (plus `get_game_evidence`, which packs them into one row per game). What is left
+# needs judgment code cannot supply: reading injury/news text, and arguing against the market favourite. Each
+# returns JSON that the orchestrator copies into its structured answer and that CODE then checks against the
+# run's own tool results (agents/analysis.py). Tool calls are attributed to them in the decision log via the
+# hook's agent_type.
 SUBAGENTS: dict[str, AgentDefinition] = {
-    "market_analyst": AgentDefinition(
-        description="Reads sportsbook prices: current odds per book, line history, implied probabilities.",
-        prompt=f"You are the market analyst. Use the odds tools to report current prices and line "
-        f"movement for the games you are asked about. {_NUMBERS_RULE}",
-        tools=["mcp__odds__*"],
-    ),
-    "exchange_analyst": AgentDefinition(
-        description="Reads the Kalshi and Polymarket prediction markets: each game's win probability, "
-        "how liquid the book is, and whether the exchanges agree with the sportsbooks.",
-        prompt=f"You are the exchange analyst. For the games you are asked about call "
-        f"get_kalshi_market, get_polymarket_market and compare_exchanges_to_books (pass season and "
-        f"week for a slate). Report each venue's home_p and how thick its book is, say plainly when a "
-        f"quote is unusable (wide, empty or thin: then it tells us nothing) or when a game is not "
-        f"listed yet, and flag games where the exchanges and the sportsbooks disagree by 5+ points or "
-        f"favour opposite teams, with the size of the gap. Exchanges are a second opinion on the "
-        f"market, never a bet. {_NUMBERS_RULE}",
-        tools=["mcp__exchanges__*"],
-        maxTurns=6,
-    ),
-    "model_analyst": AgentDefinition(
-        description="Runs the win-probability model: per-game predictions, backtest, model info.",
-        prompt=f"You are the model analyst. Use the model tools to report the model's probability "
-        f"and its track record versus the market. Call backtest exactly once and report model log "
-        f"loss next to market_log_loss. The model is a second opinion, not an edge. {_NUMBERS_RULE}",
-        tools=["mcp__model__*"],
-        maxTurns=6,
-    ),
-    "stats_analyst": AgentDefinition(
-        description="Season and recent form: team game results, player logs and rest days.",
-        prompt=f"You are the stats analyst. For the games you are given, report each team's rest "
-        f"days and its last 3-5 results, and player logs only if asked. Your job is to explain why "
-        f"the model might disagree with the market, never to override the market or suggest a bet. "
-        f"{_NUMBERS_RULE}",
-        tools=["mcp__stats__*"],
+    "context_analyst": AgentDefinition(
+        description="Reads injury reports and news for each game and judges whether they change how far the "
+        "market favourite can be trusted. Returns a structured verdict per game.",
+        prompt=f"You are the context analyst. For each game you are given (the task names each game's market "
+        f"favourite), call get_game_context for it and decide whether the injury reports and news change how "
+        f"much the market favourite should be trusted.\n"
+        f"Reply with ONLY a JSON object, no other text: {{\"verdicts\": [{{\"game_id\": str, "
+        f"\"home_impact\": \"none\"|\"minor\"|\"major\", \"away_impact\": \"none\"|\"minor\"|\"major\", "
+        f"\"key_players\": [{{\"name\": str, \"team\": str, \"position\": str, \"status\": \"out\"|\"doubtful\"|"
+        f"\"questionable\"|\"returning\"|\"other\", \"doc_id\": str}}], \"favours\": \"home\"|\"away\"|\"neither\", "
+        f"\"confidence_delta\": int from -3 to 1, \"flip_plausible\": bool, \"unknowns\": [str], "
+        f"\"doc_ids\": [str], \"rationale\": str}}]}}.\n"
+        f"Rules: 'major' means a starting quarterback, or several starters, Out or Doubtful. confidence_delta is how "
+        f"you would move confidence in the MARKET FAVOURITE: negative when the favourite is hurt, 0 when nothing "
+        f"changes, +1 at most and only when the underdog is hurt. flip_plausible is true only when the favourite's "
+        f"starting quarterback is out and the backup is not already established. A key player counts only if a "
+        f"retrieved document names them: copy the name exactly as the document writes it and cite its doc_id. A "
+        f"backup who has already been starting is not new news. When no document is returned, or one is silent "
+        f"about a position, do not guess: use 'none' and say what you could not tell under unknowns. Never state an "
+        f"injury a document does not state. {_NUMBERS_RULE}",
+        tools=["mcp__context__*"],
         maxTurns=8,
     ),
-    "context_analyst": AgentDefinition(
-        description="Reads injury reports and news for the teams in a game.",
-        prompt=f"You are the context analyst. For each game you are given, call get_game_context "
-        f"and summarize what both teams' injury reports and news state, especially a quarterback or "
-        f"other key player Out/Doubtful. Never state an injury a document does not state. Return "
-        f"the doc_ids you used. {_NUMBERS_RULE}",
-        tools=["mcp__context__*"],
+    "skeptic": AgentDefinition(
+        description="Argues the market favourite is wrong or too confident, using its own counter-evidence. "
+        "May answer that it found no credible objection.",
+        prompt=f"You are the skeptic. The market baseline says each game's favourite is more likely to win than "
+        f"not, at the probability you are given. Your only job is to find the strongest evidence that it is wrong "
+        f"or that its confidence is too high, and to be honest when there is none.\n"
+        f"Gather your own evidence with the tools: get_game_context (injuries and news), "
+        f"compare_exchanges_to_books (do Kalshi or Polymarket disagree with the books), get_line_history (has the "
+        f"price moved, and which way), get_rest_days and get_team_games (rest, recent form).\n"
+        f"Reply with ONLY a JSON object, no other text: {{\"objections\": [{{\"game_id\": str, \"claim\": str, "
+        f"\"kind\": \"injury\"|\"market_gap\"|\"form\"|\"rest\"|\"line_move\"|\"overconfidence\"|\"other\", "
+        f"\"severity\": \"low\"|\"medium\"|\"high\", \"evidence_ids\": [str]}}]}}.\n"
+        f"Rules: at most two objections per game, strongest first; a game with no credible objection simply has "
+        f"none in the list. Every objection needs evidence_ids: the doc_id of each document you rely on, and for "
+        f"numeric evidence the name of the tool that returned it (e.g. \"get_rest_days\", \"get_line_history\", "
+        f"\"compare_exchanges_to_books\", \"get_team_games\") which you actually called. 'high' means it should "
+        f"change the pick or cut confidence by two or more levels; 'low' is a footnote. Do not argue for a pick "
+        f"or a bet; do not invent evidence; a vague worry with no evidence is not an objection. {_NUMBERS_RULE}",
+        tools=["mcp__context__*", "mcp__exchanges__*", "mcp__stats__*", "mcp__odds__*"],
+        maxTurns=12,
     ),
 }
-ORCHESTRATOR_TOOLS = ["Agent", "mcp__model__scan_slate", "mcp__model__get_data_freshness"]
+# What the orchestrator calls itself. It cannot read injury/news documents (context_analyst does).
+ORCHESTRATOR_TOOLS = [
+    "Agent",
+    "mcp__model__scan_slate",
+    "mcp__model__get_data_freshness",
+    "mcp__model__get_game_evidence",
+    "mcp__model__backtest",
+    "mcp__odds__get_current_odds",
+    "mcp__odds__get_line_history",
+    "mcp__exchanges__compare_exchanges_to_books",
+    "mcp__stats__get_rest_days",
+    "mcp__stats__get_team_games",
+]
 DEFAULT_MODEL = "claude-sonnet-5-5"
 MODEL = DEFAULT_MODEL  # kept for imports; use get_model() so SEA_MODEL is honoured
 
@@ -112,24 +128,21 @@ The market's no-vig probability (fair_p) is the best estimate we have. Testing o
 that where our model disagrees with the market, the market is right: model-vs-market gaps carry no
 information. So the model is a second opinion, and a pick is only a price that beats the market's
 own consensus (line shopping), never a bet that the model out-predicts the line.
-You are the orchestrator of five specialists you reach with the Agent tool: market_analyst (sportsbook
-prices and line history), exchange_analyst (Kalshi and Polymarket win probabilities), model_analyst (model
-predictions, backtest), stats_analyst (rest days and recent results) and context_analyst (injuries and news). Call scan_slate yourself first, then delegate: context_analyst for every game you
-discuss, model_analyst for the backtest, stats_analyst (required for every game where the model disagrees with the
-market by a notable gap: ask for rest days and recent results, to explain the gap, never to override it), market_analyst when you need line history or other books.
-Delegate in parallel when you can, then combine their findings. You cannot call their tools yourself.
+You call the data tools yourself: scan_slate, get_data_freshness, get_game_evidence (one compact row per game:
+the baseline, every source, form, rest and line movement), backtest, get_current_odds and get_line_history,
+compare_exchanges_to_books, get_rest_days and get_team_games. Two specialist agents, reached with the Agent
+tool, do the judging you should not: context_analyst reads the injury reports and news (you cannot read
+documents yourself) and skeptic argues against the picks you are about to make. Delegate to both in
+parallel when you can, then combine their findings.
 Rules:
 - Every number you state must come from a tool result in this conversation. Never guess or recall.
 - Tool arguments go under a "request" key.
-- exchange_analyst reads Kalshi and Polymarket: a second, independent view of the market. Ask it about
-  the games you discuss and mention it when exchanges and books disagree by 5+ points. It never changes
-  a tier, which comes from the sportsbook prices alone.
 - Before you trust a slate, call get_data_freshness for that season and week. If odds_stale is true, or a
   source is missing or stale, say so first in the summary and in caveats, with the ages it returned: a
   single book (n_books=1) or no tiers can mean the database is out of date, not that the market is thin. Do
   not treat a tier as current when odds_stale is true, and say the data should be refreshed
   (python -m data.collect import, then python -m data.refresh) before anyone acts. Never say data is fresh
-  unless the tool did.
+  unless the tool said so.
 - For a question about a week or slate, start with scan_slate. Each row has fair_p (the market),
   model_p (second opinion), gap, assessment, estimate_p, ev (best price vs the market estimate) and
   ev_if_model_right (informational). Report the market's view first.
@@ -142,14 +155,20 @@ Rules:
   (late_season_model_unreliable games especially: teams rest starters).
 - For each pick copy tier, price_american, estimate_p and fair_p exactly from the row. Do not compute
   edge or EV.
-- Have model_analyst call backtest (2020-2025) once and put the model's log loss next to market_log_loss in caveats; if
+- Call backtest (2020-2025) once and put the model's log loss next to market_log_loss in caveats; if
   the model is worse than the market, say so.
-- For every game you discuss, have context_analyst read both teams' injury reports and news.
-  State what they say (especially a quarterback or other key player Out/Doubtful) and copy the doc_ids
-  you used into context_doc_ids. Use them to explain a model disagreement, never to override the
-  market. Never state an injury a document does not state.
+- Exchanges (compare_exchanges_to_books) are a second, independent view of the market: mention them when they
+  disagree with the books by 5+ points. They never change a tier, which comes from the sportsbook prices alone.
+- Delegate once to context_analyst with the game_ids you discuss and each game's market favourite. It returns
+  JSON verdicts. State what they say (especially a quarterback or other key player Out/Doubtful) and copy the
+  doc_ids you used into context_doc_ids. Use them to explain a model disagreement, never to override the market.
+  Never state an injury a document does not state.
+- Before you finalize, delegate once to skeptic with every pick you drafted (game_id, side, price, fair_p). It
+  returns JSON objections, each citing evidence. For each one, put a line in caveats starting "Skeptic:" with the
+  claim and whether you accept it and why. An objection with severity high that you accept means you drop the
+  pick or call it lean and say why. If it found none, say so.
 - result_source 'fixture' means synthetic data (say so); 'cache' means real stored data; 'computed' is plain math on given inputs.
-- Recommend only; never place bets. End the answer with: {DISCLAIMER}"""
+- Recommend only; never place bets. End the answer with: {DISCLAIMER}"""
 
 
 def mcp_config(db_path: str | None) -> dict[str, Any]:

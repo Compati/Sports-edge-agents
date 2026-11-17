@@ -308,6 +308,48 @@ class PredictSlateResponse(ToolResponse):
     odds_age_hours: float | None = None
 
 
+class GetGameEvidenceRequest(ToolRequest):
+    """Everything about each game of a week in one compact row, so an agent need not call five tools per game."""
+
+    season: int
+    week: int
+    game_ids: list[str] | None = None  # default: every game of the week
+    model_version: str | None = None
+
+
+class TeamForm(BaseModel):
+    team: str
+    rest_days: int | None = None  # days since the team's previous game
+    last_n: int = 0  # finals counted (up to 4, before this game)
+    wins: int = 0
+    losses: int = 0
+    points_for: int = 0
+    points_against: int = 0
+
+
+class GameEvidenceRow(GamePredictionRow):
+    """A predict_slate row plus form, rest, line movement and the exchange gap. Probabilities are for market_side."""
+
+    exchange_gap: float | None = None  # exchange_p - book_p: positive = the exchanges like market_side more
+    open_book_p: float | None = None  # the books' consensus at the first live snapshot
+    line_move: float | None = None  # book_p now minus open_book_p (None with fewer than two snapshots)
+    home_form: TeamForm
+    away_form: TeamForm
+    rest_gap: int | None = None  # |home rest - away rest|
+    skeptic_candidate: bool = False  # set in code (model/triage.py): something is off, worth a skeptic's time
+    candidate_reasons: list[str] = Field(default_factory=list)
+
+
+class GetGameEvidenceResponse(ToolResponse):
+    season: int
+    week: int
+    n_games: int
+    odds_stale: bool = False
+    odds_age_hours: float | None = None
+    rows: list[GameEvidenceRow]
+    skipped: list[str] = Field(default_factory=list)
+
+
 class GetDataFreshnessRequest(ToolRequest):
     """How current is the data behind one week's picks?"""
 
@@ -553,6 +595,7 @@ TOOLS: dict[str, ToolSpec] = {
         _spec("scan_slate", "model", ScanSlateRequest, ScanSlateResponse),
         _spec("predict_slate", "model", PredictSlateRequest, PredictSlateResponse),
         _spec("get_data_freshness", "model", GetDataFreshnessRequest, GetDataFreshnessResponse),
+        _spec("get_game_evidence", "model", GetGameEvidenceRequest, GetGameEvidenceResponse),
         _spec("backtest", "model", BacktestRequest, BacktestResponse),
         _spec("model_info", "model", ModelInfoRequest, ModelInfoResponse),
         _spec("search_context", "context", SearchContextRequest, SearchContextResponse),

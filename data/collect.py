@@ -62,10 +62,17 @@ PREDICTION_COLUMNS = {
     "context_doc_ids": "VARCHAR", "trace_call_ids": "VARCHAR", "source": "VARCHAR",
     "model_version": "VARCHAR", "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN",
 }
+ANALYSIS_COLUMNS = {
+    "analysis_id": "VARCHAR", "prediction_id": "VARCHAR", "run_id": "VARCHAR", "game_id": "VARCHAR",
+    "season": "INTEGER", "week": "INTEGER", "context_verdict": "VARCHAR", "objections": "VARCHAR",
+    "skeptic_candidate": "BOOLEAN", "candidate_reasons": "VARCHAR", "skeptic_consulted": "BOOLEAN",
+    "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN",
+}
 FILES = {
     "news.csv": ("rag_docs", "kind = 'news'", ["doc_id"], NEWS_COLUMNS),
     "odds_api.csv": ("odds", "source = 'odds_api'", ["odds_id"], ODDS_COLUMNS),
     "game_predictions.csv": ("game_predictions", "TRUE", ["prediction_id"], PREDICTION_COLUMNS),
+    "game_analysis.csv": ("game_analysis", "TRUE", ["analysis_id"], ANALYSIS_COLUMNS),
     "exchange_quotes.csv": ("exchange_quotes", "TRUE", ["quote_id"], EXCHANGE_COLUMNS),
     "slate_snapshots.csv": ("slate_snapshots", "TRUE", ["snapshot_at", "game_id", "side"], SNAPSHOT_COLUMNS),
 }

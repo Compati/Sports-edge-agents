@@ -36,9 +36,9 @@ def load_run_calls(db_path: str | None, run_id: str) -> dict[str, dict]:
     conn = connect(db_path, read_only=True)
     try:
         cur = conn.execute(
-            "SELECT call_id, tool, result, error FROM tool_calls WHERE run_id = ?", [run_id]
+            "SELECT call_id, tool, result, error, agent FROM tool_calls WHERE run_id = ?", [run_id]
         )
-        return {r[0]: {"tool": r[1], "result": r[2] or "", "error": r[3]} for r in cur.fetchall()}
+        return {r[0]: {"tool": r[1], "result": r[2] or "", "error": r[3], "agent": r[4]} for r in cur.fetchall()}
     finally:
         conn.close()
 

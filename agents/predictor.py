@@ -29,7 +29,9 @@ from datetime import UTC, datetime, timedelta
 
 from claude_agent_sdk import ClaudeAgentOptions
 
+from agents.analysis import candidates_from_calls
 from agents.decision_log import DecisionLog
+from agents.guardrail import load_run_calls
 from agents.orchestrator import (
     SUBAGENTS,
     collect,
@@ -38,7 +40,13 @@ from agents.orchestrator import (
     logging_hooks,
     mcp_config,
 )
-from agents.predictions import DraftSlate, build_predictions, store_predictions
+from agents.predictions import (
+    DraftSlate,
+    build_analysis,
+    build_predictions,
+    store_analysis,
+    store_predictions,
+)
 from contracts.agents import DISCLAIMER
 from contracts.prediction import Prediction
 from data.db import connect, init_schema
@@ -47,6 +55,7 @@ PREDICTOR_TOOLS = [
     "Agent",
     "mcp__model__predict_slate",
     "mcp__model__get_data_freshness",
+    "mcp__model__get_game_evidence",
     "mcp__memory__recall_lessons",
     "mcp__memory__get_track_record",
     "mcp__memory__get_past_picks",
@@ -71,20 +80,24 @@ so 1 is a coin flip (about 52%), 5 is about 72%, 9 is about 92%. You are graded 
 worth +confidence points, a wrong one -confidence, so a confident miss costs the most, and the hit rate
 at each level is compared with that probability. Be honest, not bold.
 
-What the tools give you:
+What you have:
 - predict_slate: the MARKET BASELINE for every game: the favourite (market_side), market_p (sportsbook
   consensus, else exchanges, else the model), base_confidence, the cap on what the evidence allows
   (confidence_cap) and each source's own probability. The market is the best single estimate we have:
   where our model disagrees with it, history says the market is right. Start from it.
 - get_data_freshness: how old the sportsbook prices, exchange quotes, injury reports, news and results are.
   Code lowers confidence_cap when the prices are stale (odds_stale); you report the rest.
-- exchange_analyst: Kalshi and Polymarket win probabilities, how liquid they are, and whether they
-  disagree with the sportsbooks. A second, independent market: weigh it, ignore an unusable quote.
-- context_analyst: injury reports and news. stats_analyst: rest days and recent form. market_analyst:
-  sportsbook prices and line movement. You cannot call their tools; delegate in parallel.
+- get_game_evidence: one compact row per game: the baseline, every source (books, Kalshi, Polymarket, the
+  model), the exchange gap, line movement since the first snapshot, both teams' rest days and last-4 record,
+  and skeptic_candidate with candidate_reasons (set in code: something about the game is off). Prices,
+  exchanges and form are all in it: you need no separate lookups.
 - memory: recall_lessons (what past results taught us), get_track_record (how picks did, by week and by
   confidence level, against the market baseline) and get_past_picks (your earlier picks with the
   reasoning you wrote and the result).
+- Two agents, reached with the Agent tool, judge what you cannot. context_analyst reads the injury reports
+  and news (you cannot read documents) and returns a JSON verdict per game. skeptic argues AGAINST the market
+  favourite on the games you send it, gathers its own evidence, and returns JSON objections that each cite
+  evidence; it may find none. They disagree on purpose: you are the judge between them and the market.
 
 Steps:
 1. Call predict_slate once for the week you are given. It returns a row for every game. Then call
@@ -95,18 +108,27 @@ Steps:
    `review` what last week's results taught you and exactly what you will do differently (for example
    "my 7+ picks hit 55% against 80% implied, so I cap strong favourites at 6"). Follow every active
    lesson. If n_graded is 0, say memory is still empty. Groups under 8 games are noise.
-3. You MUST delegate (Agent tool) once to exchange_analyst and once to context_analyst, each with every
-   game_id (or the season and week) in a single request, before you decide any pick. You cannot call their
-   tools yourself: a direct call is refused. Use stats_analyst or market_analyst only where a pick turns on
-   rest, form or a moving line.
+3. Call get_game_evidence once for the games you are picking. Then delegate IN PARALLEL: (a) to
+   context_analyst, once, with every game_id and each game's market_team (you MUST: a direct call to its tools
+   is refused); (b) to skeptic, once, with the games whose skeptic_candidate is true, giving each one's
+   market_team, market_p and candidate_reasons. Skip the skeptic only when no game is a candidate. Both reply
+   with JSON.
 4. Return one entry per game_id you were asked to pick (the whole week if none were named), none missing. For each:
-   - pick_side: home or away. Default to market_side. Pick the other team only when a retrieved document
-     states something decisive (for example the favourite's starting quarterback is Out) or a lesson says
-     to; expect to do this rarely.
-   - confidence (1-10, at most confidence_cap): start from base_confidence. Move it down when the
-     exchanges disagree with the books, a key starter is out, or lessons show we are overconfident at that
-     level; move it up only when books, exchanges and context all agree and lessons show we are
-     underconfident. Never go above confidence_cap.
+   - pick_side: home or away. Default to market_side. You may pick the other team only when the verdict for that
+     game says flip_plausible, or you accept a skeptic objection with severity high that cites evidence; without
+     one of those the code keeps the baseline pick. Expect to flip rarely.
+   - confidence (1-10, at most confidence_cap): start from base_confidence. Move it down for a verdict with a
+     negative confidence_delta, objections you accept, exchanges that disagree with the books, a key starter
+     out, or lessons that show we are overconfident at that level. Move it up only when books, exchanges and
+     context all agree and lessons show we are underconfident. The code holds you at base_confidence when a
+     verified verdict reports a major impact on the favourite or the skeptic raised a high-severity objection
+     with evidence, so do not try to go above it then.
+   - context_verdict: copy the verdict context_analyst returned for this game, exactly as returned (leave it out
+     when it returned none for the game). Never edit or add to it.
+   - objections: copy EVERY objection skeptic returned for this game exactly as returned and rule on each: set
+     accepted (true or false) and response (one sentence on why). Accept an objection only when its evidence
+     supports it and it should change the pick or the confidence; rejecting one is fine, say why. Leave the
+     list empty when the skeptic returned none or you did not send the game.
    - factors: one short item per data point you used (for example "books 62% / kalshi 66%", "QB out
      (inj-12)", "lesson auto:band:high (7-10)"). REQUIRED whenever you pick against the market or set a
      confidence different from base_confidence.
@@ -116,10 +138,10 @@ Rules:
 - Every number you write must come from a tool result in this conversation. Copy, never compute.
 - Tool arguments go under a "request" key.
 - result_source 'fixture' means synthetic data (say so); 'cache' means real stored data.
-- summary: how many games, your three most confident picks, the toss-ups, and any week-level limit (games
-  with no market yet, a stale line, a thin market).
+- summary: how many games, your three most confident picks, the toss-ups, how many objections you accepted
+  and rejected, and any week-level limit (games with no market yet, a stale line, a thin market).
 - This is a prediction, not betting advice: no stakes, no prices, no recommendation to bet.
-- End the summary with: {DISCLAIMER}"""
+- End the summary with: {DISCLAIMER}"""
 
 
 @dataclass
@@ -227,20 +249,36 @@ async def predict_week(
     draft = DraftSlate.model_validate(structured)
     preds, notes = build_predictions(draft, run_id, db_path, season, week, only=set(only) if only else None)
     stored = store_predictions(preds, db_path)
+    analyses = build_analysis(draft, stored, run_id, db_path)
+    store_analysis(analyses, db_path)
+    notes += analysis_notes(analyses)
     notes += [f"{agent} was not consulted in this run" for agent in missing_specialists(db_path, run_id)]
     return PredictionRun(run_id, season, week, draft.summary, draft.review, stored,
                          list(draft.caveats) + notes)
 
 
 def missing_specialists(db_path: str | None, run_id: str) -> list[str]:
-    """Specialists the run was told to use (exchanges, context) that made no successful tool call."""
-    conn = connect(db_path, read_only=True)
-    try:
-        used = {r[0] for r in conn.execute(
-            "SELECT DISTINCT agent FROM tool_calls WHERE run_id = ? AND error IS NULL", [run_id]).fetchall()}
-    finally:
-        conn.close()
-    return [a for a in ("exchange_analyst", "context_analyst") if a not in used]
+    """Agents the run was told to use that made no successful tool call: context_analyst always, and the skeptic
+    whenever get_game_evidence marked a game as a candidate."""
+    calls = load_run_calls(db_path, run_id)
+    used = {c["agent"] for c in calls.values() if not c["error"]}
+    needed = ["context_analyst"] + (["skeptic"] if candidates_from_calls(calls) else [])
+    return [a for a in needed if a not in used]
+
+
+def analysis_notes(analyses: list) -> list[str]:
+    """Plain-language notes on claims the code could not back (a visible record of an agent inventing something)."""
+    unverified = [a.game_id for a in analyses if a.context_verdict and not a.context_verdict["verified"]]
+    ungrounded = sum(1 for a in analyses for o in a.objections if not o["grounded"])
+    accepted = sum(1 for a in analyses for o in a.objections if o["accepted"] and o["grounded"])
+    notes = []
+    if unverified:
+        notes.append(f"context verdicts the documents did not back (reset to no effect): {', '.join(unverified)}")
+    if ungrounded:
+        notes.append(f"{ungrounded} skeptic objection(s) cited evidence that was not retrieved or called; they cannot count")
+    if accepted:
+        notes.append(f"{accepted} grounded skeptic objection(s) were accepted")
+    return notes
 
 
 def format_run(r: PredictionRun) -> str:

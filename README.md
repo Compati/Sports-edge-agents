@@ -16,7 +16,7 @@ Ask *"Which upcoming games have the best moneyline value?"* and the orchestrator
 
 0. Checks the data is current (`get_data_freshness`): the age of the sportsbook prices, exchange quotes, injury reports, news and results. Stale sportsbook prices (over 6 hours old) lower the confidence cap in code, and the agents must say so.
 1. Scans the slate (`scan_slate`): best price per side across books vs the no-vig consensus, with expected value and a tier.
-2. Delegates to four specialist sub-agents: market, model, stats, context.
+2. Calls the data tools itself (prices, exchanges, rest and form, backtest) and delegates the judging to two agents: `context_analyst` (reads injury reports and news) and `skeptic` (argues against the picks).
 3. Drafts picks only for rows that have a tier, copying prices and probabilities exactly.
 4. Passes the draft through a **guardrail** that rejects any number or claim that does not trace to a logged tool call.
 
@@ -28,7 +28,7 @@ Two prediction markets list a contract per team that pays 1 if the team wins, so
 with no sportsbook vig. The `exchanges` MCP server gives the agents that second view: `get_kalshi_market`,
 `get_polymarket_market` (each game's bid, ask and normalized home probability, with volume or liquidity) and
 `compare_exchanges_to_books` (both venues next to the sportsbook consensus, with a flag when they differ by 5+
-points). A new `exchange_analyst` sub-agent reads them for the orchestrator. A quote from a wide, empty or thin
+points). The orchestrator calls them directly, and the skeptic checks them. A quote from a wide, empty or thin
 book comes back `usable: false`, and a game the venue has not listed yet comes back null. Prices are ingested
 into their own `exchange_quotes` table by `data.kalshi` and `data.polymarket` (steps of `data.refresh`), never
 into `odds`, so an exchange never counts as a sportsbook in `scan_slate`, the tiers or any pick. The agents
@@ -46,9 +46,12 @@ run only picks games that have not kicked off and have no pre-kickoff pick yet. 
 2. **Picks every game** with the full multi-agent team. The orchestrator reads the market baseline for each
    game (`predict_slate`: favourite, sportsbook-based probability, a baseline confidence and a cap on what the
    evidence supports), then **reviews**: active lessons, the track record and its own graded misses with the
-   reasoning it wrote (`memory` server). Specialists read injuries, rest, sportsbooks and the exchanges. It
-   returns a winner, a **1-10 confidence** and the factors it used for each game, plus a written review of what
-   it is changing because of last week.
+   reasoning it wrote (`memory` server). It reads one compact evidence row per game (`get_game_evidence`: the
+   baseline, every source, form, rest, line movement), then delegates to two agents that really judge:
+   `context_analyst` returns a structured verdict on what the injury reports and news mean for each game, and
+   `skeptic` (sent only the games that code marks as worth it) argues against the market favourite with its own
+   evidence. The orchestrator rules between them and the market. It returns a winner, a **1-10 confidence** and
+   the factors it used for each game, plus a written review of what it is changing because of last week.
 3. **Stores** the picks. Code copies every number from the logged tool results, keeps the market baseline pick
    beside the agent's, and gives any skipped game the baseline pick, so no game is left out.
 
@@ -96,24 +99,27 @@ Tiers are computed in code (`contracts/tiers.py`). The agent may lower a tier bu
 ## Architecture
 
 ```
-                     User question
-                          │
-                ┌─────────▼──────────┐
-                │ Orchestrator agent │  calls scan_slate, delegates, drafts picks
-                └─────────┬──────────┘
-      ┌──────────────┬────┴─────────┬───────────────┐
-┌─────▼──────┐ ┌─────▼──────┐ ┌─────▼──────┐ ┌──────▼───────┐
-│market_     │ │model_      │ │stats_      │ │context_      │
-│analyst     │ │analyst     │ │analyst     │ │analyst       │
-└─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └──────┬───────┘
- odds-mcp       model-mcp       stats-mcp       context-mcp
-      └──────────────┴──────┬───────┴───────────────┘
-                 DuckDB (var/nfl.duckdb)
+                          User question
+                               │
+                     ┌─────────▼──────────┐
+                     │ Orchestrator agent │  judge: decides winner + confidence
+                     └─────────┬──────────┘
+        ┌──────────────────────┼───────────────────────┐
+  data tools (code)     ┌──────▼───────┐        ┌──────▼───────┐
+  predict_slate         │context_      │        │skeptic       │
+  get_game_evidence     │analyst       │        │(only flagged │
+  odds, exchanges,      │verdict/game  │        │ games)       │
+  stats, backtest,      └──────┬───────┘        └──────┬───────┘
+  freshness, memory      context-mcp          context, odds, exchanges, stats
+        └──────────────────────┴───────────────────────┘
+                      DuckDB (var/nfl.duckdb)
+   code checks every verdict and objection against the run's tool results (agents/analysis.py)
         ▲                                    ▲
  refresh: nflverse, The Odds API, news   decision log + guardrail → picks
 ```
 
-- **Claude Agent SDK** orchestrator with sub-agents defined in `agents/orchestrator.py`. Each sub-agent sees only its own MCP server.
+- **Claude Agent SDK** orchestrator with two sub-agents defined in `agents/orchestrator.py`, each with scoped tools. The numeric specialists that used to be agents (market, exchanges, model, stats) became tools: they only restated tool output, so they were not deciding anything.
+- **Two judging agents, checked by code** (`agents/analysis.py`): a key player in a verdict counts only if a retrieved document names them; an objection counts only if every piece of evidence is a retrieved document or a tool the skeptic really called. Two rules bind the orchestrator: no confidence above the baseline when a verified verdict reports a major impact on the favourite or a grounded high-severity objection exists, and no pick against the market without a verified verdict or an accepted grounded high objection. The checked record is stored per prediction in `game_analysis`.
 - **Six MCP servers** (`mcp_servers/`): stats, odds, exchanges (Kalshi, Polymarket), model (also `predict_slate`), context, memory. Numbers come from tools, never from a vector index. Injury reports and news are text in the context server.
 - **Decision log** (`agents/decision_log.py`): every tool call is stored with the agent that made it, its arguments and its result.
 - **Guardrail** (`agents/guardrail.py`, `agents/picks.py`): every pick number must match a successful tool result; failed calls, invented doc ids and upgraded tiers are rejected. Rejections show up in the answer's caveats.
@@ -201,7 +207,7 @@ pytest && ruff check .
 | `data/` | DuckDB access, ingest (nflverse, odds API, Kalshi, Polymarket, news, injuries), refresh, collect |
 | `mcp_servers/` | `stats`, `odds`, `model`, `context` servers (named so they never shadow the `mcp` SDK) |
 | `model/` | Elo, logistic regression, anchor, consensus (books + exchanges), backtest, grading, slate report, prediction grading, memory |
-| `agents/` | Orchestrator, sub-agents, decision log, guardrail, picks, demo replay |
+| `agents/` | Orchestrator, the two judging agents, their checks (`analysis.py`), decision log, guardrail, picks, demo replay |
 | `app/` | Streamlit UI |
 | `demo/` | Recorded run for demo mode |
 | `collected/` | Cloud-collected data that cannot be rebuilt |

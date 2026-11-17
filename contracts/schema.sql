@@ -328,3 +328,24 @@ CREATE TABLE IF NOT EXISTS game_prediction_outcomes (
     brier_model      DOUBLE,
     graded_at        TIMESTAMP NOT NULL
 );
+
+-- The checked record behind one prediction: what context_analyst concluded about the injury/news text, and what
+-- the skeptic argued, each after agents/analysis.py checked it against the run's own tool results. JSON text.
+-- context_verdict carries `verified` and `check_notes`; each objection carries `grounded`, `accepted` (the
+-- orchestrator's ruling) and `check_notes`. skeptic_candidate / candidate_reasons are the code's trigger
+-- (model/triage.py); skeptic_consulted says the skeptic really ran. prediction_id -> game_predictions.
+CREATE TABLE IF NOT EXISTS game_analysis (
+    analysis_id        VARCHAR PRIMARY KEY,
+    prediction_id      VARCHAR NOT NULL,
+    run_id             VARCHAR NOT NULL,
+    game_id            VARCHAR NOT NULL,
+    season             INTEGER NOT NULL,
+    week               INTEGER NOT NULL,
+    context_verdict    VARCHAR,
+    objections         VARCHAR,
+    skeptic_candidate  BOOLEAN NOT NULL DEFAULT FALSE,
+    candidate_reasons  VARCHAR,
+    skeptic_consulted  BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at         TIMESTAMP NOT NULL,
+    is_synthetic       BOOLEAN NOT NULL DEFAULT FALSE
+);

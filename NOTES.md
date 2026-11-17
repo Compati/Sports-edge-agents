@@ -5,6 +5,46 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## 2026-11-17 (agent restructure) - two judging agents, the rest become tools
+
+**Why:** four of the five specialists (market, exchanges, model, stats) only called a tool and restated its numbers, so the multi-agent
+split was partly decoration. Now the orchestrator calls the data tools itself and only two agents remain, each doing something code cannot.
+
+**What was done** (254 tests pass, ruff clean, container rebuilt and checked on real Week 11 data)
+- **Specialists became tools.** `SUBAGENTS` is now `{context_analyst, skeptic}`. The orchestrator calls scan_slate, freshness, backtest, odds, exchange
+  and stats tools directly. New code tool **`get_game_evidence`** (`mcp_servers/model.py`) packs the baseline, every source, exchange gap, line movement
+  since the first snapshot, both teams' rest and last-4 record into one row per game, and sets `skeptic_candidate` in code (`model/triage.py`).
+- **`context_analyst` now returns a structured verdict per game** (`contracts/verdict.py`): impact on each team, key players with status and document,
+  who the news favours, a bounded `confidence_delta` for the favourite, `flip_plausible`, unknowns.
+- **New `skeptic` agent** argues against the market favourite with its own tools (context, exchanges, odds, stats) and returns objections that
+  cite evidence; it may find none. The orchestrator rules on each (`accepted` + one-sentence `response`).
+- **Code checks everything the agents say** (`agents/analysis.py`): a key player counts only if a retrieved document names them (whole-word match);
+  an objection counts only if each evidence id is a retrieved document or a tool the skeptic really called. Unsupported claims are kept in the
+  record but cannot influence a prediction. **Two rules bind the orchestrator** (`agents/predictions.py`): confidence may not rise above the
+  baseline when a verified verdict reports a major impact on the favourite or a grounded high-severity objection exists; a pick against the market
+  needs a verified `flip_plausible` verdict or an accepted, grounded, high-severity objection. Mutation-checked: disabling each rule fails its tests.
+- **Stored per prediction** in new table `game_analysis` (`contracts/schema.sql`; collected as `game_analysis.csv`): the checked verdict, each
+  objection with `grounded`/`accepted`, whether the game was a candidate and whether the skeptic ran. This is the data for the ablation.
+- Prompts rewritten (`agents/orchestrator.py`, `agents/predictor.py`); `missing_specialists` now means context_analyst always and the skeptic
+  whenever a game was a candidate; README architecture and diagram updated.
+- **Trigger tuned after seeing real data:** the first version sent 12 of 13 Week 11 games to the skeptic (rest gap fires for every team off a
+  bye). Rest is no longer a trigger; line move needs 4+ points, high confidence 8+. Now 8 of 13. Still a guess; revisit with graded weeks.
+- Bug caught by the tests: the player-name matcher was a substring test ("Smith" matched "blacksmith"); now whole words.
+
+**Not verified: no live model run of the new prompts yet.** Everything above is tested offline (the JSON copy path from sub-agent to structured
+answer, and the checks, are exercised with fixtures), but whether Sonnet/Haiku actually follow the new prompts, return the JSON shapes, and copy
+them faithfully is unknown until one real run. Do it on a scratch database so real picks are not polluted:
+`python -m agents.predictor --db var/scratch.duckdb --no-refresh --season 2026 --weeks 11` (after copying nfl.duckdb to scratch).
+
+**Known issues / next steps**
+1. One live run on a scratch copy (Haiku first, cents), read `game_analysis` and the notes.
+2. Ablation: compare code baseline vs full agent vs agent without skeptic on graded games using `game_analysis`; report objection accept rate and
+   whether accepted objections beat rejected ones. Synthetic data with planted signals is the controlled test.
+3. The interactive orchestrator uses the same agents but does not store verdicts (objections go into caveats text).
+4. The recorded demo replay still shows the old five-specialist run (it is a recording); re-record after the live run works.
+
+---
+
 ## 2026-11-17 (late) - Run download button; locked visitors no longer see the owner's runs
 
 **What was done**

@@ -17,9 +17,12 @@ from contracts.tiers import tier_for
 from contracts.tools import (
     BacktestRequest,
     BacktestResponse,
+    GameEvidenceRow,
     GamePredictionRow,
     GetDataFreshnessRequest,
     GetDataFreshnessResponse,
+    GetGameEvidenceRequest,
+    GetGameEvidenceResponse,
     ModelInfoRequest,
     ModelInfoResponse,
     PredictRequest,
@@ -30,10 +33,11 @@ from contracts.tools import (
     ScanSlateResponse,
     SlateRow,
     SourceFreshnessRow,
+    TeamForm,
 )
 from contracts.types import Market, ResultSource
 from mcp_servers.common import Database, require_game, rows, source_of, tool_errors
-from model import anchor, consensus, freshness, logreg
+from model import anchor, consensus, freshness, logreg, triage
 from model.backtest import run_backtest
 from model.elo import MODEL_VERSION as ELO_VERSION
 from model.elo import ratings_before
@@ -248,6 +252,77 @@ def predict_slate(db: Database, req: PredictSlateRequest) -> PredictSlateRespons
         skipped=skipped, odds_stale=stale, odds_age_hours=fresh.odds_age_hours, result_source=source_of(games))
 
 
+def _team_form(conn, team: str, before, n: int = 4) -> TeamForm:
+    """Record and points over the team's last `n` finals before `before` (rest days are filled in by the caller)."""
+    found = conn.execute(
+        "SELECT home_team, home_score, away_score FROM games WHERE status = 'final' AND kickoff < ?"
+        " AND (home_team = ? OR away_team = ?) AND home_score IS NOT NULL ORDER BY kickoff DESC LIMIT ?",
+        [before, team, team, n]).fetchall()
+    form = TeamForm(team=team, last_n=len(found))
+    for home_team, home_score, away_score in found:
+        mine, theirs = (home_score, away_score) if home_team == team else (away_score, home_score)
+        form.points_for += mine
+        form.points_against += theirs
+        form.wins += mine > theirs
+        form.losses += mine < theirs
+    return form
+
+
+def _line_moves(conn, game_ids: list[str]) -> dict[str, tuple[float, float]]:
+    """game_id -> (first, latest) books' no-vig HOME probability: each live book's first and latest two-sided
+    snapshot, averaged over the books that have at least two. Absent when no book has moved through time."""
+    if not game_ids:
+        return {}
+    marks = ", ".join("?" * len(game_ids))
+    quotes = conn.execute(
+        f"SELECT game_id, book, captured_at, side, price_american FROM odds WHERE market = 'moneyline'"
+        f" AND source <> 'nflverse' AND NOT is_synthetic AND game_id IN ({marks}) ORDER BY captured_at",
+        game_ids).fetchall()
+    snaps: dict[tuple[str, str], dict] = {}
+    for gid, book, at, side, price in quotes:
+        snaps.setdefault((gid, book), {}).setdefault(at, {})[side] = price
+    per_game: dict[str, list[tuple[float, float]]] = {}
+    for (gid, _book), by_time in snaps.items():
+        two_sided = [s for _, s in sorted(by_time.items()) if "home" in s and "away" in s]
+        if len(two_sided) >= 2:
+            first, last = (devig_two_way(s["home"], s["away"])[0] for s in (two_sided[0], two_sided[-1]))
+            per_game.setdefault(gid, []).append((first, last))
+    return {gid: (sum(a for a, _ in v) / len(v), sum(b for _, b in v) / len(v)) for gid, v in per_game.items()}
+
+
+def get_game_evidence(db: Database, req: GetGameEvidenceRequest) -> GetGameEvidenceResponse:
+    """One compact row per game: the market baseline, every source, form, rest, line movement and whether the
+    game is worth a skeptic's time (decided in code). It replaces the per-game lookups the specialists did."""
+    slate = predict_slate(db, PredictSlateRequest(season=req.season, week=req.week, model_version=req.model_version))
+    wanted = set(req.game_ids) if req.game_ids else None
+    rows = [r for r in slate.rows if wanted is None or r.game_id in wanted]
+    if wanted and (missing := sorted(wanted - {r.game_id for r in slate.rows})):
+        raise ValueError(f"Not in season {req.season} week {req.week}: {', '.join(missing)}")
+    out = []
+    with db.session() as conn:
+        moves = _line_moves(conn, [r.game_id for r in rows])
+        for r in rows:
+            rest = {is_home: days for is_home, days in conn.execute(
+                "SELECT is_home, rest_days FROM team_stats WHERE game_id = ?", [r.game_id]).fetchall()}
+            kickoff = r.kickoff or datetime.max
+            home, away = _team_form(conn, r.home_team, kickoff), _team_form(conn, r.away_team, kickoff)
+            home.rest_days, away.rest_days = rest.get(True), rest.get(False)
+            rest_gap = None if home.rest_days is None or away.rest_days is None else abs(home.rest_days - away.rest_days)
+            open_p = now_p = None
+            if r.game_id in moves:
+                oriented = (lambda p: p) if r.market_side == "home" else (lambda p: 1 - p)
+                open_p, now_p = (round(oriented(p), 4) for p in moves[r.game_id])
+            move = None if open_p is None else round(now_p - open_p, 4)
+            gap = None if r.exchange_p is None or r.book_p is None else round(r.exchange_p - r.book_p, 4)
+            reasons = triage.candidate_reasons(r.flags, r.base_confidence, move)
+            out.append(GameEvidenceRow(
+                **r.model_dump(), exchange_gap=gap, open_book_p=open_p, line_move=move, home_form=home,
+                away_form=away, rest_gap=rest_gap, skeptic_candidate=bool(reasons), candidate_reasons=reasons))
+    return GetGameEvidenceResponse(
+        season=req.season, week=req.week, n_games=len(out), odds_stale=slate.odds_stale,
+        odds_age_hours=slate.odds_age_hours, rows=out, skipped=slate.skipped, result_source=slate.result_source)
+
+
 def backtest(db: Database, req: BacktestRequest) -> BacktestResponse:
     version = _resolve_version(req.model_version)
     unsupported = [m for m in req.markets if m != Market.MONEYLINE]
@@ -334,6 +409,19 @@ def build_server(db: Database | None = None) -> MCPServer:
     @tool_errors
     def _freshness(request: GetDataFreshnessRequest) -> GetDataFreshnessResponse:
         return get_data_freshness(db, request)
+
+    @server.tool(
+        name="get_game_evidence",
+        description=(
+            "One compact row per game of a week: the market baseline (favourite, probability, base_confidence, "
+            "confidence_cap, flags), every source (books, Kalshi, Polymarket, model), the exchange gap, line movement "
+            "since the first snapshot, both teams' rest days and last-4 record, and skeptic_candidate (set in code: "
+            "something is off). Use it instead of calling odds, exchange and stats tools game by game."
+        ),
+    )
+    @tool_errors
+    def _evidence(request: GetGameEvidenceRequest) -> GetGameEvidenceResponse:
+        return get_game_evidence(db, request)
 
     @server.tool(name="backtest", description="Walk-forward moneyline backtest: log loss, Brier, ROI with CI, CLV.")
     @tool_errors
