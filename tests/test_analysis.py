@@ -206,6 +206,23 @@ def test_the_checked_record_is_stored_with_the_trigger_and_whether_the_skeptic_r
     assert row[0] and row[1] and json.loads(row[2])["verified"] and len(json.loads(row[3])) == 2
 
 
+def test_consulted_is_per_game_not_per_run(tmp_path):
+    """The skeptic ran for the run, but a game the code never flagged was not sent to it."""
+    db, rid, _ = _run(tmp_path, skeptic_tools=("get_rest_days",), candidates=False)
+    draft = DraftSlate(summary="s", predictions=[])
+    preds, _ = build_predictions(draft, rid, db, 2026, 9)
+    a = build_analysis(draft, store_predictions(preds, db), rid, db)[0]
+    assert not a.skeptic_candidate and not a.skeptic_consulted  # ran in the run, but not for this game
+    obj = Objection(claim="x", evidence_ids=["get_rest_days"], accepted=False, response="r")
+    draft = DraftSlate(summary="s", predictions=[_draft(confidence=5, objections=[obj])])
+    a = build_analysis(draft, store_predictions(preds, db), rid, db)[0]
+    assert a.skeptic_consulted  # it returned an objection for the game, so it was consulted
+    db, rid, _ = _run(tmp_path, skeptic_tools=("get_rest_days",), candidates=True)
+    preds, _ = build_predictions(DraftSlate(summary="s", predictions=[]), rid, db, 2026, 9)
+    a = build_analysis(DraftSlate(summary="s", predictions=[]), store_predictions(preds, db), rid, db)[0]
+    assert a.skeptic_candidate and a.skeptic_consulted  # flagged and the skeptic ran
+
+
 def test_a_game_the_skeptic_was_never_sent_is_recorded_as_not_consulted(tmp_path):
     db, rid, _ = _run(tmp_path, skeptic_tools=(), candidates=False)
     draft = DraftSlate(summary="s", predictions=[])

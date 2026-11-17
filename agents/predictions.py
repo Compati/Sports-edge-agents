@@ -151,13 +151,15 @@ def build_analysis(
     calls = load_run_calls(db_path, run_id)
     drafts = {d.game_id: d for d in draft.predictions}
     candidates = candidates_from_calls(calls)
-    consulted = any(c.get("agent") == "skeptic" and not c["error"] for c in calls.values())
+    skeptic_ran = any(c.get("agent") == "skeptic" and not c["error"] for c in calls.values())
     now = datetime.now(UTC).replace(tzinfo=None)
     out = []
     for p in predictions:
         d = drafts.get(p.game_id)
         verdict, objs = assess(d.context_verdict, d.objections, calls) if d else (None, [])
         reasons = candidates.get(p.game_id, [])
+        # Per game: the skeptic ran and the game was one the code sent it, or it returned an objection for the game.
+        consulted = (skeptic_ran and bool(reasons)) or bool(objs)
         out.append(GameAnalysis(
             prediction_id=p.prediction_id or "", run_id=run_id, game_id=p.game_id, season=p.season, week=p.week,
             context_verdict=verdict, objections=objs, skeptic_candidate=bool(reasons), candidate_reasons=reasons,

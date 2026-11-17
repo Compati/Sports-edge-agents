@@ -31,13 +31,20 @@ split was partly decoration. Now the orchestrator calls the data tools itself an
   bye). Rest is no longer a trigger; line move needs 4+ points, high confidence 8+. Now 8 of 13. Still a guess; revisit with graded weeks.
 - Bug caught by the tests: the player-name matcher was a substring test ("Smith" matched "blacksmith"); now whole words.
 
-**Not verified: no live model run of the new prompts yet.** Everything above is tested offline (the JSON copy path from sub-agent to structured
-answer, and the checks, are exercised with fixtures), but whether Sonnet/Haiku actually follow the new prompts, return the JSON shapes, and copy
-them faithfully is unknown until one real run. Do it on a scratch database so real picks are not polluted:
-`python -m agents.predictor --db var/scratch.duckdb --no-refresh --season 2026 --weeks 11` (after copying nfl.duckdb to scratch).
+**Verified live (Haiku orchestrator and sub-agents, scratch copy of the database, Week 11, 13 games, run `ac12bcd01089`):** cost **$0.04**, 388k
+tokens in / 46k out, no tool errors. The orchestrator called predict_slate, get_data_freshness, get_game_evidence and the memory tools itself and
+delegated once to each agent; the verdict and objection JSON was copied into the structured answer faithfully.
+- All **13 verdicts verified**. The checks caught **one invented claim**: the analyst listed Marvin Harrison Jr. under a Houston document that does not
+  name him; the code dropped that player. 6 of 13 verdicts named key players (e.g. Hutchinson, Mayfield, Kelce); 2 had a non-zero `confidence_delta` (both -1).
+- **8 of 13 games were skeptic candidates**; the skeptic returned **7 objections** (all low or medium severity, **7 of 7 grounded** in documents or tools it really
+  called), none for 3 of the 8 candidates ("no credible objection"). The orchestrator accepted 3 (rest gap x2, one injury) and rejected 4 with a stated reason.
+- **Decisions that differed from the baseline: 5 of 13 confidence moves, all -1 (HOU, DAL from verdicts; DET, CIN from accepted objections), 0 flips.** That is the market-anchored
+  design working, and it is also how little the agents move the pick. No high-severity objection appeared, so the two binding rules did not fire live (they are covered by tests).
+- Bug found from the data: `skeptic_consulted` was a run-level flag (13/13); it is now per game (candidate and the skeptic ran, or it returned an objection for the game).
+- The scratch database is `var/scratch.duckdb` (gitignored); real picks were not touched.
 
 **Known issues / next steps**
-1. One live run on a scratch copy (Haiku first, cents), read `game_analysis` and the notes.
+1. One live run with Sonnet (the scheduled model) on a scratch copy to compare with Haiku; the first Thursday scheduled run will use the new prompts.
 2. Ablation: compare code baseline vs full agent vs agent without skeptic on graded games using `game_analysis`; report objection accept rate and
    whether accepted objections beat rejected ones. Synthetic data with planted signals is the controlled test.
 3. The interactive orchestrator uses the same agents but does not store verdicts (objections go into caveats text).
