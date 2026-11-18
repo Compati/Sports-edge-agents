@@ -7,6 +7,7 @@ into ToolError by @tool_errors so the calling agent can read the reason.
 from __future__ import annotations
 
 import os
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from functools import wraps
@@ -17,6 +18,12 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from contracts.types import ResultSource
 from data.db import connect
+
+# A tool opens the database read-only while the decision log is writing a row; for a moment the open fails. Live runs
+# hit this about once each (see docs/INCIDENTS.md D-15), so a short wait and retry makes it invisible. A file that does
+# not exist is not retried.
+LOCK_RETRIES = 6
+LOCK_BACKOFF_S = 0.25
 
 
 class Database:
@@ -31,13 +38,24 @@ class Database:
         if self._conn is not None:
             yield self._conn
             return
-        try:
-            conn = connect(self._path, read_only=True)
-        except duckdb.IOException as exc:
-            raise ValueError(
-                "Database not found or locked. Create it with: python -m data.synthetic "
-                f"(path: {self._path or os.environ.get('DB_PATH', 'var/sea.duckdb')})"
-            ) from exc
+        where = self._path or os.environ.get("DB_PATH", "var/sea.duckdb")
+        for attempt in range(LOCK_RETRIES):
+            try:
+                conn = connect(self._path, read_only=True)
+                break
+            except duckdb.IOException as exc:
+                if not os.path.exists(where):
+                    raise ValueError(
+                        f"Database not found at {where}. Build it with: python -m data.bootstrap build --db {where} "
+                        "(real data), or python -m data.synthetic (demo data)."
+                    ) from exc
+                if attempt < LOCK_RETRIES - 1:  # a file that exists but will not open is held by a writer: wait
+                    time.sleep(LOCK_BACKOFF_S * (attempt + 1))
+                    continue
+                raise ValueError(
+                    f"The database at {where} is locked by another process (a refresh or a run is writing to "
+                    "it). Retry in a few seconds; do not rebuild it."
+                ) from exc
         try:
             yield conn
         finally:
@@ -76,5 +94,10 @@ def tool_errors(fn: Callable[..., Any]) -> Callable[..., Any]:
             return fn(*args, **kwargs)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
+        except duckdb.Error as exc:  # a broken table or query: say what failed, and tell the agent not to guess
+            raise ToolError(
+                f"Data tool failed ({type(exc).__name__}): {str(exc)[:200]}. Treat this source as unavailable, "
+                "say so, and do not guess what it would have returned."
+            ) from exc
 
     return wrapper

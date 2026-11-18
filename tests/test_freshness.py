@@ -58,6 +58,7 @@ def test_nflverse_only_is_missing_not_stale():
     _book(conn, "g1", "nflverse", -150, 130, NOW - timedelta(hours=100), source="nflverse")
     f = freshness.compute(conn, 2026, 11, NOW)
     assert f.source("sportsbooks").status == freshness.MISSING and not f.odds_stale
+    assert "No live sportsbook prices" in f.summary and "not stale" not in f.summary  # missing is not 'not stale'
 
 
 def test_a_finished_week_has_nothing_to_be_stale_for():

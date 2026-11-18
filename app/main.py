@@ -271,6 +271,7 @@ def ask_module() -> None:
             if st.button("Replay recorded run" if DEMO else "Run agents", type="primary",
                          use_container_width=True):
                 from agents.orchestrator import (
+                    explain_failure,
                     run,  # imported lazily: needs the Claude SDK and an API key
                 )
 
@@ -283,7 +284,7 @@ def ask_module() -> None:
                     try:
                         answer = asyncio.run(run(question, DB_PATH, model=MODEL_CHOICES[label]))
                     except Exception as exc:  # noqa: BLE001 - show auth/network problems, not a stack trace
-                        st.error(f"Run failed: {exc}")
+                        st.error(f"Run failed: {explain_failure(exc)}")
                     else:
                         st.session_state["run_id"] = answer.run_id
                         st.session_state["summary"] = answer

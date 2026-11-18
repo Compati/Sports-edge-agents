@@ -171,6 +171,16 @@ Rules:
 - Recommend only; never place bets. End the answer with: {DISCLAIMER}"""
 
 
+def explain_failure(exc: Exception) -> str:
+    """The error text, with a plain-language hint when it is really a missing or invalid API key. The SDK says
+    'Not logged in · Please run /login', which sends people to a login that an API-key setup does not use."""
+    text = str(exc)
+    low = text.lower()
+    if "not logged in" in low or "invalid api key" in low or "authentication" in low:
+        return f"{text} (the API key is missing or invalid: set ANTHROPIC_API_KEY in .env, or in the host's secrets)"
+    return text
+
+
 def mcp_config(db_path: str | None) -> dict[str, Any]:
     env = {"DB_PATH": db_path} if db_path else {}
     return {

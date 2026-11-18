@@ -107,6 +107,9 @@ def compute(conn: duckdb.DuckDBPyConnection, season: int, week: int, now: dateti
     if odds_stale:
         head = ("Sportsbook prices are stale: confidence is capped until the data is refreshed "
                 "(python -m data.collect import, then python -m data.refresh).")
+    elif book.status == MISSING:
+        head = ("No live sportsbook prices for this week's upcoming games: the baseline falls back to the nflverse line "
+                "or the model, and the thin-market confidence caps apply.")
     elif problems:
         head = "Data gaps (see below); sportsbook prices are not stale."
     else:

@@ -262,7 +262,70 @@ def test_missing_database_gives_actionable_error(tmp_path):
             return await c.call_tool("get_rest_days", {"request": {"game_id": "x"}})
 
     res = asyncio.run(go())
-    assert res.is_error and "python -m data.synthetic" in res.content[0].text
+    text = res.content[0].text
+    assert res.is_error and "not found" in text and "python -m data.bootstrap build" in text
+    assert "locked" not in text  # a missing file is not a lock
+
+
+def test_a_locked_database_is_called_locked_and_never_told_to_rebuild(tmp_path, monkeypatch):
+    import duckdb
+
+    from mcp_servers import common
+
+    path = tmp_path / "held.duckdb"
+    path.write_bytes(b"x")  # the file exists: it is open elsewhere, not missing
+
+    def locked(*_a, **_k):
+        raise duckdb.IOException("Could not set lock on file")
+
+    monkeypatch.setattr(common, "connect", locked)
+    monkeypatch.setattr(common.time, "sleep", lambda _s: None)  # do not wait through the retries in a test
+    with pytest.raises(ValueError, match="locked by another process") as err, Database(path=str(path)).session():
+        pass
+    assert "do not rebuild" in str(err.value) and "synthetic" not in str(err.value)
+
+
+def test_a_brief_lock_is_waited_out_and_a_missing_file_is_not_retried(tmp_path, monkeypatch):
+    import duckdb
+
+    from mcp_servers import common
+
+    path = tmp_path / "busy.duckdb"
+    duckdb.connect(str(path)).close()
+    real_connect, attempts, sleeps = common.connect, [], []
+
+    def flaky(*a, **k):
+        attempts.append(1)
+        if len(attempts) < 3:  # the logger is mid-write for the first two tries
+            raise duckdb.IOException("Could not set lock on file")
+        return real_connect(*a, **k)
+
+    monkeypatch.setattr(common, "connect", flaky)
+    monkeypatch.setattr(common.time, "sleep", sleeps.append)
+    with Database(path=str(path)).session() as conn:
+        assert conn.execute("SELECT 42").fetchone() == (42,)
+    assert len(attempts) == 3 and sleeps == [0.25, 0.5]  # two waits, growing, then it worked
+    attempts.clear()
+    sleeps.clear()
+    with pytest.raises(ValueError, match="not found"), Database(path=str(tmp_path / "nope.duckdb")).session():
+        pass
+    assert len(attempts) == 1 and sleeps == []  # a file that does not exist is reported at once
+
+
+def test_a_broken_query_tells_the_agent_what_failed_instead_of_a_generic_error():
+    import duckdb
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    from mcp_servers.common import tool_errors
+
+    @tool_errors
+    def broken():
+        duckdb.connect(":memory:").execute("SELECT body FROM rag_docs")
+
+    with pytest.raises(ToolError) as err:
+        broken()
+    text = str(err.value)
+    assert "Data tool failed (CatalogException)" in text and "rag_docs" in text and "do not guess" in text
 
 
 # ---------------------------------------------------------------- scan_slate

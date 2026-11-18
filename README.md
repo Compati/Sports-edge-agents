@@ -4,6 +4,8 @@ A multi-agent NFL moneyline tool that finds **line-shopping value**: a price at 
 
 Built by a team of four as a class project (demo Mon 30 Nov 2026, code freeze Wed 25 Nov).
 
+**Live app: https://sports-edge-agents.streamlit.app/** (a public demo: the Predictions, Performance and Weekly report tabs, plus a replay of a recorded run. Live agent runs spend API credit, so they are passcode-gated; see [docs/HOSTING.md](docs/HOSTING.md). Free hosting sleeps when idle: open it a few minutes before you need it.)
+
 ## The finding that shapes the design
 
 We backtested a logistic-regression model on 2020-2025 against the de-vigged closing line. **The model is worse than the market**: log loss 0.6296 vs 0.6070, flat-stake ROI -8.3% (95% CI -15.8% to -0.9%). Where the model disagrees with the market, the market is right.

@@ -29,12 +29,13 @@ from datetime import UTC, datetime, timedelta
 
 from claude_agent_sdk import ClaudeAgentOptions
 
-from agents.analysis import candidates_from_calls
+from agents.analysis import candidates_from_calls, injection_notes
 from agents.decision_log import DecisionLog
 from agents.guardrail import load_run_calls
 from agents.orchestrator import (
     SUBAGENTS,
     collect,
+    explain_failure,
     get_model,
     get_subagents,
     logging_hooks,
@@ -251,7 +252,7 @@ async def predict_week(
     stored = store_predictions(preds, db_path)
     analyses = build_analysis(draft, stored, run_id, db_path)
     store_analysis(analyses, db_path)
-    notes += analysis_notes(analyses)
+    notes += analysis_notes(analyses) + injection_notes(load_run_calls(db_path, run_id))
     notes += [f"{agent} was not consulted in this run" for agent in missing_specialists(db_path, run_id)]
     return PredictionRun(run_id, season, week, draft.summary, draft.review, stored,
                          list(draft.caveats) + notes)
@@ -352,9 +353,15 @@ def main() -> None:
         os.environ["SEA_SUBAGENT_MODEL"] = args.subagent_model
     if bool(args.season) != bool(args.weeks):
         raise SystemExit("give both --season and --weeks, or neither")
-    _runs, failures = asyncio.run(predict_weeks(
-        args.season, args.weeks, args.db, refresh=not args.no_refresh, slate=args.slate,
-        first_season=args.from_season))
+    try:
+        _runs, failures = asyncio.run(predict_weeks(
+            args.season, args.weeks, args.db, refresh=not args.no_refresh, slate=args.slate,
+            first_season=args.from_season))
+    except Exception as exc:
+        hint = explain_failure(exc)
+        if hint != str(exc):  # a known cause (a missing key) ends the log with a plain sentence and exit code 1
+            raise SystemExit(f"PICKER FAILED: {hint}") from exc
+        raise
     if failures:  # the picks above still stand; a red scheduled run tells you the data was incomplete
         raise SystemExit("\n".join([f"{len(failures)} refresh step(s) failed:", *failures]))
 

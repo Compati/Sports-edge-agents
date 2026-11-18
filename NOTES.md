@@ -5,14 +5,14 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## RESUME HERE (updated 2026-11-17 night; last pushed commit `dab1736`, incident-log work after it; 272 tests pass)
+## RESUME HERE (updated 2026-11-17 night; last pushed commit `5394888`; failure-drill work after it, uncommitted; 288 tests pass)
 
 **State.** Demo Mon 30 Nov, code freeze Wed 25 Nov. Sunday and Thursday picks run on GitHub Actions (10 crons; GitHub starts them hours late, the skip-if-picked rule covers that).
 Built this session: data-freshness tool and stale-price cap, public hosting (gated, `docs/HOSTING.md`), run download button, and the **agent restructure**: three agents (orchestrator as judge,
 `context_analyst`, `skeptic`) with the numeric specialists turned into tools; code checks their claims (`agents/analysis.py`) and tags every confidence move backed or `unbacked`
 (`game_analysis.move_backing`). Live-tested on a scratch DB with Haiku ($0.04) and Sonnet ($0.47): all verdicts verified, 0 flips, 5 moves of -1.
 
-**Done since: the incident log** (`docs/INCIDENTS.md`, 5 induced + 14 discovered entries; edge searches reproducible with `python -m model.edge_hunts`). **Top next step now:** confirm the
+**Done since: the incident log** (`docs/INCIDENTS.md`, 12 induced + 15 discovered entries; edge searches with `python -m model.edge_hunts`, deliberate breakages with `python -m agents.failure_drills`). **Top next step now:** confirm the
 hosted site with the `docs/HOSTING.md` checklist and put the URL in README.md, then watch Thursday 19 Nov's scheduled run (the first on the new prompts, and the first test of the backup crons).
 Decide whether to keep the flip path (see the 2026-11-17 incident-log entry below and I-3).
 
@@ -20,7 +20,7 @@ Decide whether to keep the flip path (see the 2026-11-17 incident-log entry belo
 replay (still shows the old five-specialist run); put the live URL in README.md; teammates' commits for the teamwork criterion.
 
 **Not verified yet (do not claim these).**
-- The hosted app on Streamlit Community Cloud: deployed by the owner, but the URL is not recorded in the repo and the `docs/HOSTING.md` checklist (passcode, one live run, the bundled Claude CLI there) has not been confirmed.
+- The hosted app on Streamlit Community Cloud (https://sports-edge-agents.streamlit.app/, now in the README): deployed by the owner, but the `docs/HOSTING.md` checklist (passcode, one live run, the bundled Claude CLI there) has not been confirmed.
 - The "Ask the agents" path (interactive orchestrator) with the new prompts: only the weekly picker was run live.
 - The first scheduled run on the new prompts (Thursday 19 Nov, first slot 17:00 UTC, Sonnet): worst case a week with no recorded picks, as before any failed run. Watch the run log and `game_analysis`.
 - Guesses to revisit with graded weeks: freshness limit 6 h, skeptic trigger (8 of 13 games), `CAP_STALE` 3.
@@ -33,6 +33,25 @@ state like a collapsing expander: check in a real browser too.
 **Decisions and dead ends.** Market-anchored (`MODEL_WEIGHT = 0`) because the model loses to the closing line. Confidence moves are *tagged*, not restricted, until graded games say whether discretion helps.
 Rest gap is not a skeptic trigger (fires for every bye week). Public hosting uses a committed 1.2 MB history snapshot, not a play-by-play rebuild (too much memory). Run history on the hosted app is not durable
 (download runs before a restart). A bigger durable store was judged too much before the freeze.
+
+---
+
+## 2026-11-17 (failure drills) - deliberate breakages, three real fixes, live URL in the README
+
+**What was done** (288 tests pass, ruff clean; **uncommitted at the time of writing**)
+- **`agents/failure_drills.py`** (new, tested in `tests/test_failure_drills.py`): `python -m agents.failure_drills <bad_input|missing_key|empty_context|broken_context|no_prices|injection|db_locked>`.
+  Every drill works on a scratch copy of the database, states its expectation first, and reports what the system did. Live drills run on Haiku (cents); the injection also on Sonnet ($0.53).
+- **`docs/INCIDENTS.md`** now has 12 induced entries (5 edge searches, 7 deliberate breakages: I-6 to I-12) and 15 discovered (D-15 new). Meets the professor's ask for failures caused on purpose
+  (bad input, a tool down, a missing key, an empty search, your own).
+- **Real fixes the drills forced:** (1) `check_verdict` accepted any retrieved document as backing a "major impact" or `flip_plausible` claim, so a hostile news item could have justified a flip
+  (reproduced offline first); hostile-looking documents are now quarantined and those claims need a named player in a trusted document (mutation-checked). (2) Tool errors from DuckDB now say what
+  failed and to treat the source as unavailable, and lock vs missing-file errors are distinct (the old text told people to rebuild a locked database). (3) Tool opens now retry a briefly locked
+  database (live runs hit about one lock each). Also: the freshness summary no longer says "not stale" for a missing feed; a missing API key now ends the picker log with a plain hint and exit 1.
+- **Found about my own drills:** the first "tool down" drill did nothing (`init_schema` recreated the renamed table empty), so it was redone with a column rename; the first missing-key hint was not
+  visible in the drill's output tail, so the picker now ends with it.
+- README: live app URL added (https://sports-edge-agents.streamlit.app/); confirmed in the browser that it is up in public mode (header, replay button, no Run button, collapsed owner box).
+
+**Not verified**: only Haiku on most drills; one injection wording; the lock retry on two runs; the hosted site's passcode flow and a live run there.
 
 ---
 
