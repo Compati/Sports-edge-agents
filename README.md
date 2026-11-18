@@ -195,6 +195,7 @@ pytest && ruff check .
 ## Evaluation
 
 - `python -m model.gap_analysis --db var/nfl.duckdb`: walk-forward model vs market, gap buckets, shrinkage sweep (the backtest itself is `model/backtest.py`, also served by the model server's `backtest` tool).
+- `python -m model.edge_hunts [calibration|qb|injury|exchange|all] --db var/nfl.duckdb`: four more edge searches against the closing line (favourite calibration, QB-out flips, injury-load signal, exchanges vs books), each with an interval. Written up in [docs/INCIDENTS.md](docs/INCIDENTS.md), the incident log (induced and discovered entries).
 - `python -m model.grading`: grades picks once games are final (win/loss, profit units, closing-line value).
 - `python -m model.slate_report`: weekly report of pre-kickoff snapshots, with picks broken out by tier. A verdict needs 50 graded games.
 - `python -m model.prediction_grading` then `python -m model.memory report`: grade the weekly picks and read the report card.
@@ -213,7 +214,7 @@ pytest && ruff check .
 | `collected/` | Cloud-collected data that cannot be rebuilt |
 | `var/` | Local DuckDB files (git-ignored) |
 
-See [PLAN.md](PLAN.md) for what is left, [NOTES.md](NOTES.md) for the dated log and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for team conventions.
+See [PLAN.md](PLAN.md) for what is left, [NOTES.md](NOTES.md) for the dated log, [docs/INCIDENTS.md](docs/INCIDENTS.md) for what broke and what we tried, and [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for team conventions.
 
 ## Known limits
 

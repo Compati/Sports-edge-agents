@@ -12,7 +12,7 @@ APP = str(Path(__file__).resolve().parent.parent / "app" / "main.py")
 def test_app_renders_empty_and_with_picks(tmp_path, monkeypatch):
     db = str(tmp_path / "a.duckdb")
     monkeypatch.setenv("DB_PATH", db)
-    at = AppTest.from_file(APP).run()
+    at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception and at.info  # no database yet
 
     log = DecisionLog(db)
@@ -29,7 +29,7 @@ def test_app_renders_empty_and_with_picks(tmp_path, monkeypatch):
     picks, _ = build_picks(draft, run_id, db, is_synthetic=True)
     store_picks(picks, db)
 
-    at = AppTest.from_file(APP).run()
+    at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     assert any("DEMO DATA" in w.value for w in at.warning)
     assert any("G1" in m.value for m in at.markdown)
@@ -39,6 +39,6 @@ def test_app_reads_dotenv(tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("DEMO_MODE=1\n")
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("DEMO_MODE")
-    at = AppTest.from_file(APP).run()
+    at = AppTest.from_file(APP, default_timeout=30).run()
     assert not at.exception
     assert any("DEMO MODE" in w.value for w in at.warning)

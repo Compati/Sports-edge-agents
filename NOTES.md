@@ -5,17 +5,16 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## RESUME HERE (updated 2026-11-17 night, after `a869477` on `main`; CI green, 263 tests pass, tree clean)
+## RESUME HERE (updated 2026-11-17 night; last pushed commit `dab1736`, incident-log work after it; 272 tests pass)
 
 **State.** Demo Mon 30 Nov, code freeze Wed 25 Nov. Sunday and Thursday picks run on GitHub Actions (10 crons; GitHub starts them hours late, the skip-if-picked rule covers that).
 Built this session: data-freshness tool and stale-price cap, public hosting (gated, `docs/HOSTING.md`), run download button, and the **agent restructure**: three agents (orchestrator as judge,
 `context_analyst`, `skeptic`) with the numeric specialists turned into tools; code checks their claims (`agents/analysis.py`) and tags every confidence move backed or `unbacked`
 (`game_analysis.move_backing`). Live-tested on a scratch DB with Haiku ($0.04) and Sonnet ($0.47): all verdicts verified, 0 flips, 5 moves of -1.
 
-**Top next step: the incident log** (`docs/INCIDENTS.md`, required by the course: at least 4 *induced* entries, each = what you did / expected / happened / what the system showed / what you
-changed / how you know it worked; induced = genuine attempts to find an edge, not staged). Discovered incidents already written up in the entries below to lift in: stale local DB, empty API key in
-the container, cron delays, CI red from an untested push, owner questions visible to public visitors. Edge searches worth running: exchanges lead books?, model vs closing line when a QB is out,
-does the skeptic find mispriced favourites (synthetic data with planted signals), does a planted injury note change a pick.
+**Done since: the incident log** (`docs/INCIDENTS.md`, 5 induced + 14 discovered entries; edge searches reproducible with `python -m model.edge_hunts`). **Top next step now:** confirm the
+hosted site with the `docs/HOSTING.md` checklist and put the URL in README.md, then watch Thursday 19 Nov's scheduled run (the first on the new prompts, and the first test of the backup crons).
+Decide whether to keep the flip path (see the 2026-11-17 incident-log entry below and I-3).
 
 **Then:** the ablation (code baseline vs full agent vs no skeptic; join `game_analysis` to `game_prediction_outcomes`, compare unbacked vs backed moves once ~50 games are graded); re-record the demo
 replay (still shows the old five-specialist run); put the live URL in README.md; teammates' commits for the teamwork criterion.
@@ -34,6 +33,21 @@ state like a collapsing expander: check in a real browser too.
 **Decisions and dead ends.** Market-anchored (`MODEL_WEIGHT = 0`) because the model loses to the closing line. Confidence moves are *tagged*, not restricted, until graded games say whether discretion helps.
 Rest gap is not a skeptic trigger (fires for every bye week). Public hosting uses a committed 1.2 MB history snapshot, not a play-by-play rebuild (too much memory). Run history on the hosted app is not durable
 (download runs before a restart). A bigger durable store was judged too much before the freeze.
+
+---
+
+## 2026-11-17 (incident log) - `docs/INCIDENTS.md`, edge-hunt code, flaky test
+
+**What was done** (272 tests pass, ruff clean; **uncommitted at the time of writing**)
+- **`docs/INCIDENTS.md`**: 5 induced entries (genuine edge searches) and 14 discovered ones, each with Did / Expected / Happened / System showed / Changed / Worked?,
+  plus a "what we still cannot prove" section. Every quoted number was checked against fresh command output.
+- **`model/edge_hunts.py`** (new, tested in `tests/test_edge_hunts.py`, 9 tests; mutation-checked): `python -m model.edge_hunts [calibration|qb|injury|exchange|all] --db var/nfl.duckdb`.
+  Results (2018-2025 unless noted): heavy favourites are calibrated (slope 1.181, 95% 0.969 to 1.413; only 16 games at 0.9+); when the favourite's QB is listed Out
+  the favourite still wins 63.9% vs a 63.3% price (n=72; the underdog won 26), and 57.1% in the stricter starter-confirmed cut (n=28, underdog won 12); injury loads add nothing
+  (every interval includes zero); exchanges beat books on 28 graded 2026 games (Brier -0.0022, 20 games to 8, sign test p=0.036) but that does not survive correction for 5 tests.
+- **Found while testing:** my "OUT beats DOUBTFUL" test did not fail when the rule was broken (the OUT report was inserted last); fixed the test. `test_app` had a flaky 3 s timeout; now 30 s.
+- **Open decision for the owner:** the QB result says a flip loses about 57 to 64% of the time even with the favourite's QB out. The code still allows a flip on a verified
+  `flip_plausible` verdict. Keep that path or remove it? (No flip has happened in a live run.)
 
 ---
 

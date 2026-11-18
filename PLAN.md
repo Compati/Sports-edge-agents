@@ -16,7 +16,7 @@ builds the database in about 20 s), and the agent restructure: three agents (orc
 backed or unbacked. Live-tested on Haiku and Sonnet. Details in NOTES.md ("RESUME HERE" at the top).
 
 **Still to do, in order**
-1. **Incident log** `docs/INCIDENTS.md`: at least 4 induced entries (genuine edge searches), plus the discovered incidents already in NOTES.md. Required by the course.
+1. ~~Incident log~~ done: `docs/INCIDENTS.md` (5 induced, 14 discovered). Keep adding entries as things break or experiments run.
 2. **Verify hosting** on the live URL with the checklist in `docs/HOSTING.md`; put the URL in README.md.
 3. **Verify the first scheduled run on the new prompts** (Thursday 19 Nov) and the interactive "Ask the agents" path.
 4. **Ablation**: code baseline vs full agent vs no skeptic on graded games (`game_analysis`); unbacked vs backed confidence moves once about 50 games are graded.
