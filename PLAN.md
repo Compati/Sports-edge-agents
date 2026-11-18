@@ -8,34 +8,22 @@ The README describes *what* we're building; this file tracks *what's left*.
 
 ---
 
-## Status and next steps (updated 2026-11-01 evening; demo 30 Nov, freeze 25 Nov)
+## Status and next steps (updated 2026-11-17 night; demo 30 Nov, freeze 25 Nov)
 
-**Done so far (all pushed, 174 tests, CI green):** four specialist sub-agents with per-agent call logging
-(stats split out of model); multi-book moneyline odds from The Odds API in the refresh and the cloud
-workflow; offline demo mode with a recorded run and guardrail end-to-end tests; DB lock retry; strong/lean
-confidence tiers (code-set, checked against tool results) and the slate report broken out by tier; app on
-the real database with a Weekly report tab; live "Run agents" verified; README rewritten; cleanups
-(unused tables/contracts dropped); Docker image built and verified (demo mode and real DB; Run agents in
-the container needs ANTHROPIC_API_KEY in .env); prediction-markets idea written up
-(`docs/IDEAS-prediction-markets.md`).
+**Done (all pushed, CI green, 263 tests):** everything in the 2026-11-01 list, plus the weekly graded pick cycle on GitHub Actions (with 10 crons, since GitHub starts runs hours late),
+Kalshi and Polymarket tools, a data-freshness tool with a code-enforced stale-price cap, public hosting (`docs/HOSTING.md`: gated live runs, replay, run download, a committed history snapshot so a cold start
+builds the database in about 20 s), and the agent restructure: three agents (orchestrator, `context_analyst`, `skeptic`), the numeric specialists as tools, claims checked in code, confidence moves tagged
+backed or unbacked. Live-tested on Haiku and Sonnet. Details in NOTES.md ("RESUME HERE" at the top).
 
 **Still to do, in order**
-1. **Teammates:** fresh-clone test and Docker build DONE on Windows by Jacob (2026-11-02; a Mac/Linux run is
-   optional); still open: slides and write-up;
-   rehearsal and a screen-recorded backup video; README accuracy review; the 45-minute contract review
-   (or formally drop it).
-2. **About 22 Nov:** the slate report passes 50 graded games, so read the first verdict (does the market
-   win when the model disagrees?) and, once picks are graded, strong vs lean.
-3. **CLV:** empty until a pre-kickoff odds snapshot exists for a game (the nearest scheduled refresh is
-   now Sunday 16:45 UTC, 75 minutes before the 1 p.m. ET kickoffs); check it works on the first graded week.
-4. **23-25 Nov:** freeze work only (rehearsal on the recorded run, backup video, bug fixes). No new
-   features after the 25th.
-5. **Optional:** split NOTES.md into recent plus archive (left as is on 2026-11-01).
-6. **Done 2026-11-02/03 (requested after the freeze plan):** Kalshi and Polymarket as agent tools (`exchanges` server);
-   the weekly pick cycle (`agents.predictor`: every game, 1-10 confidence, graded, lessons read by the next week);
-   scheduled on GitHub Actions (`weekly-picks.yml`: Thursday early slate, Sunday the rest; dry run verified).
-   **Verified 2026-11-09:** the scheduled commit (Thu 5 Nov) and the Sunday run (8 Nov); see NOTES.md.
-   **Post-demo (parked):** spreads and totals, tier calibration, model improvements.
+1. **Incident log** `docs/INCIDENTS.md`: at least 4 induced entries (genuine edge searches), plus the discovered incidents already in NOTES.md. Required by the course.
+2. **Verify hosting** on the live URL with the checklist in `docs/HOSTING.md`; put the URL in README.md.
+3. **Verify the first scheduled run on the new prompts** (Thursday 19 Nov) and the interactive "Ask the agents" path.
+4. **Ablation**: code baseline vs full agent vs no skeptic on graded games (`game_analysis`); unbacked vs backed confidence moves once about 50 games are graded.
+5. **Re-record the demo replay** (it still shows the old five-specialist structure); slides, write-up, rehearsal, backup video.
+6. **Teamwork evidence**: teammates commit real work (incident entries, slides, review).
+7. **23-25 Nov:** freeze work only. No new features after the 25th.
+**Parked (post-demo):** spreads and totals, player props, other sports, tier calibration, a durable run store.
 
 ---
 

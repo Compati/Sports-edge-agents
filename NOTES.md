@@ -5,6 +5,38 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
+## RESUME HERE (updated 2026-11-17 night, after `a869477` on `main`; CI green, 263 tests pass, tree clean)
+
+**State.** Demo Mon 30 Nov, code freeze Wed 25 Nov. Sunday and Thursday picks run on GitHub Actions (10 crons; GitHub starts them hours late, the skip-if-picked rule covers that).
+Built this session: data-freshness tool and stale-price cap, public hosting (gated, `docs/HOSTING.md`), run download button, and the **agent restructure**: three agents (orchestrator as judge,
+`context_analyst`, `skeptic`) with the numeric specialists turned into tools; code checks their claims (`agents/analysis.py`) and tags every confidence move backed or `unbacked`
+(`game_analysis.move_backing`). Live-tested on a scratch DB with Haiku ($0.04) and Sonnet ($0.47): all verdicts verified, 0 flips, 5 moves of -1.
+
+**Top next step: the incident log** (`docs/INCIDENTS.md`, required by the course: at least 4 *induced* entries, each = what you did / expected / happened / what the system showed / what you
+changed / how you know it worked; induced = genuine attempts to find an edge, not staged). Discovered incidents already written up in the entries below to lift in: stale local DB, empty API key in
+the container, cron delays, CI red from an untested push, owner questions visible to public visitors. Edge searches worth running: exchanges lead books?, model vs closing line when a QB is out,
+does the skeptic find mispriced favourites (synthetic data with planted signals), does a planted injury note change a pick.
+
+**Then:** the ablation (code baseline vs full agent vs no skeptic; join `game_analysis` to `game_prediction_outcomes`, compare unbacked vs backed moves once ~50 games are graded); re-record the demo
+replay (still shows the old five-specialist run); put the live URL in README.md; teammates' commits for the teamwork criterion.
+
+**Not verified yet (do not claim these).**
+- The hosted app on Streamlit Community Cloud: deployed by the owner, but the URL is not recorded in the repo and the `docs/HOSTING.md` checklist (passcode, one live run, the bundled Claude CLI there) has not been confirmed.
+- The "Ask the agents" path (interactive orchestrator) with the new prompts: only the weekly picker was run live.
+- The first scheduled run on the new prompts (Thursday 19 Nov, first slot 17:00 UTC, Sonnet): worst case a week with no recorded picks, as before any failed run. Watch the run log and `game_analysis`.
+- Guesses to revisit with graded weeks: freshness limit 6 h, skeptic trigger (8 of 13 games), `CAP_STALE` 3.
+- Whether any agent beats the code baseline. Week 9 and both live runs say: they mostly match the market.
+
+**Gotchas.** Python files are CRLF (autocrlf): multi-line scripted edits must normalize line endings, and use raw strings for regexes. `CLAUDE.md` rule: rebuild the container
+(`docker compose up -d --build`) after changing image code. Commit and push only when asked (the owner's global rule). `var/scratch*.duckdb` are throwaway test databases. Streamlit tests can't see UI
+state like a collapsing expander: check in a real browser too.
+
+**Decisions and dead ends.** Market-anchored (`MODEL_WEIGHT = 0`) because the model loses to the closing line. Confidence moves are *tagged*, not restricted, until graded games say whether discretion helps.
+Rest gap is not a skeptic trigger (fires for every bye week). Public hosting uses a committed 1.2 MB history snapshot, not a play-by-play rebuild (too much memory). Run history on the hosted app is not durable
+(download runs before a restart). A bigger durable store was judged too much before the freeze.
+
+---
+
 ## 2026-11-17 (tagging) - every confidence move is tagged backed or unbacked
 
 **Why:** the Sonnet live test showed the orchestrator trimming KC and BUF from 9 to 8 on "the model is lower" and "caution on a 90% price", with no verdict, objection or
