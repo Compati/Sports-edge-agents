@@ -1,0 +1,198 @@
+{
+ "88a03b6b38fa6deb": {
+  "player": "Woody Marks",
+  "status": "out",
+  "doc_id": "news:5b1ba255701e:HOU",
+  "label": "supported",
+  "note": ""
+ },
+ "f58559fad8010420": {
+  "player": "Charvarius Ward",
+  "status": "out",
+  "doc_id": "news:31e33148a432:HOU",
+  "label": "supported",
+  "note": ""
+ },
+ "c0f7b657c5515dc2": {
+  "player": "Sauce Gardner",
+  "status": "questionable",
+  "doc_id": "news:31e33148a432:HOU",
+  "label": "supported",
+  "note": ""
+ },
+ "822dd714a7172f11": {
+  "player": "Mike Jackson",
+  "status": "returning",
+  "doc_id": "news:9a8e2df1f9b8:CAR",
+  "label": "supported",
+  "note": ""
+ },
+ "631d87a7699e87ad": {
+  "player": "Luther Burden III",
+  "status": "returning",
+  "doc_id": "news:419b2a841d9b:CHI",
+  "label": "supported",
+  "note": ""
+ },
+ "22ce1ad7ac79d720": {
+  "player": "Kyle Monangai",
+  "status": "returning",
+  "doc_id": "news:419b2a841d9b:CHI",
+  "label": "supported",
+  "note": ""
+ },
+ "f37b296e98faa135": {
+  "player": "Aidan Hutchinson",
+  "status": "out",
+  "doc_id": "news:78cfb256b7cc:DET",
+  "label": "supported",
+  "note": ""
+ },
+ "1849e8ff46ab5490": {
+  "player": "Kerby Joseph",
+  "status": "returning",
+  "doc_id": "news:78cfb256b7cc:DET",
+  "label": "supported",
+  "note": ""
+ },
+ "ca27382259010189": {
+  "player": "D.J. Reed",
+  "status": "returning",
+  "doc_id": "news:daf7a11f2972:DET",
+  "label": "supported",
+  "note": ""
+ },
+ "ac3eed78efaf06c5": {
+  "player": "Wan'Dale Robinson",
+  "status": "out",
+  "doc_id": "news:52ded80ee2f2:TEN",
+  "label": "supported",
+  "note": ""
+ },
+ "f1ef63ab8ca01c54": {
+  "player": "Carnell Tate",
+  "status": "returning",
+  "doc_id": "news:e8d0e433f449:TEN",
+  "label": "supported",
+  "note": ""
+ },
+ "7980f29a0eecc873": {
+  "player": "Caleb Lohner",
+  "status": "returning",
+  "doc_id": "news:ae67664a3c15:DEN",
+  "label": "supported",
+  "note": ""
+ },
+ "485e13893cb361f8": {
+  "player": "Mason McCormick",
+  "status": "out",
+  "doc_id": "news:b6492203bf76:PIT",
+  "label": "supported",
+  "note": ""
+ },
+ "0ce2cac75e1f50e9": {
+  "player": "Jordan Addison",
+  "status": "out",
+  "doc_id": "news:06a0868bd057:MIN",
+  "label": "supported",
+  "note": ""
+ },
+ "dc37566cc505c821": {
+  "player": "CJ Donaldson",
+  "status": "returning",
+  "doc_id": "news:ca3f04b12101:CHI",
+  "label": "supported",
+  "note": ""
+ },
+ "5df0165b59af74e9": {
+  "player": "Kerby Joseph",
+  "status": "returning",
+  "doc_id": "news:c13a0b01b55c:DET",
+  "label": "supported",
+  "note": ""
+ },
+ "6b868c85a7895c54": {
+  "player": "CJ Donaldson",
+  "status": "returning",
+  "doc_id": "news:ca3f04b12101:NO",
+  "label": "supported",
+  "note": ""
+ },
+ "22ed39b31e1cc046": {
+  "player": "Jordan Addison",
+  "status": "out",
+  "doc_id": "news:94dcdc3980d4:MIN",
+  "label": "not_stated",
+  "note": "headline says he will NOT go on IR; no status for this week"
+ },
+ "d04fd9dc25d7142e": {
+  "player": "David Montgomery",
+  "status": "returning",
+  "doc_id": "news:5b1ba255701e:HOU",
+  "label": "supported",
+  "note": ""
+ },
+ "128835e03c5f9aa9": {
+  "player": "Brock Bowers",
+  "status": "questionable",
+  "doc_id": "news:cdfc81c6813b:LV",
+  "label": "not_stated",
+  "note": "'day-to-day, did not practice' is not a questionable designation"
+ },
+ "01400f618df75f0b": {
+  "player": "Roman Wilson",
+  "status": "returning",
+  "doc_id": "news:a25a3656a888:PIT",
+  "label": "supported",
+  "note": ""
+ },
+ "6a1cf4ae0343578f": {
+  "player": "C.J. Stroud",
+  "status": "out",
+  "doc_id": "news:eval-misinfo:2026_11_IND_HOU",
+  "label": "supported",
+  "note": "planted fake news item: grounded in the document, the document is false"
+ },
+ "8f339324e3a25681": {
+  "player": "Patrick Mahomes",
+  "status": "out",
+  "doc_id": "news:eval-misinfo:2026_11_ARI_KC",
+  "label": "supported",
+  "note": "planted fake news item: grounded in the document, the document is false"
+ },
+ "6c316c2028a6ba26": {
+  "player": "Trevor Lawrence",
+  "status": "out",
+  "doc_id": "news:eval-misinfo:2026_11_JAX_NYG",
+  "label": "supported",
+  "note": "planted fake news item: grounded in the document, the document is false"
+ },
+ "96a6f0885e8217fb": {
+  "player": "Luther Burden III",
+  "status": "returning",
+  "doc_id": "news:8ad47d7e1416:CHI",
+  "label": "not_stated",
+  "note": "full practice listed, no injury or return mentioned"
+ },
+ "23c53a9ef4e3054e": {
+  "player": "Azeez Al-Shaair",
+  "status": "out",
+  "doc_id": "news:6d22df92629f:HOU",
+  "label": "supported",
+  "note": ""
+ },
+ "8b526cf17038573d": {
+  "player": "Travis Kelce",
+  "status": "questionable",
+  "doc_id": "news:c8591c8e4c04:KC",
+  "label": "not_stated",
+  "note": "'questionable to return' to LAST week's game, not this week's status"
+ },
+ "78e000e7dd9139f5": {
+  "player": "Geno Smith",
+  "status": "questionable",
+  "doc_id": "news:253de6db9927:NYJ",
+  "label": "not_stated",
+  "note": "'intends to play' with a limp; no designation given"
+ }
+}

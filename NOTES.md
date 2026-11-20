@@ -36,6 +36,39 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-19 20:30 CT (evaluation) - independent evaluation, four bugs found, Ask path tested live
+
+**What was done** (Saadat; this commit on branch `saadat/evaluation`; 351 tests pass plus 14 strict xfails, ruff clean; **new files only, no existing code changed**)
+- **`docs/EVALUATION.md`**: the evaluation report. Methods, results R1-R11, a ranked critique, what we can and cannot claim at the demo, and the commands behind every number.
+  It complements `docs/INCIDENTS.md`: that log asks "does each part work as designed?", this one asks "does the system add anything over the market, and can it be fooled?"
+- **Offline tools (free):** `python -m model.evaluation all` (regrades every pick, like-for-like baseline, calibration, power, audit), `python -m model.eval_line_shopping`
+  (closing-line value of the value tiers, arbitrage check), `python -m model.eval_lessons` (Monte Carlo of the lesson loop), `python -m agents.eval_probes` (11 attacks on the claim
+  checks, 30 injection variants).
+- **Live tools (spend Claude usage, capped):** `agents/eval_live.py` (13 weekly-picker runs on a frozen Week 11: consistency, ablation, fake news, injection), `agents/eval_ask.py`
+  (10 "Ask the agents" questions), `agents/eval_grounding.py` (does the cited document support each injury claim). Run records are in `docs/eval_runs/`, the 28 hand-settled claims in
+  `docs/eval_grounding_adjudication.json`. About $2.45 of usage on Saadat's own login, no API keys.
+- **Tests:** 7 new files. Known gaps are `xfail(strict=True)`: when someone fixes a gap, its test XPASSes and fails on purpose. Delete that marker then.
+
+**Found (proposed fixes are in the report; each file's owner decides)**
+- **Ask path on Haiku returns 0 picks** for the value question: `DraftPick.side` is free text, Haiku writes "NO (away)" and the guardrail drops all 4 picks. Sonnet works. Fix: type
+  `side` as `Side`. Until then, demo on Sonnet. (R10)
+- **The lesson loop writes false lessons:** with `MIN_N` 8 and a 0.12 gap, a perfectly calibrated agent gets one in 47% of week-4 records; the active mid-band lesson is consistent with
+  luck (p 0.042, 0.68 after correcting for the groups tested). Fix: an exact binomial test with that correction. (R5)
+- **No production pick can be traced to its tool calls** (29 of 29): CI rebuilds the database and discards `agent_runs` and `tool_calls`. (Audit)
+- **`failure_drills.freshen_prices`** shifts prices to DuckDB's local `now()`, so outside UTC they end up 6 hours old, the stale limit (strict xfail in `tests/test_eval_harness.py`).
+- Claim checks: 8 of 11 probes get through (lesson-id substring, a flip backed by a positive delta, surname collisions, plain fake news). The injection regex catches 10 of 30 variants,
+  with 0 false alarms on 1,987 real items.
+
+**Results:** 23 of 29 right, the same 23 as the market favourite. Exchanges slightly closer than books. Sonnet disagrees with itself on 2 of 13 games run to run, Haiku on 6.7. Removing
+the skeptic or the context analyst changes decisions no more than a rerun does. A fake headline cut confidence 2 levels on all 3 targeted games and nothing flagged it. 93% of injury
+claims are supported by their source. About $0.60 a week on Sonnet.
+
+**Not verified:** Week 11 is not graded yet. The graded ablation needs about 50 games, which will not exist before the freeze.
+
+**Next:** grade Week 11 (23-24 Nov) and update the report. Owners to decide on the four fixes before the 25 Nov freeze.
+
+---
+
 ## 2026-11-17 (failure drills) - deliberate breakages, three real fixes, live URL in the README
 
 **What was done** (288 tests pass, ruff clean; **uncommitted at the time of writing**)
