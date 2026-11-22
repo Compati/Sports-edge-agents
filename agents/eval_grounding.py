@@ -315,24 +315,27 @@ def summarise(claims: list[dict[str, Any]], labels: dict[str, str]) -> dict[str,
     return out
 
 
-def print_report(s: dict[str, Any]) -> None:
+def print_report(s: dict[str, Any], judge_name: str = "claude") -> None:
+    """The report; `judge_name` labels the model judge's column (its labels sit under the 'claude' key whichever
+    judge produced them)."""
+    j = judge_name
     print(f"GROUNDEDNESS of key-player claims: {s['claims']} claims stored across the live runs; "
           f"{s['checked_claims']} have a checkable status (out/doubtful/questionable/returning), "
           f"{s['distinct']} distinct (player, status, document)")
     print(f"  status mix: {dict(s['status_mix'])}")
     print(f"  rule judge  : {dict(s['rule'])}")
-    print(f"  claude judge: {dict(s['claude'])}")
+    print(f"  {j + ' judge':<12}: {dict(s['claude'])}")
     if s["judged"]:
-        print(f"  rule and claude agree on {s['agree']} of {s['judged']} ({s['agree'] / s['judged']:.0%})")
+        print(f"  rule and {j} agree on {s['agree']} of {s['judged']} ({s['agree'] / s['judged']:.0%})")
     for m, d in s["by_model"].items():
-        print(f"  {m} runs (all stored claims, claude labels): {d}")
-    print("\n  claims claude did not find supported:")
+        print(f"  {m} runs (all stored claims, {j} labels): {d}")
+    print(f"\n  claims {j} did not find supported:")
     for c in s["unsupported_examples"]:
         print(f"    [{c['claude']}] {c['name']} ({c['team']}) claimed {c['status']} in {c['game_id']} ({c['run']}); "
               f"doc: {c['text'][:160]!r}")
-    print("\n  rule vs claude disagreements (for a person to settle):")
+    print(f"\n  rule vs {j} disagreements (for a person to settle):")
     for c in s["disagreements"]:
-        print(f"    rule {c['rule']}, claude {c['claude']}: {c['name']} claimed {c['status']}; doc: {c['text'][:160]!r}")
+        print(f"    rule {c['rule']}, {j} {c['claude']}: {c['name']} claimed {c['status']}; doc: {c['text'][:160]!r}")
 
 
 def main() -> None:
@@ -363,7 +366,7 @@ def main() -> None:
             print(f"  {x:<36} vs {y:<28} {same}/{n}" + (f" ({same / n:.0%})" if n else ""))
     else:
         labels = {} if args.judge == "none" else judge(claims, args.judge)
-        print_report(summarise(claims, labels))
+        print_report(summarise(claims, labels), "claude" if args.judge in ("sonnet", "haiku") else args.judge)
 
 
 if __name__ == "__main__":

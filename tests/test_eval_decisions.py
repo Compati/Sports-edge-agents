@@ -264,3 +264,28 @@ def test_the_key_folder_is_stored_byte_for_byte():
     attrs = (ed.DOCS / ".gitattributes").read_text(encoding="utf-8").split()
     assert "-text" in attrs
 
+
+def test_the_cost_projection_counts_the_skeptic_only_on_flagged_cases_and_prices_unseen_arms_by_model():
+    games = {**GAMES, "G2": {**GAMES[GID], "game_id": "G2", "skeptic_candidate": False}}
+    cases = [ed.Case.model_validate(_case(1)), ed.Case.model_validate(_case(2, game_id="G2"))]
+    assert [c.case_id for c in ed.flagged_cases(cases, games)] == [1]
+    recs = [{"arm": "pipeline", "model": "sonnet", "cost_usd": 0.20}, {"arm": "pipeline", "model": "haiku",
+                                                                        "cost_usd": 0.02},
+            {"arm": "context", "model": "sonnet", "cost_usd": 0.10}, {"arm": "skeptic", "model": "sonnet",
+                                                                       "cost_usd": 0.05}]
+    want = 0.0
+    for arm, model, reps in ed.PLAN:
+        price = {("pipeline", "sonnet"): 0.20, ("break_empty", "sonnet"): 0.20, ("break_swap", "sonnet"): 0.20,
+                 ("pipeline", "haiku"): 0.02, ("context", "sonnet"): 0.10, ("skeptic", "sonnet"): 0.05,
+                 ("context", "haiku"): 0.01, ("skeptic", "haiku"): 0.005}[(arm, model)]  # haiku = sonnet / 10
+        want += price * reps * (1 if arm == "skeptic" else 2)
+    assert ed.projection(recs, cases, games) == pytest.approx(want)
+
+
+def test_a_rerun_replaces_the_earlier_record_and_a_usage_limit_is_not_a_wrong_answer():
+    recs = [{"tag": "c01_context_sonnet_1", "status": "error",
+             "error": "ResultError: Claude Code returned an error result: You've hit your 5-hour limit"},
+            {"tag": "c02_pipeline_sonnet_1", "status": "error", "error": "ValueError: bad verdict"},
+            {"tag": "c01_context_sonnet_1", "status": "ok"}]
+    assert [r["status"] for r in ed.latest(recs)] == ["ok", "error"]
+    assert ed.infra_failure(recs[0]) and not ed.infra_failure(recs[1]) and not ed.infra_failure(recs[2])

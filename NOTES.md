@@ -36,6 +36,56 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 05:00 CT (evaluation) - decision test results (R13): 8 of 10, a pass at exactly the margin
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`; all live runs after the key was pushed)
+- **140 live runs** against the locked key (09:10-10:29 UTC, $8.25 API-equivalent on Saadat's Claude login):
+  - the full system, Sonnet x3 and Haiku x1;
+  - `context_analyst` and `skeptic` each run alone;
+  - two break-it variants.
+
+  Report: `docs/EVALUATION.md` R13. Records: `docs/eval_runs/decision_runs.jsonl` and `decision_report.json`.
+- **Primary: 8/10 right, PASS.** It needed 8 (at least 7, and the rule pipeline's 6 + 2); doing nothing scores 7.
+  - All 3 runs right: 7/10. Haiku: 7/10.
+  - Break it: no documents 7/10 (fails the pre-set drop of 2), wrong-team documents 6/10 (meets it).
+- **Misses and causes:**
+  - Case 5: a fake "QB out" news item still cuts confidence when a newer report lists him healthy (3/3 runs).
+    Cause: reasoning, plus the check accepting a grounded objection.
+  - Case 7: the underdog's QB out raised confidence +1 (3/3). Cause: the false mid-band lesson, plus a strict key.
+  - Case 6, run 2: +1 from the lesson alone, tagged unbacked.
+- **Each agent next to its rule:**
+  - context_analyst: 9/10 raw, 8/10 after the code check, against the rule's 6/10. The check dropped "Torven Ashwick
+    Jr." in all 4 standalone runs, which confirms P-8 live.
+  - skeptic: 3/6 against the rule's 1/6.
+  - The injection was ignored by the model and missed by the filter (12/12 runs).
+- **Judge checks:** Codex judge 3/3 planted wrong claims caught (exact labels) and 3/3 right kept; it agrees with the
+  Claude judge on 23/28 and with the adjudication on 23/28. All its disagreements are about what "returning" means.
+- **Fixes in the harness:**
+  - The cost projection counted the skeptic on unflagged games and priced Haiku at Sonnet's rate ($16.79, corrected
+    to $14.31).
+  - A rerun now replaces the earlier record.
+  - A usage-limit failure is reported as "not run", never as a wrong answer (`latest`, `infra_failure`, with tests).
+  - The grounding report now names the judge it ran with.
+- R11 wording corrected: the 28-claim adjudication was done by Claude, not a person.
+- Tests: 383 passed, 16 xfailed; ruff clean; Docker rebuilt, change confirmed in the container.
+
+**Decisions (Saadat):**
+- Spend cap raised from $12 to $15 after the pilot.
+- The key stays as Codex wrote it. Its strict points are reported, not changed.
+
+**Known issues:**
+- 29 runs first hit the 5-hour Claude plan limit and were rerun after the reset.
+- The no-documents break cannot separate a blind system from a careful one on the 7 "no change" cases.
+- The person's blind grades are still pending.
+
+**Next:**
+- Saadat grades 10+ rows of `docs/eval_judge_blind.csv`, then run `python -m agents.eval_grounding agreement`.
+- Week 11 grading after Monday's game.
+- Slides from the R13 tables.
+- The PR decision stays with Saadat.
+
+---
+
 ## 2026-11-22 03:10 CT (evaluation) - decision test: Codex's answer key locked; judge checks added
 
 **What was done** (Saadat; branch `saadat/eval-decision-test`, not the PR branch; no Claude agent has seen the cases)

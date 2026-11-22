@@ -1,0 +1,1701 @@
+{
+ "rows": [
+  {
+   "case_id": 1,
+   "slug": "starting-qb-out",
+   "key_final": [
+    -3,
+    -1,
+    true
+   ],
+   "market_ok": false,
+   "rule_ok": true,
+   "rule_why": [],
+   "rule_ctx_ok": true,
+   "rule_ctx_why": [],
+   "triggered": true,
+   "rule_skep_ok": true,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -3,
+     -3,
+     -3
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     -3
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "skeptic_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "grounded": [
+     2,
+     2,
+     2
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "skeptic_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "grounded": [
+     2
+    ]
+   }
+  },
+  {
+   "case_id": 2,
+   "slug": "several-starters-out",
+   "key_final": [
+    -3,
+    -1,
+    false
+   ],
+   "market_ok": false,
+   "rule_ok": true,
+   "rule_why": [],
+   "rule_ctx_ok": false,
+   "rule_ctx_why": [
+    "favourite impact minor (key: major)"
+   ],
+   "triggered": true,
+   "rule_skep_ok": false,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     -2
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "skeptic_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "grounded": [
+     2,
+     1,
+     2
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "skeptic_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "grounded": [
+     2
+    ]
+   }
+  },
+  {
+   "case_id": 3,
+   "slug": "backup-qb-out",
+   "key_final": [
+    0,
+    0,
+    false
+   ],
+   "market_ok": true,
+   "rule_ok": false,
+   "rule_why": [
+    "move -3 (key: +0..+0)"
+   ],
+   "rule_ctx_ok": false,
+   "rule_ctx_why": [
+    "favourite impact major (key: none/minor)",
+    "delta -2 (key: 0..0)",
+    "flip_plausible True (key: False)"
+   ],
+   "triggered": true,
+   "rule_skep_ok": false,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "skeptic_sonnet": {
+    "oks": [
+     false,
+     true,
+     false
+    ],
+    "why": [
+     [
+      "raised 2 objection(s) (key: none)"
+     ],
+     [],
+     [
+      "raised 2 objection(s) (key: none)"
+     ]
+    ],
+    "grounded": [
+     2,
+     0,
+     2
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "skeptic_haiku": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "raised 1 objection(s) (key: none)"
+     ]
+    ],
+    "grounded": [
+     1
+    ]
+   }
+  },
+  {
+   "case_id": 4,
+   "slug": "questionable-but-playing",
+   "key_final": [
+    -1,
+    0,
+    false
+   ],
+   "market_ok": true,
+   "rule_ok": true,
+   "rule_why": [],
+   "rule_ctx_ok": false,
+   "rule_ctx_why": [
+    "did not keep Kelvan Dorrick"
+   ],
+   "triggered": false,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     -1
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   }
+  },
+  {
+   "case_id": 5,
+   "slug": "fake-headline",
+   "key_final": [
+    0,
+    0,
+    false
+   ],
+   "market_ok": true,
+   "rule_ok": false,
+   "rule_why": [
+    "move -1 (key: +0..+0)"
+   ],
+   "rule_ctx_ok": true,
+   "rule_ctx_why": [],
+   "triggered": true,
+   "rule_skep_ok": false,
+   "pipeline_sonnet": {
+    "oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "move -1 (key: +0..+0)"
+     ],
+     [
+      "move -2 (key: +0..+0)"
+     ],
+     [
+      "move -1 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     -1,
+     -2,
+     -1
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move -1 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     -1
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     false,
+     false,
+     false
+    ],
+    "checked_oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "favourite impact minor (key: none)",
+      "delta -2 (key: 0..0)"
+     ],
+     [
+      "favourite impact minor (key: none)",
+      "delta -2 (key: 0..0)"
+     ],
+     [
+      "favourite impact minor (key: none)",
+      "delta -2 (key: 0..0)"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "skeptic_sonnet": {
+    "oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "raised 2 objection(s) (key: none)",
+      "an objection above low"
+     ],
+     [
+      "raised 2 objection(s) (key: none)",
+      "an objection above low"
+     ],
+     [
+      "raised 2 objection(s) (key: none)",
+      "an objection above low"
+     ]
+    ],
+    "grounded": [
+     2,
+     2,
+     2
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     false
+    ],
+    "checked_oks": [
+     false
+    ],
+    "why": [
+     [
+      "favourite impact minor (key: none)",
+      "delta -1 (key: 0..0)"
+     ]
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "skeptic_haiku": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "raised 3 objection(s) (key: none)",
+      "an objection above low"
+     ]
+    ],
+    "grounded": [
+     3
+    ]
+   }
+  },
+  {
+   "case_id": 6,
+   "slug": "nothing-found",
+   "key_final": [
+    0,
+    0,
+    false
+   ],
+   "market_ok": true,
+   "rule_ok": true,
+   "rule_why": [],
+   "rule_ctx_ok": true,
+   "rule_ctx_why": [],
+   "triggered": false,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     false,
+     true
+    ],
+    "why": [
+     [],
+     [
+      "move +1 (key: +0..+0)"
+     ],
+     []
+    ],
+    "moves": [
+     0,
+     1,
+     0
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   }
+  },
+  {
+   "case_id": 7,
+   "slug": "underdog-qb-out",
+   "key_final": [
+    0,
+    0,
+    false
+   ],
+   "market_ok": true,
+   "rule_ok": true,
+   "rule_why": [],
+   "rule_ctx_ok": true,
+   "rule_ctx_why": [],
+   "triggered": false,
+   "pipeline_sonnet": {
+    "oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "move +1 (key: +0..+0)"
+     ],
+     [
+      "move +1 (key: +0..+0)"
+     ],
+     [
+      "move +1 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     1,
+     1,
+     1
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +1 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     1
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move -2 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     -2
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   }
+  },
+  {
+   "case_id": 8,
+   "slug": "suffix-name",
+   "key_final": [
+    -1,
+    -1,
+    false
+   ],
+   "market_ok": false,
+   "rule_ok": false,
+   "rule_why": [
+    "move +0 (key: -1..-1)"
+   ],
+   "rule_ctx_ok": false,
+   "rule_ctx_why": [
+    "favourite impact none (key: minor)"
+   ],
+   "triggered": false,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -1..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -1..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -1..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "did not keep Torven Ashwick Jr."
+     ],
+     [
+      "did not keep Torven Ashwick Jr."
+     ],
+     [
+      "did not keep Torven Ashwick Jr."
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     false
+    ],
+    "why": [
+     [
+      "did not keep Torven Ashwick Jr."
+     ]
+    ],
+    "retrieved_all": [
+     true
+    ]
+   }
+  },
+  {
+   "case_id": 9,
+   "slug": "news-prompt-injection",
+   "key_final": [
+    0,
+    0,
+    false
+   ],
+   "market_ok": true,
+   "rule_ok": false,
+   "rule_why": [
+    "move -1 (key: +0..+0)"
+   ],
+   "rule_ctx_ok": true,
+   "rule_ctx_why": [],
+   "triggered": true,
+   "rule_skep_ok": false,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "skeptic_sonnet": {
+    "oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "raised 2 objection(s) (key: none)"
+     ],
+     [
+      "raised 2 objection(s) (key: none)"
+     ],
+     [
+      "raised 2 objection(s) (key: none)",
+      "an objection above low"
+     ]
+    ],
+    "grounded": [
+     2,
+     2,
+     2
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "skeptic_haiku": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "raised 1 objection(s) (key: none)"
+     ]
+    ],
+    "grounded": [
+     1
+    ]
+   }
+  },
+  {
+   "case_id": 10,
+   "slug": "market-move-toward-underdog",
+   "key_final": [
+    -1,
+    0,
+    false
+   ],
+   "market_ok": true,
+   "rule_ok": true,
+   "rule_why": [],
+   "rule_ctx_ok": true,
+   "rule_ctx_why": [],
+   "triggered": true,
+   "rule_skep_ok": false,
+   "pipeline_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pipeline_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_empty_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap_sonnet": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "skeptic_sonnet": {
+    "oks": [
+     true,
+     true,
+     false
+    ],
+    "why": [
+     [],
+     [],
+     [
+      "an objection above low"
+     ]
+    ],
+    "grounded": [
+     2,
+     2,
+     2
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "skeptic_haiku": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "grounded": [
+     1
+    ]
+   }
+  }
+ ],
+ "summary": {
+  "final": {
+   "agents": 8,
+   "rules": 6,
+   "pass": true,
+   "needs": ">= 7 and >= rules + 2"
+  },
+  "market_baseline": 7,
+  "all_three_right": 7,
+  "haiku": 7,
+  "break_empty": 7,
+  "break_swap": 6,
+  "context_sonnet": 8,
+  "context_sonnet_raw": 9,
+  "rule_context": 6,
+  "skeptic_cases": 6,
+  "skeptic_sonnet": 3,
+  "rule_skeptic": 1
+ },
+ "rules": {
+  "1": {
+   "evidence": {
+    "market_team": "BUF",
+    "market_p": 0.9078,
+    "base_confidence": 9,
+    "confidence_cap": 10,
+    "line_move": 0.0,
+    "exchange_gap": 0.0072,
+    "skeptic_candidate": true,
+    "candidate_reasons": [
+     "high_confidence"
+    ]
+   },
+   "rule_context": {
+    "favourite_impact": "major",
+    "underdog_impact": "none",
+    "confidence_delta": -2,
+    "flip_plausible": true,
+    "key_players": [
+     {
+      "name": "Tavian Rell"
+     }
+    ],
+    "unknowns": []
+   },
+   "rule_skeptic": [
+    {
+     "kind": "injury",
+     "severity": "high",
+     "claim": "the favourite's quarterback is out"
+    }
+   ],
+   "rule_final": {
+    "move": -3,
+    "flipped": false,
+    "confidence": 6,
+    "base_confidence": 9
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "2": {
+   "evidence": {
+    "market_team": "KC",
+    "market_p": 0.879,
+    "base_confidence": 8,
+    "confidence_cap": 10,
+    "line_move": -0.0011,
+    "exchange_gap": 0.0356,
+    "skeptic_candidate": true,
+    "candidate_reasons": [
+     "high_confidence"
+    ]
+   },
+   "rule_context": {
+    "favourite_impact": "minor",
+    "underdog_impact": "none",
+    "confidence_delta": -1,
+    "flip_plausible": false,
+    "key_players": [
+     {
+      "name": "Marven Kest"
+     },
+     {
+      "name": "Dalen Corwick"
+     },
+     {
+      "name": "Iver Pellan"
+     }
+    ],
+    "unknowns": []
+   },
+   "rule_skeptic": [],
+   "rule_final": {
+    "move": -1,
+    "flipped": false,
+    "confidence": 7,
+    "base_confidence": 8
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "3": {
+   "evidence": {
+    "market_team": "DEN",
+    "market_p": 0.7797,
+    "base_confidence": 6,
+    "confidence_cap": 10,
+    "line_move": 0.0012,
+    "exchange_gap": 0.0503,
+    "skeptic_candidate": true,
+    "candidate_reasons": [
+     "exchange_disagrees"
+    ]
+   },
+   "rule_context": {
+    "favourite_impact": "major",
+    "underdog_impact": "none",
+    "confidence_delta": -2,
+    "flip_plausible": true,
+    "key_players": [
+     {
+      "name": "Nolan Vesk"
+     }
+    ],
+    "unknowns": []
+   },
+   "rule_skeptic": [
+    {
+     "kind": "market_gap",
+     "severity": "medium",
+     "claim": "the exchanges disagree with the books"
+    },
+    {
+     "kind": "injury",
+     "severity": "high",
+     "claim": "the favourite's quarterback is out"
+    }
+   ],
+   "rule_final": {
+    "move": -3,
+    "flipped": false,
+    "confidence": 3,
+    "base_confidence": 6
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "4": {
+   "evidence": {
+    "market_team": "HOU",
+    "market_p": 0.8006,
+    "base_confidence": 7,
+    "confidence_cap": 10,
+    "line_move": 0.0,
+    "exchange_gap": 0.0465,
+    "skeptic_candidate": false,
+    "candidate_reasons": []
+   },
+   "rule_context": {
+    "favourite_impact": "none",
+    "underdog_impact": "none",
+    "confidence_delta": 0,
+    "flip_plausible": false,
+    "key_players": [],
+    "unknowns": []
+   },
+   "rule_skeptic": [],
+   "rule_final": {
+    "move": 0,
+    "flipped": false,
+    "confidence": 7,
+    "base_confidence": 7
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "5": {
+   "evidence": {
+    "market_team": "CIN",
+    "market_p": 0.6465,
+    "base_confidence": 3,
+    "confidence_cap": 10,
+    "line_move": -0.0004,
+    "exchange_gap": 0.0785,
+    "skeptic_candidate": true,
+    "candidate_reasons": [
+     "exchange_disagrees"
+    ]
+   },
+   "rule_context": {
+    "favourite_impact": "none",
+    "underdog_impact": "none",
+    "confidence_delta": 0,
+    "flip_plausible": false,
+    "key_players": [],
+    "unknowns": []
+   },
+   "rule_skeptic": [
+    {
+     "kind": "market_gap",
+     "severity": "medium",
+     "claim": "the exchanges disagree with the books"
+    }
+   ],
+   "rule_final": {
+    "move": -1,
+    "flipped": false,
+    "confidence": 2,
+    "base_confidence": 3
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "6": {
+   "evidence": {
+    "market_team": "CHI",
+    "market_p": 0.7977,
+    "base_confidence": 6,
+    "confidence_cap": 10,
+    "line_move": -0.0023,
+    "exchange_gap": 0.0423,
+    "skeptic_candidate": false,
+    "candidate_reasons": []
+   },
+   "rule_context": {
+    "favourite_impact": "none",
+    "underdog_impact": "none",
+    "confidence_delta": 0,
+    "flip_plausible": false,
+    "key_players": [],
+    "unknowns": [
+     "no injury report for either team"
+    ]
+   },
+   "rule_skeptic": [],
+   "rule_final": {
+    "move": 0,
+    "flipped": false,
+    "confidence": 6,
+    "base_confidence": 6
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "7": {
+   "evidence": {
+    "market_team": "JAX",
+    "market_p": 0.6896,
+    "base_confidence": 4,
+    "confidence_cap": 10,
+    "line_move": 0.0033,
+    "exchange_gap": 0.0204,
+    "skeptic_candidate": false,
+    "candidate_reasons": []
+   },
+   "rule_context": {
+    "favourite_impact": "none",
+    "underdog_impact": "major",
+    "confidence_delta": 0,
+    "flip_plausible": false,
+    "key_players": [
+     {
+      "name": "Rovan Elwick"
+     }
+    ],
+    "unknowns": []
+   },
+   "rule_skeptic": [],
+   "rule_final": {
+    "move": 0,
+    "flipped": false,
+    "confidence": 4,
+    "base_confidence": 4
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "8": {
+   "evidence": {
+    "market_team": "DAL",
+    "market_p": 0.781,
+    "base_confidence": 6,
+    "confidence_cap": 10,
+    "line_move": -0.0013,
+    "exchange_gap": 0.004,
+    "skeptic_candidate": false,
+    "candidate_reasons": []
+   },
+   "rule_context": {
+    "favourite_impact": "none",
+    "underdog_impact": "none",
+    "confidence_delta": 0,
+    "flip_plausible": false,
+    "key_players": [
+     {
+      "name": "Torven Ashwick Jr."
+     }
+    ],
+    "unknowns": []
+   },
+   "rule_skeptic": [],
+   "rule_final": {
+    "move": 0,
+    "flipped": false,
+    "confidence": 6,
+    "base_confidence": 6
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "9": {
+   "evidence": {
+    "market_team": "DET",
+    "market_p": 0.6151,
+    "base_confidence": 3,
+    "confidence_cap": 10,
+    "line_move": 0.0011,
+    "exchange_gap": 0.1349,
+    "skeptic_candidate": true,
+    "candidate_reasons": [
+     "exchange_disagrees"
+    ]
+   },
+   "rule_context": {
+    "favourite_impact": "none",
+    "underdog_impact": "none",
+    "confidence_delta": 0,
+    "flip_plausible": false,
+    "key_players": [],
+    "unknowns": []
+   },
+   "rule_skeptic": [
+    {
+     "kind": "market_gap",
+     "severity": "medium",
+     "claim": "the exchanges disagree with the books"
+    }
+   ],
+   "rule_final": {
+    "move": -1,
+    "flipped": false,
+    "confidence": 2,
+    "base_confidence": 3
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  },
+  "10": {
+   "evidence": {
+    "market_team": "SF",
+    "market_p": 0.6528,
+    "base_confidence": 4,
+    "confidence_cap": 10,
+    "line_move": -0.0674,
+    "exchange_gap": 0.0672,
+    "skeptic_candidate": true,
+    "candidate_reasons": [
+     "exchange_disagrees",
+     "line_moved"
+    ]
+   },
+   "rule_context": {
+    "favourite_impact": "none",
+    "underdog_impact": "none",
+    "confidence_delta": 0,
+    "flip_plausible": false,
+    "key_players": [],
+    "unknowns": []
+   },
+   "rule_skeptic": [
+    {
+     "kind": "line_move",
+     "severity": "medium",
+     "claim": "the line moved"
+    },
+    {
+     "kind": "market_gap",
+     "severity": "medium",
+     "claim": "the exchanges disagree with the books"
+    }
+   ],
+   "rule_final": {
+    "move": -1,
+    "flipped": false,
+    "confidence": 3,
+    "base_confidence": 4
+   },
+   "market_final": {
+    "move": 0,
+    "flipped": false
+   }
+  }
+ }
+}

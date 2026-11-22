@@ -57,7 +57,7 @@ KEY = DOCS / "key.json"
 KEY_SHA = DOCS / "key.sha256"
 CODEX_MODEL, CODEX_EFFORT = "gpt-6-astra", "high"
 MODELS = {"sonnet": "claude-sonnet-5-5", "haiku": "claude-haiku-5-5"}
-MAX_USD = 12.0
+MAX_USD = 15.0  # Saadat raised it from $12 after the pilot (22 Nov): corrected projection $14.31
 FIRST_KICKOFF_IN = timedelta(days=2)  # the frozen week is moved so its first game is two days away
 
 # Set by Saadat on 22 Nov 2026, before the key was written.
@@ -860,6 +860,20 @@ def done() -> list[dict[str, Any]]:
     return [json.loads(x) for x in RESULTS.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
+def latest(recs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One record per run tag, the newest: a rerun replaces the earlier record instead of being counted twice."""
+    by_tag = {r["tag"]: r for r in recs}
+    return list(by_tag.values())
+
+
+def infra_failure(rec: dict[str, Any]) -> bool:
+    """A run that never reached the system (the account's usage limit, an API overload). It is not a wrong answer:
+    it is left out of the score, reported, and rerun. Any other error still counts against the system."""
+    err = (rec.get("error") or "").lower()
+    return rec.get("status") == "error" and any(s in err for s in ("hit your", "usage limit", "rate limit",
+                                                                     "rate_limit", "overloaded"))
+
+
 def spent(recs: list[dict[str, Any]] | None = None) -> float:
     return sum(r.get("cost_usd") or 0.0 for r in (done() if recs is None else recs))
 
@@ -893,17 +907,38 @@ def schedule(cases: list[Case], pilot: bool) -> list[tuple[Case, str, str, int]]
     return [(c, arm, model, rep) for arm, model, reps in PLAN for rep in range(1, reps + 1) for c in cases]
 
 
-def projection(recs: list[dict[str, Any]], cases: list[Case]) -> float:
-    """Expected total cost of the whole plan from what each (arm, model) has cost so far."""
-    total = 0.0
-    sonnet_pipe = [r["cost_usd"] for r in recs if r["arm"] in PIPELINE_ARMS and r["model"] == "sonnet"
-                   and r.get("cost_usd")]
-    for arm, model, reps in PLAN:
+def flagged_cases(cases: list[Case], games: dict[str, dict[str, Any]]) -> list[Case]:
+    """Cases the code sends to the skeptic (flagged game, or a planted market move), as `check_answer` counts them."""
+    return [c for c in cases if games[c.game_id].get("skeptic_candidate") or c.market.open_favourite_p is not None]
+
+
+def projection(recs: list[dict[str, Any]], cases: list[Case], games: dict[str, dict[str, Any]]) -> float:
+    """Expected total cost of the whole plan from what each (arm, model) has cost so far.
+
+    The skeptic arm costs nothing on cases the code does not flag, so it is counted only on flagged cases. An arm not
+    seen yet is priced from the pipeline (break-it arms) or from the same arm on the other model, scaled by the price
+    ratio between the models where both have been seen; pricing it at the Sonnet pipeline would overstate a Haiku
+    skeptic about 18-fold."""
+    def mean(arm: str, model: str) -> float | None:
         seen = [r["cost_usd"] for r in recs if r["arm"] == arm and r["model"] == model and r.get("cost_usd")]
-        if not seen and arm in PIPELINE_ARMS:
-            seen = sonnet_pipe
-        mean = sum(seen) / len(seen) if seen else max(sonnet_pipe or [0.2])
-        total += mean * reps * len(cases)
+        return sum(seen) / len(seen) if seen else None
+
+    pairs = [(h, s) for a in ("pipeline", "context", "skeptic")
+             if (h := mean(a, "haiku")) is not None and (s := mean(a, "sonnet")) is not None]
+    haiku_per_sonnet = sum(h / s for h, s in pairs) / len(pairs) if pairs else 1.0
+    n_flagged = len(flagged_cases(cases, games))
+    total = 0.0
+    for arm, model, reps in PLAN:
+        m = mean(arm, model)
+        if m is None and arm in PIPELINE_ARMS:
+            m = mean("pipeline", model)
+        if m is None:
+            other = mean(arm, "sonnet" if model == "haiku" else "haiku")
+            if other is not None:
+                m = other * haiku_per_sonnet if model == "haiku" else other / haiku_per_sonnet
+        if m is None:
+            m = mean("pipeline", "sonnet") or 0.2
+        total += m * reps * (n_flagged if arm == "skeptic" else len(cases))
     return total
 
 
@@ -912,7 +947,7 @@ def run_batch(pilot: bool, confirm: bool) -> None:
     games = load_games()
     have = {r["tag"] for r in done() if r.get("status") in ("ok", "not_triggered")}
     if not pilot:
-        proj = projection(done(), cases)
+        proj = projection(done(), cases, games)
         print(f"projected cost of the whole plan: ${proj:.2f} (cap ${MAX_USD:.2f}); spent so far ${spent():.2f}")
         if proj > MAX_USD and not confirm:
             raise SystemExit("projection is over the cap: rerun with --confirm only if the owner agrees")
@@ -927,7 +962,7 @@ def run_batch(pilot: bool, confirm: bool) -> None:
         print(f"[{time.strftime('%H:%M:%S')}] {tag}: {rec.get('status')} ${rec.get('cost_usd') or 0:.3f} "
               f"{rec.get('seconds')} s  move={rec.get('move')}", flush=True)
     if pilot:
-        print(f"pilot spent ${spent():.2f}; projected whole plan ${projection(done(), cases):.2f} (cap ${MAX_USD:.2f})")
+        print(f"pilot spent ${spent():.2f}; projected whole plan ${projection(done(), cases, games):.2f} (cap ${MAX_USD:.2f})")
 
 
 # ---------------------------------------------------------------- rules and report
@@ -1015,8 +1050,11 @@ def score_all(cases: list[Case], recs: list[dict[str, Any]], rules: dict[int, di
 
 def report() -> None:
     key, cases, key_sha = load_key()
-    recs = [r for r in done() if r.get("key_sha256") == key_sha]
-    stale = len(done()) - len(recs)
+    every = [r for r in done() if r.get("key_sha256") == key_sha]
+    stale = len(done()) - len(every)
+    recs = latest(every)
+    unrun = [r for r in recs if infra_failure(r)]
+    recs = [r for r in recs if not infra_failure(r)]
     rules = rule_rows(cases)
     s = score_all(cases, recs, rules)
     sm = s["summary"]
@@ -1024,7 +1062,10 @@ def report() -> None:
           f"  reviewed by {key['meta'].get('reviewed_by')}  locked {key['meta']['locked_at_utc']}")
     if stale:
         print(f"  ({stale} run records were made with a different key and are ignored)")
-    print(f"  runs: {len(recs)}, spent ${spent(recs):.2f}")
+    print(f"  runs scored: {len(recs)} (records {len(every)}, reruns replace earlier records); spent ${spent(every):.2f}")
+    if unrun:
+        print(f"  NOT RUN, left out of the score (usage limit or overload; rerun with `run --all`): "
+              f"{', '.join(r['tag'] for r in unrun)}")
     f = sm["final"]
     print(f"\n  PRIMARY (full system, Sonnet, majority of 3): {f['agents']}/10 right; rule pipeline {f['rules']}/10;"
           f" market baseline {sm['market_baseline']}/10  ->  {'PASS' if f['pass'] else 'FAIL'} (needs {f['needs']})")
