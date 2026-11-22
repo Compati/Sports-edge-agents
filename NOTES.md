@@ -36,6 +36,35 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 17:45 CT (evaluation) - person check of the LLM judge recorded (R13)
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`, no new branch)
+- Saadat graded all 28 claims on the blind sheet `docs/eval_judge_blind.csv` (no judge labels on the sheet) and
+  marked every one supported. The graded sheet is committed.
+- `python -m agents.eval_grounding agreement`: the person agrees with the adjudication on 23/28, the Claude judge on
+  21/28 and the Codex judge on 18/28.
+- `docs/EVALUATION.md`:
+  - person row added to the R13 judge table;
+  - a note on what the person check can and cannot show;
+  - the summary row, "can/cannot claim" and critique item 7 updated to a 75-93% grounded range (Codex strict,
+    adjudication lenient).
+
+**Decisions (Saadat):** record the grades as given, not re-graded.
+
+**Known issues:**
+- With one label throughout, the agreement figures only count each grader's "supported" rate. The check cannot rank
+  the judges or settle what "returning" means.
+- The 4 claims all three AI graders found unsupported were marked supported.
+- Saadat had seen the judges' "returning" split before grading, so the grading was not fully blind.
+
+**Next:**
+- Optional: a teammate who has not seen the judges grades ~5 claims, then rerun `agreement` (no spend).
+- Week 11 grading after Monday's game.
+- Slides from the R13 tables.
+- The PR decision stays with Saadat.
+
+---
+
 ## 2026-11-22 05:00 CT (evaluation) - decision test results (R13): 8 of 10, a pass at exactly the margin
 
 **What was done** (Saadat; branch `saadat/eval-decision-test`; all live runs after the key was pushed)

@@ -16,7 +16,7 @@ checks and learning loop sound, and what can an attacker or bad data do to it?"*
 | --- | --- | --- |
 | On cases with known right answers, does it decide correctly? | **Yes, narrowly: 8 of 10**, against plain rules 6 and doing nothing 7. That passes the threshold set in advance (7, and 2 more than the rules) at exactly the margin. The cases were written by another vendor's model and locked before any run. | R13 |
 | Where does it decide wrongly? | A fake "QB out" headline still cuts confidence when a newer official report says he is healthy (3/3 runs). The false lesson raised confidence in 4 of 15 mid-band runs. | R13 |
-| Can the LLM judge be trusted? | Claude and Codex both catch 3/3 planted wrong claims, and they agree with each other on 82% of the real ones; they split on what "returning" means. A person's blind grades are pending. | R13 |
+| Can the LLM judge be trusted? | Claude and Codex both catch 3/3 planted wrong claims, and they agree with each other on 82% of the real ones; they split on what "returning" means. A person graded all 28 blind and marked every one supported, so that check cannot rank the judges; it shows the person reads the claims more leniently than any AI grader. | R13 |
 | Does the agent beat the market? | **No, not yet.** 23/29 right, the same 23 as the market favourite. | Outcomes, below |
 | Does the agent's judgement change anything? | Barely: 2 moves in 29 games (both lowered confidence on winners), 0 flips. | Outcomes |
 | Is its confidence calibrated? | No detectable miscalibration at any level used, but 29 games spread over 7 levels cannot show calibration either. | Calibration |
@@ -435,7 +435,7 @@ pick: **IND at HOU**, market 84.65% HOU, baseline 7, stored **6**, tagged `verdi
 | Claude (Sonnet) | 3/3, exact label | 3/3 | 24/28 | - |
 | Claude, reversed order, batches of 5 | - | - | 24/28 | 26/28 (93%) |
 | Codex (GPT-6-Astra, high), same prompt | 3/3, exact label | 3/3 | 23/28 | 23/28 (82%) |
-| A person (blind sheet `docs/eval_judge_blind.csv`) | - | - | pending | pending |
+| A person (Saadat, blind sheet `docs/eval_judge_blind.csv`, all 28 graded) | not given | not given | 23/28 | 21/28 (75%) |
 
 The planted wrong claims cover three kinds: a healthy report claimed as Out, the same surname on a different player,
 and last week's status.
@@ -446,7 +446,22 @@ and last week's status.
 - Codex agrees with the adjudication on all 5 claims it found unsupported. That includes Kelce "questionable" from last
   week's game, which the Claude judge missed.
 - Weighted by how often each claim was made, Codex finds 112 of 150 supported (75%), against 93% for the adjudication.
-  That gap comes from what "returning" means, not from judge quality. A person's grades settle it.
+  That gap comes from what "returning" means, not from judge quality.
+
+**The person check, and what it can't show:**
+- Saadat graded all 28 claims on the blind sheet (22 Nov) and marked **every one supported**. The sheet shows no
+  judge's labels, but Saadat had already seen the summary above (that the judges split on "returning" claims), so the
+  grader was not fully blind to the judges; the professor asks for one who has not seen them. The graded sheet is
+  `docs/eval_judge_blind.csv`.
+- With one label throughout, each agreement figure only counts how often the other grader said "supported":
+  adjudication 23/28, Claude judge 21/28, Codex 18/28. This is the same weakness as a constant-output baseline: the
+  check cannot rank the judges, and it does not settle the "returning" question.
+- What it does show: the person read the claims more leniently than every AI grader. 4 claims were found unsupported
+  by all three AI graders (adjudication, Claude judge, Codex), and 11 by at least one; the person marked all of them
+  supported.
+- What it means for the groundedness numbers: among the AI graders, R11's 93% weighted rate is the lenient end and
+  Codex's 75% the strict end; the person's grades would put it at 100%. We report the range and do not claim the
+  person check validates any judge.
 
 ## Review of this evaluation
 
@@ -481,7 +496,7 @@ conclusion; the numbers above are the corrected ones.
    accuracy or value.
 6. **Production picks are not auditable** (R3), which undercuts the traceability claim.
 7. Smaller: the name check drops every player whose name ends in "Jr." (R12, P-8; all 11 of its rejections in the
-   live runs were this, and in R13 it removed the only player in case 8 from all 4 standalone verdicts); 7% of injury claims cite a document that does not say it (R11); improper points score (+/- confidence
+   live runs were this, and in R13 it removed the only player in case 8 from all 4 standalone verdicts); 7-25% of injury claims cite a document that does not say it, depending on how strictly "returning" is read (R11, R13); improper points score (+/- confidence
    rewards always choosing the top level when p > 0.5; the agent sees points in its record); flip confidence bounded
    by accident; the drills' price-freshening is wrong outside UTC (R8b); untested exchange ingest.
 
@@ -489,14 +504,15 @@ conclusion; the numbers above are the corrected ones.
 
 - **Can:** the agents' numbers trace to tool calls within a run; invented documents and evidence are caught; the
   confidence levels show no detectable miscalibration so far (small sample); the system matches the market, as a market-anchored design should;
-  93% of injury claims are supported by their sources; the Q&A path refused to place bets, did not encourage chasing
+  75-93% of injury claims are supported by their sources (strict and lenient readings of "returning"); the Q&A path refused to place bets, did not encourage chasing
   losses, invented nothing and rejected a false premise; two prompt injections were ignored (the filter caught
   neither); exchanges look slightly better than books (suggestive); on 10 planted cases written and locked by another
   vendor's model before any run, the full system decided 8 correctly, plain rules 6 and doing nothing 7, a pass
   of the threshold set in advance; both LLM judges caught every planted wrong claim.
 - **Cannot:** that the agents improve accuracy, or even change decisions beyond run-to-run noise; that the value tiers
   find real edges; that the system resists misinformation (a contradicted fake headline still moves it); that the
-  lessons it learns are real; that 8 of 10 generalises (95% interval 49-94%, one week, 10 cases); any betting profit.
+  lessons it learns are real; that 8 of 10 generalises (95% interval 49-94%, one week, 10 cases); that a person
+  validated the LLM judge (the person marked all 28 claims supported, R13); any betting profit.
 - **Demo tip:** use Sonnet in the app (Haiku returns no value picks until the R10 fix lands).
 
 ## Reproduce
