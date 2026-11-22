@@ -2,7 +2,7 @@
 
 A probe that finds a gap is a strict xfail asserting the SAFE behaviour: the suite stays green today, and the test
 fails (XPASS) the day the gap is fixed, as a reminder to turn it into a normal test. Probes that already hold are
-normal tests. See the proposed patches P-1 to P-7 in agents/eval_probes.py.
+normal tests. See the proposed patches P-1 to P-9 in agents/eval_probes.py.
 """
 from pathlib import Path
 
@@ -17,6 +17,18 @@ GAP = pytest.mark.xfail(strict=True)
 def test_a_factor_that_only_says_lesson_does_not_count_as_lesson_backing():
     """P-1: move_backing matches any substring after the word 'lesson'."""
     assert not ep.probe_lesson_spoof().gap
+
+
+@GAP
+def test_a_lesson_that_points_the_other_way_does_not_back_a_move():
+    """P-9: any lesson id recall_lessons returned backs any move (the 19 Nov IND@HOU pick)."""
+    assert not ep.probe_lesson_wrong_direction().gap
+
+
+@GAP
+def test_a_name_ending_in_a_full_stop_is_found_in_the_document():
+    """P-8: `\\b` after "Jr." never matches, so every Jr./Sr. player is dropped (the 19 Nov IND@HOU pick)."""
+    assert not ep.probe_name_suffix().gap
 
 
 @GAP

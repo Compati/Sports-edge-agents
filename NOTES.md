@@ -36,6 +36,23 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 (evaluation update) - first production pick on the new design: two more gaps
+
+**What was done** (Saadat; branch `saadat/evaluation`; main merged in, 22 Nov data imported; suite green, ruff clean)
+- Graded the Thursday Week 11 pick (IND at HOU, baseline 7, stored 6, HOU won 26-3) and added `docs/EVALUATION.md`
+  R12. With it: 30 graded games, agent 24/30 like the market favourite; 3 moves, all cuts on winners.
+- **New gap P-8: `_mentions` (`agents/analysis.py`) drops every player whose name ends in "Jr."**: `\b` never
+  matches after the full stop. The production verdict dropped Marvin Harrison Jr. although the HOU report lists him;
+  all 11 name-check drops in the 13 live evaluation runs were Michael Pittman Jr., whose document names him.
+- **New gap P-9: any recalled lesson backs any move.** The pick cited the false mid-band "raise" lesson (R5) to
+  cut a baseline-7 game, and `move_backing` tagged it lesson-backed.
+- Both are strict xfails in `tests/test_eval_probes.py` with proposed patches in `agents/eval_probes.py` (now 10
+  gaps of 13 probes). Fixed the same `\b` bug in my own `agents/eval_grounding.py` (R11 numbers unchanged).
+
+**Next:** grade the rest of Week 11 after Sunday/Monday games; owners to decide on P-1 to P-9 before the freeze.
+
+---
+
 ## 2026-11-19 20:30 CT (evaluation) - independent evaluation, four bugs found, Ask path tested live
 
 **What was done** (Saadat; this commit on branch `saadat/evaluation`; 351 tests pass plus 14 strict xfails, ruff clean; **new files only, no existing code changed**)

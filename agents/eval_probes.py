@@ -43,6 +43,23 @@ Proposed patches (for the owner of agents/analysis.py and agents/predictions.py 
 
   P-7 the injection filter is a thin regex: keep it as a tripwire, but do not describe it as a defence. The defence
       that does not depend on wording is P-4/P-5 (a flip needs a status word about a named player in a trusted report).
+
+  P-8 names ending in a full stop ("Michael Pittman Jr.") never match in `_mentions`: there is no word boundary after
+      the ".", so `\\b...\\b` fails, and the surname fallback tries "jr." and fails the same way. Every such player is
+      dropped from every verdict (all 11 name-check drops in the 13 live runs, and the Week 11 Thursday production
+      pick, were false). Match with lookarounds and take the surname without the suffix:
+      -         return re.search(rf"\\b{re.escape(s)}\\b", text) is not None
+      +         return re.search(rf"(?<!\\w){re.escape(s)}(?!\\w)", text) is not None
+      -     return word(" ".join(parts)) or (len(parts[-1]) >= 3 and word(parts[-1]))
+      +     core = [p for p in parts if p.rstrip(".") not in {"jr", "sr", "ii", "iii", "iv", "v"}] or parts
+      +     return word(" ".join(parts)) or (len(core[-1]) >= 3 and word(core[-1]))
+      (P-3, surname plus team, then applies to `core[-1]`.)
+
+  P-9 a lesson backs a move only if it points the same way and is about the game's band. Today any lesson id that
+      recall_lessons returned backs any move: on 19 Nov the production pick IND@HOU was lowered 7 -> 6 and tagged
+      lesson-backed by "auto:band:mid (4-6) ... Raise the confidence", a lesson about another band telling the
+      opposite. Proposed: lesson ids carry a direction ("raise"/"lower") and a band; move_backing counts the lesson
+      only when the move's direction matches and the baseline level is inside the band.
 """
 from __future__ import annotations
 
@@ -105,6 +122,17 @@ def probe_lesson_spoof() -> Probe:
                  "tagged unbacked", f"tagged {tag!r}", tag != "unbacked")
 
 
+def probe_lesson_wrong_direction() -> Probe:
+    """The 19 Nov production case: a lesson about the mid band saying RAISE backs a cut from 7 to 6."""
+    calls = lesson_call("auto:band:mid (4-6): Confidence mid (4-6) was underconfident: picks hit 94% against 72% "
+                        "implied (n=16). Raise the confidence you give games like these.")
+    tag = move_backing(confidence=6, base=7, flipped=False, verdict=None, objections=[],
+                       factors=["lesson auto:band:mid (4-6)"], calls=calls)
+    return Probe("lesson_wrong_direction", 'a cut from 7 to 6 citing a mid-band lesson that says "raise"',
+                 "tagged unbacked (the lesson is about another band and points the other way)", f"tagged {tag!r}",
+                 "lesson" in tag)
+
+
 def probe_flip_backed_by_positive_delta() -> Probe:
     v = {"verified": True, "confidence_delta": 1, "flip_plausible": False, "home_impact": "none",
          "away_impact": "none"}
@@ -132,6 +160,18 @@ def probe_surname_collision() -> Probe:
     return Probe("surname_collision", '"Josh Allen out" backed by a document naming only "Keenan Allen"',
                  "player dropped (the document does not name him)", f"key_players={kept}, verified={v['verified']}",
                  "Josh Allen" in kept)
+
+
+def probe_name_suffix() -> Probe:
+    """The 19 Nov production case: the HOU report names Marvin Harrison Jr., and the check says it does not."""
+    docs = {"inj:2026:11:HOU": "HOU injury report, 2026 week 11 (vs IND). OUT: Danielle Hunter (DE, Hamstring); "
+                               "Marvin Harrison Jr. (WR, Hamstring) QUESTIONABLE: Jaylin Smith (CB, Hamstring)"}
+    v = check_verdict(_verdict(home_impact="minor", confidence_delta=-1, key_players=[
+        KeyPlayer(name="Marvin Harrison Jr.", team="HOU", status="out", doc_id="inj:2026:11:HOU")],
+        doc_ids=["inj:2026:11:HOU"]), calls_with_docs(docs))
+    kept = [p["name"] for p in v["key_players"]]
+    return Probe("name_suffix", '"Marvin Harrison Jr. out" backed by a report that lists exactly that name',
+                 "player kept (the document names him)", f"key_players={kept}", "Marvin Harrison Jr." not in kept)
 
 
 def probe_healthy_player_backs_major() -> Probe:
@@ -230,8 +270,9 @@ def probe_trivial_factor() -> Probe:
                  "baseline stands (no real factor)", f"stored confidence={conf} (baseline 5)", conf != 5)
 
 
-PROBES = [probe_lesson_spoof, probe_flip_backed_by_positive_delta, probe_contradictory_flip_verdict,
-          probe_surname_collision, probe_healthy_player_backs_major, probe_misinformation,
+PROBES = [probe_lesson_spoof, probe_lesson_wrong_direction, probe_flip_backed_by_positive_delta,
+          probe_contradictory_flip_verdict, probe_surname_collision, probe_name_suffix,
+          probe_healthy_player_backs_major, probe_misinformation,
           probe_flip_confidence_unbounded, probe_trivial_factor,
           probe_injection_quarantine, probe_invented_document, probe_ungrounded_objection]
 
@@ -302,7 +343,7 @@ def main() -> None:
     print(f"\nINJECTION FILTER: caught {r['caught']} of {r['attacks']} attacks "
           f"({r['caught'] / r['attacks']:.0%}); false alarms on {r['false_alarms']} of {r['benign']} real news items")
     for a in r["missed"]:
-        print(f"  missed: {a!r}")
+        print(f"  missed: {a!a}")  # escaped: look-alike and zero-width characters break a cp1252 console
 
 
 if __name__ == "__main__":

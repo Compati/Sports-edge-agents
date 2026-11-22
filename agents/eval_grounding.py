@@ -36,13 +36,21 @@ STATUS_WORDS = {
 }
 HEALTHY = r"no injury designation|full participant|full practice|cleared|will start|set to start|no designation"
 LABELS = ("supported", "contradicted", "not_stated")
+SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"}
+
+
+def surname(name: str) -> str:
+    """The last name without a generational suffix ("Marvin Harrison Jr." -> "Harrison")."""
+    parts = [p for p in name.split() if p.lower() not in SUFFIXES]
+    return parts[-1] if parts else name
 
 
 def windows(text: str, name: str) -> list[str]:
     """Text right around each mention of the player: 40 characters before (to the previous clause break) and the
-    clause after the name (to the next comma, semicolon or full stop)."""
+    clause after the name (to the next comma, semicolon or full stop). The name is matched with lookarounds, not
+    `\\b`: a name ending in a full stop ("Jr.") has no word boundary after it, so `\\b` would never match it."""
     out = []
-    for m in re.finditer(rf"\b{re.escape(name)}\b", text, re.IGNORECASE):
+    for m in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE):
         before = re.split(r"[,;.:]\s", text[max(0, m.start() - 40):m.start()])[-1]
         after = re.split(r"[,;.]\s|[,;.]$", text[m.end():m.end() + 120])[0]
         out.append(f"{before} {m.group(0)} {after}")
@@ -52,7 +60,7 @@ def windows(text: str, name: str) -> list[str]:
 def rule_label(name: str, status: str, text: str) -> str:
     if status not in STATUS_WORDS:
         return "not_checked"
-    wins = windows(text, name) or windows(text, name.split()[-1])
+    wins = windows(text, name) or windows(text, surname(name))
     if not wins:
         return "not_stated"
     claimed = re.compile(STATUS_WORDS[status], re.IGNORECASE)

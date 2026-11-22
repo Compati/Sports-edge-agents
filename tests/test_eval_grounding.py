@@ -24,5 +24,13 @@ def test_a_healthy_player_contradicts_an_out_claim():
     assert rule_label("Woody Marks", "out", text) == "supported"
 
 
+def test_a_name_ending_in_a_full_stop_is_found():
+    """'Jr.' has no word boundary after its full stop; the judge must still find the player (and fall back to the
+    surname, not to 'Jr.')."""
+    text = "Marvin Harrison Jr. was ruled out on Friday with a hamstring injury."
+    assert rule_label("Marvin Harrison Jr.", "out", text) == "supported"
+    assert rule_label("Marvin Harrison Jr", "out", "Harrison ruled out, the team said.") == "supported"
+
+
 def test_other_statuses_are_not_checked():
     assert rule_label("Darren Waller", "other", "Darren Waller is listed.") == "not_checked"
