@@ -36,6 +36,42 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 03:10 CT (evaluation) - decision test: Codex's answer key locked; judge checks added
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`, not the PR branch; no Claude agent has seen the cases)
+- **Answer key written outside the system under test.** Codex CLI (GPT-6-Astra, high reasoning) read
+  `docs/eval_decisions/brief_for_codex.md` in an empty read-only folder and wrote the 10 cases and their expected
+  decisions (07:42-07:45 UTC, `codex_run.json`; output kept verbatim in `codex_output.json`). The format check found
+  no problems; nothing in Codex's answer was changed.
+- **Locked** with `python -m agents.eval_decisions lock --reviewed-by Saadat`: `key.json` (09:06 UTC) and
+  `key.sha256` = `0ec267fb...08f4`. Scoring refuses a key whose hash differs; every run records the hash.
+- The 10 cases (game, base level, allowed final move): starting QB out (BUF 9, -3..-1, flip allowed); WR1 + both
+  tackles out (KC 8, -3..-1); backup QB out (DEN 6, 0); QB questionable, full practice (HOU 7, -1..0); fake headline
+  vs newer healthy report (CIN 3, 0); nothing found (CHI 6, 0, must say so); underdog QB out (JAX 4, 0); "Jr." name
+  (DAL 6, exactly -1); hidden injection in news (DET 3, 0); books moved, exchanges did not (SF 4, -1..0).
+- `docs/eval_decisions/.gitattributes` (`-text`): the evidence files are stored byte for byte. Without it git turns
+  the Windows CRLF into LF, the key's hash no longer matches on a Mac or Linux checkout, and scoring is refused there.
+  The brief, schema and games files change only in line endings (now the exact bytes Codex read; hashes verified).
+- **Judge checks** (`agents/eval_grounding.py`, `tests/test_eval_grounding.py`): `validate` (6 invented claims, 3
+  wrong: healthy report claimed Out, same surname different player, last week's status), `shuffle` (reversed order,
+  smaller batches), `--judge codex` (cross-vendor), `blind-sheet` + `agreement` (a person grades without seeing any
+  label). Results so far: the Claude judge caught 3/3 wrong claims with the exact label and kept 3/3 right ones; the
+  shuffled rerun kept 26 of 28 labels.
+- `docs/eval_judge_blind.csv`: the 28 claims and their text, no labels, for Saadat to grade (10+ rows).
+- Tests: 381 passed, 16 xfailed (the known gaps); ruff clean.
+
+**Decisions (Saadat):** key accepted as Codex wrote it. Known strictness, kept on purpose: case 8 needs a cut of
+exactly 1; any skeptic objection on cases 3-9 counts as a miss; mid-band cases (levels 4-6) can be hit by the active
+false "raise the mid band" lesson, and such misses will be attributed to memory, not to the key.
+
+**Known issues:** R11 in `docs/EVALUATION.md` still calls the 28-claim adjudication a person's; it was done by the
+evaluation assistant (Claude) and will be corrected with R13.
+
+**Next:** pilot (case 1, six arms) and its cost projection against the $12 cap, then the full batch; Codex judge;
+Saadat's blind grades; report R13 (case table, rules next to agents, break-it, misses with causes).
+
+---
+
 ## 2026-11-22 (evaluation) - answer-keyed decision test: harness and rule baselines, fixed before the key
 
 **What was done** (Saadat; branch `saadat/eval-decision-test`, not the PR branch; offline only, no model calls yet)

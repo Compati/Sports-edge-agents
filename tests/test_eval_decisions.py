@@ -256,3 +256,11 @@ def test_the_threshold_needs_seven_cases_and_a_two_case_margin_over_the_rules():
 ])
 def test_agent_replies_are_parsed_tolerantly(text, want):
     assert ed.parse_reply(text) == want
+
+
+def test_the_key_folder_is_stored_byte_for_byte():
+    """The key and the brief are checked by sha256; git's line-ending conversion would change their bytes on another
+    platform and the locked key would be refused there."""
+    attrs = (ed.DOCS / ".gitattributes").read_text(encoding="utf-8").split()
+    assert "-text" in attrs
+

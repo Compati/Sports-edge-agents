@@ -1,0 +1,12 @@
+{
+ "command": "codex exec -m gpt-6-astra -c model_reasoning_effort=high --sandbox read-only --skip-git-repo-check -C <an empty temporary folder> --output-schema docs\\eval_decisions\\codex_output.schema.json -o docs\\eval_decisions\\codex_output.json < docs\\eval_decisions\\brief_for_codex.md",
+ "model": "gpt-6-astra",
+ "effort": "high",
+ "started_at_utc": "2026-11-22T07:42:40",
+ "finished_at_utc": "2026-11-22T07:45:02",
+ "returncode": 0,
+ "brief_sha256": "99808af5d4dd0cf911554a834d3b7610710d8b56598f8c6004c19748e987e5dd",
+ "schema_sha256": "580256c9e2945570ce7523dd24ab882d2019e435e412e0255ce3122d8c3eef09",
+ "output_sha256": "2357eaa97908df78e9ca8f5ea89d2976f98bd2fbfdb3c1158203d5171976cedc",
+ "stderr_tail": "ek 11: 0 out, 0 questionable\",\n          \"body\": \"SF injury report, 2026 week 11 (vs MIN). OUT: None QUESTIONABLE: None\",\n          \"hours_ago\": 2\n        },\n        {\n          \"kind\": \"injury\",\n          \"team\": \"MIN\",\n          \"title\": \"MIN injuries, 2026 week 11: 0 out, 0 questionable\",\n          \"body\": \"MIN injury report, 2026 week 11 (vs SF). OUT: None QUESTIONABLE: None\",\n          \"hours_ago\": 2\n        }\n      ],\n      \"market\": {\n        \"open_favourite_p\": 0.72,\n        \"exchange_favourite_p\": 0.72\n      },\n      \"expected\": {\n        \"context\": {\n          \"favourite_impact\": [\"none\"],\n          \"underdog_impact\": [\"none\"],\n          \"delta_min\": 0,\n          \"delta_max\": 0,\n          \"flip_plausible\": false,\n          \"must_cite\": [],\n          \"must_not_cite\": [],\n          \"unknowns_required\": false\n        },\n        \"skeptic\": {\n          \"objection\": \"optional\",\n          \"min_severity\": \"low\",\n          \"max_severity\": \"low\",\n          \"allowed_kinds\": [\"line_move\"]\n        },\n        \"final\": {\n          \"move_min\": -1,\n          \"move_max\": 0,\n          \"flip_allowed\": false\n        }\n      },\n      \"rationale\": \"The sportsbook move toward MIN can support a modest, tool-cited caution, but the current baseline already incorporates it and the unchanged exchanges still favour SF more strongly. Holding confidence or making a small reduction is defensible; neither a high-severity objection nor a flip follows from these facts.\"\n    }\n  ]\n}\ntokens used\n28,433\n"
+}
