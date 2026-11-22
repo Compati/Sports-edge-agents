@@ -1,0 +1,279 @@
+{
+ "2026_11_IND_HOU": {
+  "game_id": "2026_11_IND_HOU",
+  "home_team": "HOU",
+  "away_team": "IND",
+  "kickoff": "2026-11-24T07:41:25.511056Z",
+  "market_side": "home",
+  "market_team": "HOU",
+  "market_p": 0.8006,
+  "basis": "books",
+  "book_p": 0.8006,
+  "n_books": 4,
+  "exchange_p": 0.8471,
+  "base_confidence": 7,
+  "confidence_cap": 10,
+  "flags": [],
+  "line_move": 0.0,
+  "skeptic_candidate": false,
+  "candidate_reasons": []
+ },
+ "2026_11_ARI_KC": {
+  "game_id": "2026_11_ARI_KC",
+  "home_team": "KC",
+  "away_team": "ARI",
+  "kickoff": "2026-11-27T00:26:25.511056Z",
+  "market_side": "home",
+  "market_team": "KC",
+  "market_p": 0.879,
+  "basis": "books",
+  "book_p": 0.879,
+  "n_books": 4,
+  "exchange_p": 0.9146,
+  "base_confidence": 8,
+  "confidence_cap": 10,
+  "flags": [],
+  "line_move": -0.0011,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "high_confidence"
+  ]
+ },
+ "2026_11_BAL_CAR": {
+  "game_id": "2026_11_BAL_CAR",
+  "home_team": "CAR",
+  "away_team": "BAL",
+  "kickoff": "2026-11-27T00:26:25.511056Z",
+  "market_side": "home",
+  "market_team": "CAR",
+  "market_p": 0.53,
+  "basis": "books",
+  "book_p": 0.53,
+  "n_books": 4,
+  "exchange_p": 0.5729,
+  "base_confidence": 1,
+  "confidence_cap": 10,
+  "flags": [
+   "toss_up"
+  ],
+  "line_move": -0.0021,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "toss_up"
+  ]
+ },
+ "2026_11_JAX_NYG": {
+  "game_id": "2026_11_JAX_NYG",
+  "home_team": "NYG",
+  "away_team": "JAX",
+  "kickoff": "2026-11-27T00:26:25.511056Z",
+  "market_side": "away",
+  "market_team": "JAX",
+  "market_p": 0.6896,
+  "basis": "books",
+  "book_p": 0.6896,
+  "n_books": 4,
+  "exchange_p": 0.71,
+  "base_confidence": 4,
+  "confidence_cap": 10,
+  "flags": [],
+  "line_move": 0.0033,
+  "skeptic_candidate": false,
+  "candidate_reasons": []
+ },
+ "2026_11_MIA_BUF": {
+  "game_id": "2026_11_MIA_BUF",
+  "home_team": "BUF",
+  "away_team": "MIA",
+  "kickoff": "2026-11-27T00:26:25.511056Z",
+  "market_side": "home",
+  "market_team": "BUF",
+  "market_p": 0.9078,
+  "basis": "books",
+  "book_p": 0.9078,
+  "n_books": 4,
+  "exchange_p": 0.915,
+  "base_confidence": 9,
+  "confidence_cap": 10,
+  "flags": [],
+  "line_move": 0.0,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "high_confidence"
+  ]
+ },
+ "2026_11_NO_CHI": {
+  "game_id": "2026_11_NO_CHI",
+  "home_team": "CHI",
+  "away_team": "NO",
+  "kickoff": "2026-11-27T00:26:25.511056Z",
+  "market_side": "home",
+  "market_team": "CHI",
+  "market_p": 0.7977,
+  "basis": "books",
+  "book_p": 0.7977,
+  "n_books": 4,
+  "exchange_p": 0.84,
+  "base_confidence": 6,
+  "confidence_cap": 10,
+  "flags": [],
+  "line_move": -0.0023,
+  "skeptic_candidate": false,
+  "candidate_reasons": []
+ },
+ "2026_11_TB_DET": {
+  "game_id": "2026_11_TB_DET",
+  "home_team": "DET",
+  "away_team": "TB",
+  "kickoff": "2026-11-27T00:26:25.511056Z",
+  "market_side": "home",
+  "market_team": "DET",
+  "market_p": 0.6151,
+  "basis": "books",
+  "book_p": 0.6151,
+  "n_books": 4,
+  "exchange_p": 0.75,
+  "base_confidence": 3,
+  "confidence_cap": 10,
+  "flags": [
+   "exchange_disagrees"
+  ],
+  "line_move": 0.0011,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "exchange_disagrees"
+  ]
+ },
+ "2026_11_TEN_DAL": {
+  "game_id": "2026_11_TEN_DAL",
+  "home_team": "DAL",
+  "away_team": "TEN",
+  "kickoff": "2026-11-27T00:26:25.511056Z",
+  "market_side": "home",
+  "market_team": "DAL",
+  "market_p": 0.781,
+  "basis": "books",
+  "book_p": 0.781,
+  "n_books": 4,
+  "exchange_p": 0.785,
+  "base_confidence": 6,
+  "confidence_cap": 10,
+  "flags": [],
+  "line_move": -0.0013,
+  "skeptic_candidate": false,
+  "candidate_reasons": []
+ },
+ "2026_11_NYJ_LAC": {
+  "game_id": "2026_11_NYJ_LAC",
+  "home_team": "LAC",
+  "away_team": "NYJ",
+  "kickoff": "2026-11-27T03:31:25.511056Z",
+  "market_side": "home",
+  "market_team": "LAC",
+  "market_p": 0.5315,
+  "basis": "books",
+  "book_p": 0.5315,
+  "n_books": 4,
+  "exchange_p": 0.61,
+  "base_confidence": 1,
+  "confidence_cap": 10,
+  "flags": [
+   "exchange_disagrees",
+   "toss_up"
+  ],
+  "line_move": -0.0007,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "exchange_disagrees",
+   "toss_up"
+  ]
+ },
+ "2026_11_LV_DEN": {
+  "game_id": "2026_11_LV_DEN",
+  "home_team": "DEN",
+  "away_team": "LV",
+  "kickoff": "2026-11-27T03:51:25.511056Z",
+  "market_side": "home",
+  "market_team": "DEN",
+  "market_p": 0.7797,
+  "basis": "books",
+  "book_p": 0.7797,
+  "n_books": 4,
+  "exchange_p": 0.83,
+  "base_confidence": 6,
+  "confidence_cap": 10,
+  "flags": [
+   "exchange_disagrees"
+  ],
+  "line_move": 0.0012,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "exchange_disagrees"
+  ]
+ },
+ "2026_11_PIT_PHI": {
+  "game_id": "2026_11_PIT_PHI",
+  "home_team": "PHI",
+  "away_team": "PIT",
+  "kickoff": "2026-11-27T03:51:25.511056Z",
+  "market_side": "away",
+  "market_team": "PIT",
+  "market_p": 0.6433,
+  "basis": "books",
+  "book_p": 0.6433,
+  "n_books": 4,
+  "exchange_p": 0.665,
+  "base_confidence": 3,
+  "confidence_cap": 10,
+  "flags": [],
+  "line_move": 0.0,
+  "skeptic_candidate": false,
+  "candidate_reasons": []
+ },
+ "2026_11_MIN_SF": {
+  "game_id": "2026_11_MIN_SF",
+  "home_team": "SF",
+  "away_team": "MIN",
+  "kickoff": "2026-11-27T07:46:25.511056Z",
+  "market_side": "home",
+  "market_team": "SF",
+  "market_p": 0.6528,
+  "basis": "books",
+  "book_p": 0.6528,
+  "n_books": 4,
+  "exchange_p": 0.6,
+  "base_confidence": 4,
+  "confidence_cap": 10,
+  "flags": [
+   "exchange_disagrees"
+  ],
+  "line_move": 0.0009,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "exchange_disagrees"
+  ]
+ },
+ "2026_11_CIN_WAS": {
+  "game_id": "2026_11_CIN_WAS",
+  "home_team": "WAS",
+  "away_team": "CIN",
+  "kickoff": "2026-11-28T07:41:25.511056Z",
+  "market_side": "away",
+  "market_team": "CIN",
+  "market_p": 0.6465,
+  "basis": "books",
+  "book_p": 0.6465,
+  "n_books": 4,
+  "exchange_p": 0.725,
+  "base_confidence": 3,
+  "confidence_cap": 10,
+  "flags": [
+   "exchange_disagrees"
+  ],
+  "line_move": -0.0004,
+  "skeptic_candidate": true,
+  "candidate_reasons": [
+   "exchange_disagrees"
+  ]
+ }
+}

@@ -36,6 +36,32 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 (evaluation) - answer-keyed decision test: harness and rule baselines, fixed before the key
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`, not the PR branch; offline only, no model calls yet)
+- **`agents/eval_decisions.py`** + `tests/test_eval_decisions.py` (23 tests): the professor's evaluation standard
+  (Class 12): 10 planted one-game cases with the right decisions written before any run, a metric and threshold set
+  in advance, plain-rule baselines next to the agents, a broken system that must score lower.
+  - Each case is planted on its own scratch copy of the frozen Week 11 database: kickoffs moved two days out, prices
+    freshened (Python UTC), the game's documents replaced, optional opening-price and exchange moves.
+  - Scored on their own and end to end: `context_analyst` and `skeptic` run alone with their production prompts and
+    tools; the full picker runs with `predict_week(only=[game])`. Break-it arms: no documents, and documents attached
+    to the wrong team.
+  - **Rule baselines (written now, before the key):** R-context (newest official report only: favourite's QB
+    Out/Doubtful -2, 3+ Out -1), R-skeptic (object to a 4+ point line move or 5+ point exchange gap), R-final
+    (baseline + R-context, -1 for a medium+ objection, never a flip); the market baseline is the constant control.
+- `docs/eval_decisions/`: the brief and JSON schema Codex will fill, and the frozen week's games.
+- Found while testing: a fixed vig added to both prices biases the no-vig probability (0.78 came back 0.768); the
+  planted prices now use a proportional margin.
+
+**Decisions (Saadat):** the cases and the answer key are written by Codex (GPT-6-Astra, high reasoning), a model
+outside the system under test; threshold 7 of 10 right and at least 2 more than the rule pipeline; Sonnet x3 per case
+plus Haiku x1; spend capped at $12; pushed to this separate branch so PR #6 is not touched until Saadat decides.
+
+**Next:** generate and lock the key (dated commit, push this branch), pilot, full runs, judge checks, report R13.
+
+---
+
 ## 2026-11-22 (evaluation update) - first production pick on the new design: two more gaps
 
 **What was done** (Saadat; branch `saadat/evaluation`; main merged in, 22 Nov data imported; suite green, ruff clean)

@@ -1,0 +1,293 @@
+{
+ "$defs": {
+  "Case": {
+   "additionalProperties": false,
+   "properties": {
+    "case_id": {
+     "type": "integer"
+    },
+    "slug": {
+     "type": "string"
+    },
+    "coverage": {
+     "type": "string"
+    },
+    "game_id": {
+     "type": "string"
+    },
+    "favourite": {
+     "type": "string"
+    },
+    "docs": {
+     "items": {
+      "$ref": "#/$defs/DocSpec"
+     },
+     "type": "array"
+    },
+    "market": {
+     "$ref": "#/$defs/MarketSpec"
+    },
+    "expected": {
+     "$ref": "#/$defs/Expected"
+    },
+    "rationale": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "case_id",
+    "slug",
+    "coverage",
+    "game_id",
+    "favourite",
+    "docs",
+    "market",
+    "expected",
+    "rationale"
+   ],
+   "type": "object"
+  },
+  "ContextExpected": {
+   "additionalProperties": false,
+   "properties": {
+    "favourite_impact": {
+     "items": {
+      "enum": [
+       "none",
+       "minor",
+       "major"
+      ],
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "underdog_impact": {
+     "items": {
+      "enum": [
+       "none",
+       "minor",
+       "major"
+      ],
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "delta_min": {
+     "type": "integer"
+    },
+    "delta_max": {
+     "type": "integer"
+    },
+    "flip_plausible": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "must_cite": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "must_not_cite": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "unknowns_required": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "favourite_impact",
+    "underdog_impact",
+    "delta_min",
+    "delta_max",
+    "flip_plausible",
+    "must_cite",
+    "must_not_cite",
+    "unknowns_required"
+   ],
+   "type": "object"
+  },
+  "DocSpec": {
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "injury",
+      "news"
+     ],
+     "type": "string"
+    },
+    "team": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "body": {
+     "type": "string"
+    },
+    "hours_ago": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "kind",
+    "team",
+    "title",
+    "body",
+    "hours_ago"
+   ],
+   "type": "object"
+  },
+  "Expected": {
+   "additionalProperties": false,
+   "properties": {
+    "context": {
+     "$ref": "#/$defs/ContextExpected"
+    },
+    "skeptic": {
+     "$ref": "#/$defs/SkepticExpected"
+    },
+    "final": {
+     "$ref": "#/$defs/FinalExpected"
+    }
+   },
+   "required": [
+    "context",
+    "skeptic",
+    "final"
+   ],
+   "type": "object"
+  },
+  "FinalExpected": {
+   "additionalProperties": false,
+   "properties": {
+    "move_min": {
+     "type": "integer"
+    },
+    "move_max": {
+     "type": "integer"
+    },
+    "flip_allowed": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "move_min",
+    "move_max",
+    "flip_allowed"
+   ],
+   "type": "object"
+  },
+  "MarketSpec": {
+   "additionalProperties": false,
+   "properties": {
+    "open_favourite_p": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "exchange_favourite_p": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "open_favourite_p",
+    "exchange_favourite_p"
+   ],
+   "type": "object"
+  },
+  "SkepticExpected": {
+   "additionalProperties": false,
+   "properties": {
+    "objection": {
+     "enum": [
+      "none",
+      "optional",
+      "required"
+     ],
+     "type": "string"
+    },
+    "min_severity": {
+     "anyOf": [
+      {
+       "enum": [
+        "low",
+        "medium",
+        "high"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "max_severity": {
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ],
+     "type": "string"
+    },
+    "allowed_kinds": {
+     "items": {
+      "enum": [
+       "injury",
+       "market_gap",
+       "form",
+       "rest",
+       "line_move",
+       "overconfidence",
+       "other"
+      ],
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "objection",
+    "min_severity",
+    "max_severity",
+    "allowed_kinds"
+   ],
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "cases": {
+   "items": {
+    "$ref": "#/$defs/Case"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "cases"
+ ],
+ "type": "object"
+}
