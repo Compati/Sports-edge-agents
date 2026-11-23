@@ -20,6 +20,8 @@ Commands (live ones spend Claude usage, capped at MAX_USD):
   python -m agents.eval_decisions lock [--reviewed-by NAME]   check the answer's format, write key.json + sha256
   python -m agents.eval_decisions rules       score the market and rule baselines (no model calls)
   python -m agents.eval_decisions run --pilot | --all [--confirm]   the live runs (resumable)
+  python -m agents.eval_decisions run --what-if-no-lesson   what-if: the full system with the lessons switched off
+                                                            (added after R13; its own cap, WHATIF_MAX_USD)
   python -m agents.eval_decisions report
 """
 from __future__ import annotations
@@ -76,7 +78,14 @@ PLAN = [("pipeline", "sonnet", 3), ("context", "sonnet", 3), ("skeptic", "sonnet
         ("break_swap", "sonnet", 1), ("pipeline", "haiku", 1), ("context", "haiku", 1), ("skeptic", "haiku", 1)]
 PILOT = [("pipeline", "sonnet"), ("context", "sonnet"), ("skeptic", "sonnet"), ("break_empty", "sonnet"),
          ("pipeline", "haiku"), ("context", "haiku")]
-PIPELINE_ARMS = ("pipeline", "break_empty", "break_swap")
+PIPELINE_ARMS = ("pipeline", "break_empty", "break_swap", "pipeline_no_lesson")
+
+# What-if added 22 Nov after R13, spend approved by Saadat: the same full system, same locked key, with the confirmed
+# lessons switched off in each scratch copy (as `eval_live`'s no_lesson arm does). Not part of the primary metric; its
+# prediction was committed before its first run. Capped on its own.
+WHATIF_PLAN = [("pipeline_no_lesson", "sonnet", 3)]
+WHATIF_MAX_USD = 6.0
+MID_BAND = (4, 6)  # the confidence band the active lesson names
 
 # The coverage the 10 cases must hit, one case per row, in this order (the brief hands it to Codex).
 COVERAGE = [
@@ -364,6 +373,13 @@ def make_run_db(case: Case, game: dict, arm: str, tag: str) -> tuple[Path, list[
         conn.close()
     assert_fresh(str(db), SEASON, WEEK)
     return db, planted
+
+
+def switch_off_lessons(conn) -> int:
+    """Reject every confirmed lesson in a scratch copy, so the picker's prompt carries none. Returns how many."""
+    n = conn.execute("SELECT count(*) FROM lessons WHERE status = 'confirmed'").fetchone()[0]
+    conn.execute("UPDATE lessons SET status = 'rejected' WHERE status = 'confirmed'")
+    return n
 
 
 def game_docs(db: str, game_id: str) -> list[dict[str, Any]]:
@@ -886,6 +902,12 @@ def run_one(case: Case, game: dict, arm: str, model: str, rep: int, key_sha: str
     try:
         db, planted = make_run_db(case, game, arm, tag)
         rec |= {"db": str(db), "planted_doc_ids": planted}
+        if arm == "pipeline_no_lesson":
+            conn = connect(str(db))
+            try:
+                rec["lessons_switched_off"] = switch_off_lessons(conn)
+            finally:
+                conn.close()
         if arm in PIPELINE_ARMS:
             rec |= run_pipeline(str(db), case, model)
         elif arm == "context":
@@ -965,6 +987,39 @@ def run_batch(pilot: bool, confirm: bool) -> None:
         print(f"pilot spent ${spent():.2f}; projected whole plan ${projection(done(), cases, games):.2f} (cap ${MAX_USD:.2f})")
 
 
+def pipeline_run_cost(recs: list[dict[str, Any]]) -> float:
+    """Mean cost of one full-system Sonnet run so far (the price of one what-if run)."""
+    seen = [r["cost_usd"] for r in recs if r["arm"] == "pipeline" and r["model"] == "sonnet" and r.get("cost_usd")]
+    return sum(seen) / len(seen) if seen else 0.2
+
+
+def run_what_if() -> None:
+    """The lessons-off what-if: every case, 3 Sonnet runs, resumable. It stops before a run that would take its own
+    spend past WHATIF_MAX_USD."""
+    _key, cases, key_sha = load_key()
+    games = load_games()
+    arms = {a for a, _m, _r in WHATIF_PLAN}
+    have = {r["tag"] for r in done() if r.get("status") in ("ok", "not_triggered")}
+    todo = [(c, a, m, rep) for a, m, reps in WHATIF_PLAN for rep in range(1, reps + 1) for c in cases
+            if f"c{c.case_id:02d}_{a}_{m}_{rep}" not in have]
+    per_run = pipeline_run_cost(done())
+
+    def arm_spent() -> float:
+        return spent([r for r in done() if r["arm"] in arms])
+
+    print(f"what-if (lessons off): {len(todo)} runs to go, about ${per_run * len(todo):.2f}; spent so far "
+          f"${arm_spent():.2f}; cap ${WHATIF_MAX_USD:.2f}", flush=True)
+    for case, arm, model, rep in todo:
+        if arm_spent() + per_run > WHATIF_MAX_USD:
+            print(f"what-if cap reached (${arm_spent():.2f} of ${WHATIF_MAX_USD:.2f}); stopping")
+            return
+        rec = run_one(case, games[case.game_id], arm, model, rep, key_sha)
+        print(f"[{time.strftime('%H:%M:%S')}] {rec['tag']}: {rec.get('status')} ${rec.get('cost_usd') or 0:.3f} "
+              f"{rec.get('seconds')} s  move={rec.get('move')}  lessons off={rec.get('lessons_switched_off')}",
+              flush=True)
+    print(f"what-if done: spent ${arm_spent():.2f}")
+
+
 # ---------------------------------------------------------------- rules and report
 
 def rule_rows(cases: list[Case]) -> dict[int, dict[str, Any]]:
@@ -1005,7 +1060,7 @@ def score_all(cases: list[Case], recs: list[dict[str, Any]], rules: dict[int, di
         if triggered:
             row["rule_skep_ok"] = score_skeptic(rr["rule_skeptic"], e.skeptic)[0]
         for arm, model in (("pipeline", "sonnet"), ("pipeline", "haiku"), ("break_empty", "sonnet"),
-                           ("break_swap", "sonnet")):
+                           ("break_swap", "sonnet"), ("pipeline_no_lesson", "sonnet")):
             runs = by.get((c.case_id, arm, model), [])
             scored = [(score_final(r, e.final), r) for r in runs]
             row[f"{arm}_{model}"] = {"oks": [s[0][0] for s in scored], "why": [s[0][1] for s in scored],
@@ -1044,8 +1099,18 @@ def score_all(cases: list[Case], recs: list[dict[str, Any]], rules: dict[int, di
                "skeptic_cases": sum(r["triggered"] for r in rows),
                "skeptic_sonnet": sum(majority(r.get("skeptic_sonnet", {}).get("oks", []), t["majority"])
                                      for r in rows if r["triggered"]),
-               "rule_skeptic": sum(r.get("rule_skep_ok", False) for r in rows if r["triggered"])}
+               "rule_skeptic": sum(r.get("rule_skep_ok", False) for r in rows if r["triggered"]),
+               "no_lesson": count("pipeline_no_lesson_sonnet"),
+               "no_lesson_runs": sum(len(r["pipeline_no_lesson_sonnet"]["oks"]) for r in rows),
+               "midband_raises": {arm: midband_raises(recs, arm) for arm in ("pipeline", "pipeline_no_lesson")}}
     return {"rows": rows, "summary": summary}
+
+
+def midband_raises(recs: list[dict[str, Any]], arm: str, band: tuple[int, int] = MID_BAND) -> tuple[int, int]:
+    """(runs that raised confidence, runs) among an arm's Sonnet runs whose baseline sits in the lesson's band."""
+    sel = [r for r in recs if r["arm"] == arm and r["model"] == "sonnet" and r.get("status") == "ok"
+           and r.get("base_confidence") is not None and band[0] <= r["base_confidence"] <= band[1]]
+    return sum((r.get("move") or 0) > 0 for r in sel), len(sel)
 
 
 def report() -> None:
@@ -1084,9 +1149,21 @@ def report() -> None:
               f" {sum(ps['oks'])}/{len(ps['oks'])} {ps['moves']!s:<12}"
               f" {r['pipeline_haiku']['moves']!s:<6} {r['break_empty_sonnet']['moves']!s:<6}"
               f" {r['break_swap_sonnet']['moves']!s}")
+    if sm["no_lesson_runs"]:
+        (a, n), (b, m) = sm["midband_raises"]["pipeline"], sm["midband_raises"]["pipeline_no_lesson"]
+        lo, hi = MID_BAND
+        print(f"\n  WHAT-IF, lessons switched off (full system, Sonnet, majority of 3): {sm['no_lesson']}/10"
+              f" ({sm['no_lesson_runs']} runs); with the lesson {f['agents']}/10")
+        print(f"  runs in the lesson's band ({lo}-{hi}) that raised confidence: with the lesson {a}/{n},"
+              f" lessons off {b}/{m}")
+        print("  case  slug                      with the lesson        lessons off")
+        for r in s["rows"]:
+            on, off = r["pipeline_sonnet"], r["pipeline_no_lesson_sonnet"]
+            print(f"  {r['case_id']:>4}  {r['slug'][:24]:<24}  {sum(on['oks'])}/{len(on['oks'])} {on['moves']!s:<14}"
+                  f"  {sum(off['oks'])}/{len(off['oks'])} {off['moves']!s}")
     print("\n  misses (why, per run):")
     for r in s["rows"]:
-        for arm in ("pipeline_sonnet", "context_sonnet"):
+        for arm in ("pipeline_sonnet", "context_sonnet", "pipeline_no_lesson_sonnet"):
             for i, why in enumerate(r[arm]["why"]):
                 if why:
                     print(f"    case {r['case_id']} {arm} run {i + 1}: {'; '.join(why)}")
@@ -1111,6 +1188,8 @@ def main() -> None:
     rn.add_argument("--pilot", action="store_true")
     rn.add_argument("--all", action="store_true")
     rn.add_argument("--confirm", action="store_true")
+    rn.add_argument("--what-if-no-lesson", action="store_true",
+                    help="the full system with the lessons switched off (its own cap, WHATIF_MAX_USD)")
     sub.add_parser("report")
     args = ap.parse_args()
     if os.environ.get("ANTHROPIC_API_KEY") == "":
@@ -1139,6 +1218,9 @@ def main() -> None:
                   f" {r['rule_context']['confidence_delta']:+d}, skeptic {[o['kind'] for o in r['rule_skeptic']]},"
                   f" evidence {r['evidence']}")
     elif args.cmd == "run":
+        if args.what_if_no_lesson:
+            run_what_if()
+            return
         if args.pilot == args.all:
             raise SystemExit("choose --pilot or --all")
         run_batch(args.pilot, args.confirm)

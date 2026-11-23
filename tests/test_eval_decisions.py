@@ -282,6 +282,30 @@ def test_the_cost_projection_counts_the_skeptic_only_on_flagged_cases_and_prices
     assert ed.projection(recs, cases, games) == pytest.approx(want)
 
 
+def test_the_lessons_off_what_if_rejects_every_confirmed_lesson_and_leaves_the_rest():
+    conn = _db()
+    for lid, status in (("a", "confirmed"), ("b", "confirmed"), ("c", "pending"), ("d", "rejected")):
+        conn.execute("INSERT INTO lessons (lesson_id, text, source, status) VALUES (?, 'raise mid band', 'eval_job', ?)",
+                     [lid, status])
+    assert ed.switch_off_lessons(conn) == 2
+    got = dict(conn.execute("SELECT lesson_id, status FROM lessons").fetchall())
+    assert got == {"a": "rejected", "b": "rejected", "c": "pending", "d": "rejected"}
+    assert ed.switch_off_lessons(conn) == 0
+
+
+def test_the_what_if_counts_raises_only_in_the_lessons_band_and_prices_runs_from_the_full_system():
+    recs = [{"arm": "pipeline", "model": "sonnet", "status": "ok", "base_confidence": 4, "move": 1, "cost_usd": 0.10},
+            {"arm": "pipeline", "model": "sonnet", "status": "ok", "base_confidence": 6, "move": 0, "cost_usd": 0.20},
+            {"arm": "pipeline", "model": "sonnet", "status": "ok", "base_confidence": 8, "move": 1},  # outside 4-6
+            {"arm": "pipeline", "model": "haiku", "status": "ok", "base_confidence": 5, "move": 1},  # other model
+            {"arm": "pipeline", "model": "sonnet", "status": "error", "base_confidence": 5, "move": None},
+            {"arm": "pipeline_no_lesson", "model": "sonnet", "status": "ok", "base_confidence": 5, "move": 0}]
+    assert ed.midband_raises(recs, "pipeline") == (1, 2)
+    assert ed.midband_raises(recs, "pipeline_no_lesson") == (0, 1)
+    assert ed.pipeline_run_cost(recs) == pytest.approx(0.15)
+    assert "pipeline_no_lesson" in ed.PIPELINE_ARMS and ed.WHATIF_MAX_USD == 6.0
+
+
 def test_a_rerun_replaces_the_earlier_record_and_a_usage_limit_is_not_a_wrong_answer():
     recs = [{"tag": "c01_context_sonnet_1", "status": "error",
              "error": "ResultError: Claude Code returned an error result: You've hit your 5-hour limit"},

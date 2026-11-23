@@ -36,6 +36,30 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 18:31 CT (evaluation) - lessons-off what-if: prediction committed before any run
+
+**What was done** (Saadat; branch `saadat/evaluation`)
+- `agents/eval_decisions.py` gained a what-if arm: `run --what-if-no-lesson` runs the full system on Sonnet,
+  3 times per case, against the same locked key, with the confirmed lessons switched off in each scratch copy.
+  - It has its own cap (`WHATIF_MAX_USD = 6.0`). Expected cost is about $4.35: 30 runs at about $0.145 each.
+  - The report prints it beside the primary result, with the runs in the lesson's band (4-6) that raised confidence.
+  - Two tests were added.
+- The prediction and how it will be read are in `docs/EVALUATION.md` R13, under "What-if", written before any run:
+  - case 7 becomes right, so 9 of 10;
+  - the other cases are unchanged;
+  - raises in the lesson's band fall from 4 of 15 to 0-1 of 15.
+
+**Decisions (Saadat):** approved the spend (about $4.35, capped at $6). No teammate's code is changed; the lessons
+are switched off only in scratch copies.
+
+**Known issues:** this is a what-if on a modified system, not the production result, which stays 8/10.
+
+**Next:**
+- Run it, then write the result into R13 whatever it is.
+- If the prediction holds, it supports the lesson-loop fix (R5) for its owner.
+
+---
+
 ## 2026-11-22 18:16 CT (evaluation) - PR #6 now holds all the evaluation work
 
 **What was done** (Saadat)

@@ -428,6 +428,29 @@ pick: **IND at HOU**, market 84.65% HOU, baseline 7, stored **6**, tagged `verdi
   answer.
 - **Cost:** 140 runs, $8.25 API-equivalent. The full system costs $0.145 per game on Sonnet (35 s) and $0.010 on Haiku.
 
+**What-if: the same test with the lessons switched off** (added 22 Nov; this prediction was committed and pushed
+before the first run):
+- **Why:** the case 7 misses, and the 4 of 15 runs in the lesson's band (levels 4-6) that raised confidence, all cited
+  the mid-band lesson (R5). The harness can switch the confirmed lessons off in each scratch copy, as R8's no_lesson
+  arm did, without changing anyone's code.
+- **Setup:**
+  - the full system, Sonnet, 3 runs per case;
+  - the same locked key (sha256 `0ec267fb...`), the same scorer and the same majority rule;
+  - 30 runs, about $4.35 expected, capped at $6;
+  - commands: `python -m agents.eval_decisions run --what-if-no-lesson`, then `report`.
+- **Prediction:**
+  - case 7 becomes right (at most 1 of its 3 runs raises confidence), so 9 of 10;
+  - the other 9 cases keep their result, right or miss;
+  - runs in the 4-6 band that raise confidence fall from 4 of 15 to 0 or 1 of 15.
+- **How it will be read (set in advance):**
+  - Case 7 turns right and nothing else changes: the false lesson cost the system one case, which supports the R5 fix.
+  - Case 7 still raises confidence: the cause is the context analyst's own +1, which is inside that agent's key range
+    and was passed through by the picker. It is not the lesson.
+  - Any other case changes: it is reported as found, including any that get worse.
+- **Scope:** this is a what-if on a modified system. The primary result stays 8/10. Nothing here changes the key, the
+  threshold or the scored runs.
+- **Result:** to be added after the runs.
+
 **Checking the LLM judge** (R11's claims; `python -m agents.eval_grounding validate|shuffle|agreement --judge ...`):
 
 | Judge | Planted wrong claims caught | Planted right claims kept | vs the R11 adjudication (Claude) | vs the Claude judge |
