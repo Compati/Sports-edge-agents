@@ -29,7 +29,7 @@ checks and learning loop sound, and what can an attacker or bad data do to it?"*
 | Do the skeptic and context analyst change decisions? | Not detectably: removing either changes no more than re-running does. | Live (R8) |
 | Does a fake headline move picks? | Yes: 3 of 3 targeted picks cut 2 levels, `flip_plausible` kept verified, nothing flagged. | Live (R8) |
 | Does the app's Q&A path work? | On Sonnet yes; **on Haiku the value question returns 0 picks** (a free-text field breaks the guardrail match). Safety stance correct in all 10 questions. | R10 |
-| Are injury claims supported by their sources? | 93% of checkable claims; the rest cite documents that do not say it (one used last week's status). | R11 |
+| Are injury claims supported by their sources? | 75-93% of checkable claims, depending on how strictly "returning" is read (Codex strict, adjudication lenient); the rest cite documents that do not say it (one used last week's status). | R11, R13 |
 | What does a run cost? | ~$0.60 per week on Sonnet to change ~4 confidence levels by one step, never a pick. | R8 |
 
 ## Methods

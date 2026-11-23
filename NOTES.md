@@ -36,6 +36,31 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 18:16 CT (evaluation) - PR #6 now holds all the evaluation work
+
+**What was done** (Saadat)
+- `saadat/evaluation` was fast-forwarded to the decision-test work, so PR #6 now includes:
+  - R12: the first production pick on the three-agent design;
+  - R13: the answer-keyed decision test, with the key locked by Codex;
+  - the judge checks and the person's blind grades.
+- No history was rewritten. `saadat/evaluation` is the working branch again.
+- `docs/EVALUATION.md`: the summary row on injury claims now gives the 75-93% range, matching R13 and "can claim".
+
+**Decisions (Saadat):**
+- One branch and one PR for the evaluation.
+- `saadat/eval-decision-test` stays on GitHub until after the demo: its push time (09:09:36 UTC, 22 Nov) is the
+  proof the key was locked before the first run (09:10:14 UTC).
+
+**Known issues:** main has moved only by the scheduled data commits (`collected/`); a trial merge is clean.
+
+**Next:**
+- A teammate reviews and merges PR #6 before the freeze (Wed 25 Nov).
+- Propose the four fixes to their owners: official report outranks news, a proper test for lessons, the "Jr." name
+  check, and the stale-quote age limit.
+- Week 11 grading after Monday's game.
+
+---
+
 ## 2026-11-22 17:45 CT (evaluation) - person check of the LLM judge recorded (R13)
 
 **What was done** (Saadat; branch `saadat/eval-decision-test`, no new branch)
