@@ -69,6 +69,23 @@
      0
     ]
    },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -3,
+     -3,
+     -3
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -205,6 +222,23 @@
      0
     ]
    },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -2,
+     -2,
+     -2
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -338,6 +372,23 @@
      []
     ],
     "moves": [
+     0
+    ]
+   },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
      0
     ]
    },
@@ -478,6 +529,23 @@
      0
     ]
    },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -588,6 +656,29 @@
     ],
     "moves": [
      0
+    ]
+   },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "move -2 (key: +0..+0)"
+     ],
+     [
+      "move -1 (key: +0..+0)"
+     ],
+     [
+      "move -1 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     -2,
+     -1,
+     -1
     ]
    },
    "context_sonnet": {
@@ -745,6 +836,25 @@
      0
     ]
    },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     false,
+     true
+    ],
+    "why": [
+     [],
+     [
+      "move -1 (key: +0..+0)"
+     ],
+     []
+    ],
+    "moves": [
+     0,
+     -1,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -854,6 +964,27 @@
     ],
     "moves": [
      -2
+    ]
+   },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     false,
+     true,
+     false
+    ],
+    "why": [
+     [
+      "move +1 (key: +0..+0)"
+     ],
+     [],
+     [
+      "move +1 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     1,
+     0,
+     1
     ]
    },
    "context_sonnet": {
@@ -967,6 +1098,23 @@
      0
     ]
    },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     -1
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -1076,6 +1224,23 @@
      []
     ],
     "moves": [
+     0
+    ]
+   },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
      0
     ]
    },
@@ -1218,6 +1383,23 @@
      0
     ]
    },
+   "pipeline_no_lesson_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     0,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -1303,7 +1485,19 @@
   "rule_context": 6,
   "skeptic_cases": 6,
   "skeptic_sonnet": 3,
-  "rule_skeptic": 1
+  "rule_skeptic": 1,
+  "no_lesson": 8,
+  "no_lesson_runs": 30,
+  "midband_raises": {
+   "pipeline": [
+    4,
+    15
+   ],
+   "pipeline_no_lesson": [
+    2,
+    15
+   ]
+  }
  },
  "rules": {
   "1": {

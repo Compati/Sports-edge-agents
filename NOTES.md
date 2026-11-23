@@ -36,6 +36,33 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 18:53 CT (evaluation) - lessons-off what-if result: prediction failed, score stays 8/10
+
+**What was done** (Saadat; branch `saadat/evaluation`)
+- Ran the what-if: 30 Sonnet runs, 00:34-00:52 UTC 23 Nov, $4.46 (cap $6). Every run switched off the 1 confirmed
+  lesson.
+- **The prediction failed: 8 of 10, unchanged.**
+  - Case 7 is still missed: +1, 0, +1. Both +1 runs are backed by the context analyst's verdict ("underdog's QB out,
+    so the favourite is stronger"), and no run mentions a lesson.
+  - Raises in the lesson's band fell from 4 of 15 to 2 of 15 (predicted 0-1).
+  - No case got worse.
+- `docs/EVALUATION.md` updated:
+  - the R13 what-if result;
+  - the case 7 cause, now "context analyst's +1 and the key; the lesson only in part";
+  - the summary row, critique item 1 (the lesson's measured cost here is small), and the budget line.
+- Run records and the report copied to `docs/eval_runs/`.
+
+**Decisions:** the result is reported as it came out. The pre-registered prediction text is left unchanged.
+
+**Known issues:** earlier wording that the lesson "cost case 7" was wrong. It is corrected in the report; the PR
+description and the slides need the same correction.
+
+**Next:**
+- The lesson-loop fix (R5) still stands on its statistics, but it should not be sold as worth a decision-test case.
+- Case 7 is a context-analyst judgement that Codex's key scores strictly; worth one line in the presentation.
+
+---
+
 ## 2026-11-22 18:31 CT (evaluation) - lessons-off what-if: prediction committed before any run
 
 **What was done** (Saadat; branch `saadat/evaluation`)
