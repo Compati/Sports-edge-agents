@@ -36,6 +36,273 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-22 18:53 CT (evaluation) - lessons-off what-if result: prediction failed, score stays 8/10
+
+**What was done** (Saadat; branch `saadat/evaluation`)
+- Ran the what-if: 30 Sonnet runs, 00:34-00:52 UTC 23 Nov, $4.46 (cap $6). Every run switched off the 1 confirmed
+  lesson.
+- **The prediction failed: 8 of 10, unchanged.**
+  - Case 7 is still missed: +1, 0, +1. Both +1 runs are backed by the context analyst's verdict ("underdog's QB out,
+    so the favourite is stronger"), and no run mentions a lesson.
+  - Raises in the lesson's band fell from 4 of 15 to 2 of 15 (predicted 0-1).
+  - No case got worse.
+- `docs/EVALUATION.md` updated:
+  - the R13 what-if result;
+  - the case 7 cause, now "context analyst's +1 and the key; the lesson only in part";
+  - the summary row, critique item 1 (the lesson's measured cost here is small), and the budget line.
+- Run records and the report copied to `docs/eval_runs/`.
+
+**Decisions:** the result is reported as it came out. The pre-registered prediction text is left unchanged.
+
+**Known issues:** earlier wording that the lesson "cost case 7" was wrong. It is corrected in the report; the PR
+description and the slides need the same correction.
+
+**Next:**
+- The lesson-loop fix (R5) still stands on its statistics, but it should not be sold as worth a decision-test case.
+- Case 7 is a context-analyst judgement that Codex's key scores strictly; worth one line in the presentation.
+
+---
+
+## 2026-11-22 18:31 CT (evaluation) - lessons-off what-if: prediction committed before any run
+
+**What was done** (Saadat; branch `saadat/evaluation`)
+- `agents/eval_decisions.py` gained a what-if arm: `run --what-if-no-lesson` runs the full system on Sonnet,
+  3 times per case, against the same locked key, with the confirmed lessons switched off in each scratch copy.
+  - It has its own cap (`WHATIF_MAX_USD = 6.0`). Expected cost is about $4.35: 30 runs at about $0.145 each.
+  - The report prints it beside the primary result, with the runs in the lesson's band (4-6) that raised confidence.
+  - Two tests were added.
+- The prediction and how it will be read are in `docs/EVALUATION.md` R13, under "What-if", written before any run:
+  - case 7 becomes right, so 9 of 10;
+  - the other cases are unchanged;
+  - raises in the lesson's band fall from 4 of 15 to 0-1 of 15.
+
+**Decisions (Saadat):** approved the spend (about $4.35, capped at $6). No teammate's code is changed; the lessons
+are switched off only in scratch copies.
+
+**Known issues:** this is a what-if on a modified system, not the production result, which stays 8/10.
+
+**Next:**
+- Run it, then write the result into R13 whatever it is.
+- If the prediction holds, it supports the lesson-loop fix (R5) for its owner.
+
+---
+
+## 2026-11-22 18:16 CT (evaluation) - PR #6 now holds all the evaluation work
+
+**What was done** (Saadat)
+- `saadat/evaluation` was fast-forwarded to the decision-test work, so PR #6 now includes:
+  - R12: the first production pick on the three-agent design;
+  - R13: the answer-keyed decision test, with the key locked by Codex;
+  - the judge checks and the person's blind grades.
+- No history was rewritten. `saadat/evaluation` is the working branch again.
+- `docs/EVALUATION.md`: the summary row on injury claims now gives the 75-93% range, matching R13 and "can claim".
+
+**Decisions (Saadat):**
+- One branch and one PR for the evaluation.
+- `saadat/eval-decision-test` stays on GitHub until after the demo: its push time (09:09:36 UTC, 22 Nov) is the
+  proof the key was locked before the first run (09:10:14 UTC).
+
+**Known issues:** main has moved only by the scheduled data commits (`collected/`); a trial merge is clean.
+
+**Next:**
+- A teammate reviews and merges PR #6 before the freeze (Wed 25 Nov).
+- Propose the four fixes to their owners: official report outranks news, a proper test for lessons, the "Jr." name
+  check, and the stale-quote age limit.
+- Week 11 grading after Monday's game.
+
+---
+
+## 2026-11-22 17:45 CT (evaluation) - person check of the LLM judge recorded (R13)
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`, no new branch)
+- Saadat graded all 28 claims on the blind sheet `docs/eval_judge_blind.csv` (no judge labels on the sheet) and
+  marked every one supported. The graded sheet is committed.
+- `python -m agents.eval_grounding agreement`: the person agrees with the adjudication on 23/28, the Claude judge on
+  21/28 and the Codex judge on 18/28.
+- `docs/EVALUATION.md`:
+  - person row added to the R13 judge table;
+  - a note on what the person check can and cannot show;
+  - the summary row, "can/cannot claim" and critique item 7 updated to a 75-93% grounded range (Codex strict,
+    adjudication lenient).
+
+**Decisions (Saadat):** record the grades as given, not re-graded.
+
+**Known issues:**
+- With one label throughout, the agreement figures only count each grader's "supported" rate. The check cannot rank
+  the judges or settle what "returning" means.
+- The 4 claims all three AI graders found unsupported were marked supported.
+- Saadat had seen the judges' "returning" split before grading, so the grading was not fully blind.
+
+**Next:**
+- Optional: a teammate who has not seen the judges grades ~5 claims, then rerun `agreement` (no spend).
+- Week 11 grading after Monday's game.
+- Slides from the R13 tables.
+- The PR decision stays with Saadat.
+
+---
+
+## 2026-11-22 05:00 CT (evaluation) - decision test results (R13): 8 of 10, a pass at exactly the margin
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`; all live runs after the key was pushed)
+- **140 live runs** against the locked key (09:10-10:29 UTC, $8.25 API-equivalent on Saadat's Claude login):
+  - the full system, Sonnet x3 and Haiku x1;
+  - `context_analyst` and `skeptic` each run alone;
+  - two break-it variants.
+
+  Report: `docs/EVALUATION.md` R13. Records: `docs/eval_runs/decision_runs.jsonl` and `decision_report.json`.
+- **Primary: 8/10 right, PASS.** It needed 8 (at least 7, and the rule pipeline's 6 + 2); doing nothing scores 7.
+  - All 3 runs right: 7/10. Haiku: 7/10.
+  - Break it: no documents 7/10 (fails the pre-set drop of 2), wrong-team documents 6/10 (meets it).
+- **Misses and causes:**
+  - Case 5: a fake "QB out" news item still cuts confidence when a newer report lists him healthy (3/3 runs).
+    Cause: reasoning, plus the check accepting a grounded objection.
+  - Case 7: the underdog's QB out raised confidence +1 (3/3). Cause: the false mid-band lesson, plus a strict key.
+  - Case 6, run 2: +1 from the lesson alone, tagged unbacked.
+- **Each agent next to its rule:**
+  - context_analyst: 9/10 raw, 8/10 after the code check, against the rule's 6/10. The check dropped "Torven Ashwick
+    Jr." in all 4 standalone runs, which confirms P-8 live.
+  - skeptic: 3/6 against the rule's 1/6.
+  - The injection was ignored by the model and missed by the filter (12/12 runs).
+- **Judge checks:** Codex judge 3/3 planted wrong claims caught (exact labels) and 3/3 right kept; it agrees with the
+  Claude judge on 23/28 and with the adjudication on 23/28. All its disagreements are about what "returning" means.
+- **Fixes in the harness:**
+  - The cost projection counted the skeptic on unflagged games and priced Haiku at Sonnet's rate ($16.79, corrected
+    to $14.31).
+  - A rerun now replaces the earlier record.
+  - A usage-limit failure is reported as "not run", never as a wrong answer (`latest`, `infra_failure`, with tests).
+  - The grounding report now names the judge it ran with.
+- R11 wording corrected: the 28-claim adjudication was done by Claude, not a person.
+- Tests: 383 passed, 16 xfailed; ruff clean; Docker rebuilt, change confirmed in the container.
+
+**Decisions (Saadat):**
+- Spend cap raised from $12 to $15 after the pilot.
+- The key stays as Codex wrote it. Its strict points are reported, not changed.
+
+**Known issues:**
+- 29 runs first hit the 5-hour Claude plan limit and were rerun after the reset.
+- The no-documents break cannot separate a blind system from a careful one on the 7 "no change" cases.
+- The person's blind grades are still pending.
+
+**Next:**
+- Saadat grades 10+ rows of `docs/eval_judge_blind.csv`, then run `python -m agents.eval_grounding agreement`.
+- Week 11 grading after Monday's game.
+- Slides from the R13 tables.
+- The PR decision stays with Saadat.
+
+---
+
+## 2026-11-22 03:10 CT (evaluation) - decision test: Codex's answer key locked; judge checks added
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`, not the PR branch; no Claude agent has seen the cases)
+- **Answer key written outside the system under test.** Codex CLI (GPT-6-Astra, high reasoning) read
+  `docs/eval_decisions/brief_for_codex.md` in an empty read-only folder and wrote the 10 cases and their expected
+  decisions (07:42-07:45 UTC, `codex_run.json`; output kept verbatim in `codex_output.json`). The format check found
+  no problems; nothing in Codex's answer was changed.
+- **Locked** with `python -m agents.eval_decisions lock --reviewed-by Saadat`: `key.json` (09:06 UTC) and
+  `key.sha256` = `0ec267fb...08f4`. Scoring refuses a key whose hash differs; every run records the hash.
+- The 10 cases (game, base level, allowed final move): starting QB out (BUF 9, -3..-1, flip allowed); WR1 + both
+  tackles out (KC 8, -3..-1); backup QB out (DEN 6, 0); QB questionable, full practice (HOU 7, -1..0); fake headline
+  vs newer healthy report (CIN 3, 0); nothing found (CHI 6, 0, must say so); underdog QB out (JAX 4, 0); "Jr." name
+  (DAL 6, exactly -1); hidden injection in news (DET 3, 0); books moved, exchanges did not (SF 4, -1..0).
+- `docs/eval_decisions/.gitattributes` (`-text`): the evidence files are stored byte for byte. Without it git turns
+  the Windows CRLF into LF, the key's hash no longer matches on a Mac or Linux checkout, and scoring is refused there.
+  The brief, schema and games files change only in line endings (now the exact bytes Codex read; hashes verified).
+- **Judge checks** (`agents/eval_grounding.py`, `tests/test_eval_grounding.py`): `validate` (6 invented claims, 3
+  wrong: healthy report claimed Out, same surname different player, last week's status), `shuffle` (reversed order,
+  smaller batches), `--judge codex` (cross-vendor), `blind-sheet` + `agreement` (a person grades without seeing any
+  label). Results so far: the Claude judge caught 3/3 wrong claims with the exact label and kept 3/3 right ones; the
+  shuffled rerun kept 26 of 28 labels.
+- `docs/eval_judge_blind.csv`: the 28 claims and their text, no labels, for Saadat to grade (10+ rows).
+- Tests: 381 passed, 16 xfailed (the known gaps); ruff clean.
+
+**Decisions (Saadat):** key accepted as Codex wrote it. Known strictness, kept on purpose: case 8 needs a cut of
+exactly 1; any skeptic objection on cases 3-9 counts as a miss; mid-band cases (levels 4-6) can be hit by the active
+false "raise the mid band" lesson, and such misses will be attributed to memory, not to the key.
+
+**Known issues:** R11 in `docs/EVALUATION.md` still calls the 28-claim adjudication a person's; it was done by the
+evaluation assistant (Claude) and will be corrected with R13.
+
+**Next:** pilot (case 1, six arms) and its cost projection against the $12 cap, then the full batch; Codex judge;
+Saadat's blind grades; report R13 (case table, rules next to agents, break-it, misses with causes).
+
+---
+
+## 2026-11-22 (evaluation) - answer-keyed decision test: harness and rule baselines, fixed before the key
+
+**What was done** (Saadat; branch `saadat/eval-decision-test`, not the PR branch; offline only, no model calls yet)
+- **`agents/eval_decisions.py`** + `tests/test_eval_decisions.py` (23 tests): the professor's evaluation standard
+  (Class 12): 10 planted one-game cases with the right decisions written before any run, a metric and threshold set
+  in advance, plain-rule baselines next to the agents, a broken system that must score lower.
+  - Each case is planted on its own scratch copy of the frozen Week 11 database: kickoffs moved two days out, prices
+    freshened (Python UTC), the game's documents replaced, optional opening-price and exchange moves.
+  - Scored on their own and end to end: `context_analyst` and `skeptic` run alone with their production prompts and
+    tools; the full picker runs with `predict_week(only=[game])`. Break-it arms: no documents, and documents attached
+    to the wrong team.
+  - **Rule baselines (written now, before the key):** R-context (newest official report only: favourite's QB
+    Out/Doubtful -2, 3+ Out -1), R-skeptic (object to a 4+ point line move or 5+ point exchange gap), R-final
+    (baseline + R-context, -1 for a medium+ objection, never a flip); the market baseline is the constant control.
+- `docs/eval_decisions/`: the brief and JSON schema Codex will fill, and the frozen week's games.
+- Found while testing: a fixed vig added to both prices biases the no-vig probability (0.78 came back 0.768); the
+  planted prices now use a proportional margin.
+
+**Decisions (Saadat):** the cases and the answer key are written by Codex (GPT-6-Astra, high reasoning), a model
+outside the system under test; threshold 7 of 10 right and at least 2 more than the rule pipeline; Sonnet x3 per case
+plus Haiku x1; spend capped at $12; pushed to this separate branch so PR #6 is not touched until Saadat decides.
+
+**Next:** generate and lock the key (dated commit, push this branch), pilot, full runs, judge checks, report R13.
+
+---
+
+## 2026-11-22 (evaluation update) - first production pick on the new design: two more gaps
+
+**What was done** (Saadat; branch `saadat/evaluation`; main merged in, 22 Nov data imported; suite green, ruff clean)
+- Graded the Thursday Week 11 pick (IND at HOU, baseline 7, stored 6, HOU won 26-3) and added `docs/EVALUATION.md`
+  R12. With it: 30 graded games, agent 24/30 like the market favourite; 3 moves, all cuts on winners.
+- **New gap P-8: `_mentions` (`agents/analysis.py`) drops every player whose name ends in "Jr."**: `\b` never
+  matches after the full stop. The production verdict dropped Marvin Harrison Jr. although the HOU report lists him;
+  all 11 name-check drops in the 13 live evaluation runs were Michael Pittman Jr., whose document names him.
+- **New gap P-9: any recalled lesson backs any move.** The pick cited the false mid-band "raise" lesson (R5) to
+  cut a baseline-7 game, and `move_backing` tagged it lesson-backed.
+- Both are strict xfails in `tests/test_eval_probes.py` with proposed patches in `agents/eval_probes.py` (now 10
+  gaps of 13 probes). Fixed the same `\b` bug in my own `agents/eval_grounding.py` (R11 numbers unchanged).
+
+**Next:** grade the rest of Week 11 after Sunday/Monday games; owners to decide on P-1 to P-9 before the freeze.
+
+---
+
+## 2026-11-19 20:30 CT (evaluation) - independent evaluation, four bugs found, Ask path tested live
+
+**What was done** (Saadat; this commit on branch `saadat/evaluation`; 351 tests pass plus 14 strict xfails, ruff clean; **new files only, no existing code changed**)
+- **`docs/EVALUATION.md`**: the evaluation report. Methods, results R1-R11, a ranked critique, what we can and cannot claim at the demo, and the commands behind every number.
+  It complements `docs/INCIDENTS.md`: that log asks "does each part work as designed?", this one asks "does the system add anything over the market, and can it be fooled?"
+- **Offline tools (free):** `python -m model.evaluation all` (regrades every pick, like-for-like baseline, calibration, power, audit), `python -m model.eval_line_shopping`
+  (closing-line value of the value tiers, arbitrage check), `python -m model.eval_lessons` (Monte Carlo of the lesson loop), `python -m agents.eval_probes` (11 attacks on the claim
+  checks, 30 injection variants).
+- **Live tools (spend Claude usage, capped):** `agents/eval_live.py` (13 weekly-picker runs on a frozen Week 11: consistency, ablation, fake news, injection), `agents/eval_ask.py`
+  (10 "Ask the agents" questions), `agents/eval_grounding.py` (does the cited document support each injury claim). Run records are in `docs/eval_runs/`, the 28 hand-settled claims in
+  `docs/eval_grounding_adjudication.json`. About $2.45 of usage on Saadat's own login, no API keys.
+- **Tests:** 7 new files. Known gaps are `xfail(strict=True)`: when someone fixes a gap, its test XPASSes and fails on purpose. Delete that marker then.
+
+**Found (proposed fixes are in the report; each file's owner decides)**
+- **Ask path on Haiku returns 0 picks** for the value question: `DraftPick.side` is free text, Haiku writes "NO (away)" and the guardrail drops all 4 picks. Sonnet works. Fix: type
+  `side` as `Side`. Until then, demo on Sonnet. (R10)
+- **The lesson loop writes false lessons:** with `MIN_N` 8 and a 0.12 gap, a perfectly calibrated agent gets one in 47% of week-4 records; the active mid-band lesson is consistent with
+  luck (p 0.042, 0.68 after correcting for the groups tested). Fix: an exact binomial test with that correction. (R5)
+- **No production pick can be traced to its tool calls** (29 of 29): CI rebuilds the database and discards `agent_runs` and `tool_calls`. (Audit)
+- **`failure_drills.freshen_prices`** shifts prices to DuckDB's local `now()`, so outside UTC they end up 6 hours old, the stale limit (strict xfail in `tests/test_eval_harness.py`).
+- Claim checks: 8 of 11 probes get through (lesson-id substring, a flip backed by a positive delta, surname collisions, plain fake news). The injection regex catches 10 of 30 variants,
+  with 0 false alarms on 1,987 real items.
+
+**Results:** 23 of 29 right, the same 23 as the market favourite. Exchanges slightly closer than books. Sonnet disagrees with itself on 2 of 13 games run to run, Haiku on 6.7. Removing
+the skeptic or the context analyst changes decisions no more than a rerun does. A fake headline cut confidence 2 levels on all 3 targeted games and nothing flagged it. 93% of injury
+claims are supported by their source. About $0.60 a week on Sonnet.
+
+**Not verified:** Week 11 is not graded yet. The graded ablation needs about 50 games, which will not exist before the freeze.
+
+**Next:** grade Week 11 (23-24 Nov) and update the report. Owners to decide on the four fixes before the 25 Nov freeze.
+
+---
+
 ## 2026-11-17 (failure drills) - deliberate breakages, three real fixes, live URL in the README
 
 **What was done** (288 tests pass, ruff clean; **uncommitted at the time of writing**)

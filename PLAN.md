@@ -18,8 +18,8 @@ backed or unbacked. Live-tested on Haiku and Sonnet. Details in NOTES.md ("RESUM
 **Still to do, in order**
 1. ~~Incident log~~ done: `docs/INCIDENTS.md` (5 induced, 14 discovered). Keep adding entries as things break or experiments run.
 2. **Verify hosting** on the live URL with the checklist in `docs/HOSTING.md`; put the URL in README.md.
-3. **Verify the first scheduled run on the new prompts** (Thursday 19 Nov) and the interactive "Ask the agents" path.
-4. **Ablation**: code baseline vs full agent vs no skeptic on graded games (`game_analysis`); unbacked vs backed confidence moves once about 50 games are graded.
+3. **Verify the first scheduled run on the new prompts** (Thursday 19 Nov) and the interactive "Ask the agents" path. Ask path: tested live 18 Nov (`docs/EVALUATION.md` R10); works on Sonnet, returns 0 value picks on Haiku until `DraftPick.side` is fixed.
+4. **Ablation**: code baseline vs full agent vs no skeptic on graded games (`game_analysis`); unbacked vs backed confidence moves once about 50 games are graded. Behavioural version done 18 Nov on 13 live runs (`docs/EVALUATION.md` R8): removing the skeptic or context analyst changes no more decisions than a rerun. The graded version cannot reach 50 games before the freeze.
 5. **Re-record the demo replay** (it still shows the old five-specialist structure); slides, write-up, rehearsal, backup video.
 6. **Teamwork evidence**: teammates commit real work (incident entries, slides, review).
 7. **23-25 Nov:** freeze work only. No new features after the 25th.
@@ -195,6 +195,8 @@ nightly scheduler beyond item 1.
 ## Phase 4: Paper trade and demo (Week 6). Demo day
 - [ ] C One week of live logging: `scan_slate` snapshots before kickoff (market, model, gap) graded after the games, plus any `picks`. Few or no picks expected with one book (see priority 2)
 - [~] C Weekly feedback report built (`model.slate_report`, by tier; Weekly report tab in the app), waiting for 50 graded games: calibration, log loss vs market, gap-bucket outcomes, CLV (needs open lines) and ROI of any picks, by model version
+- [x] C Independent evaluation (2026-11-19, `docs/EVALUATION.md`): outcomes vs a like-for-like baseline, lesson-loop audit, value-tier replay, claim-check probes, live consistency/ablation/attack runs, Ask path, groundedness
+- [x] C Answer-keyed decision test (2026-11-22, `docs/EVALUATION.md` R13): 10 cases and answers by Codex, locked before any run; 8/10 vs rules 6 (pass); per-agent rule baselines, break-it, judge checks
 - [~] C Write-up with honest results (Week 9 done: docs/week-09-results.md; add a section per week): no edge over the closing line, the gap analysis, and the market-anchored design (`NOTES.md` has the material)
 - [ ] ? Slides and rehearsal on the golden past slate
 - [ ] D Demo-day logistics (laptop, offline check, backup video)
