@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import html
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -118,13 +119,33 @@ def build_docs(items: list[dict], games: pd.DataFrame) -> pd.DataFrame:
         "doc_id", "kind", "team", "game_id", "published_at", "title", "body", "source_url", "is_synthetic"])
 
 
+FETCH_TRIES = 3
+RETRY_WAIT_S = 2.0
+
+
+def _get_items(name: str, url: str) -> list[dict]:
+    """One feed, tried up to FETCH_TRIES times. A publisher sometimes answers a data-centre address with an
+    HTML or empty page instead of the feed; that is usually gone a moment later. The last failure is
+    re-raised with what the server actually sent, so the run log shows the cause."""
+    for attempt in range(1, FETCH_TRIES + 1):
+        r = httpx.get(url, timeout=20, follow_redirects=True, headers={"User-Agent": USER_AGENT})
+        try:
+            r.raise_for_status()
+            return parse_feed(r.text, name)
+        except (httpx.HTTPError, ET.ParseError):
+            if attempt == FETCH_TRIES:
+                print(f"  {name}: HTTP {r.status_code}, {r.headers.get('content-type')}, "
+                      f"{len(r.text)} chars, starts {r.text[:80]!r}")
+                raise
+            time.sleep(RETRY_WAIT_S)
+    return []
+
+
 def fetch(feeds: dict[str, str] = FEEDS) -> list[dict]:
     items = []
     for name, url in feeds.items():
         try:
-            r = httpx.get(url, timeout=20, follow_redirects=True, headers={"User-Agent": USER_AGENT})
-            r.raise_for_status()
-            items += parse_feed(r.text, name)
+            items += _get_items(name, url)
         except (httpx.HTTPError, ET.ParseError) as exc:
             print(f"  {name}: skipped ({exc.__class__.__name__})")
     return items

@@ -196,3 +196,30 @@ def test_game_context_includes_recent_news_before_kickoff():
     early = ctx.get_game_context(Database(conn=conn), GetGameContextRequest(
         game_id="2024_05_DEN_LV", as_of=datetime(2024, 10, 4, 13, 0)))
     assert "news" not in {d.kind for d in early.docs}  # stories published after as_of are hidden
+
+
+def test_feed_fetch_retries_a_bad_answer_then_succeeds(monkeypatch, capsys):
+    from data import news as nw
+
+    rss = ("<rss><channel><item><title>Texans beat Colts</title><link>http://x/1</link>"
+           "<description>d</description><pubDate>Thu, 19 Nov 2026 12:00:00 GMT</pubDate></item></channel></rss>")
+    answers = iter(["<html><br></html>", "", rss])
+
+    class Resp:
+        status_code = 200
+        headers = {"content-type": "text/xml"}  # noqa: RUF012
+
+        def __init__(self, text):
+            self.text = text
+
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(nw.httpx, "get", lambda *a, **k: Resp(next(answers)))
+    monkeypatch.setattr(nw, "RETRY_WAIT_S", 0)
+    assert len(nw.fetch({"espn": "http://x"})) == 1
+
+    monkeypatch.setattr(nw.httpx, "get", lambda *a, **k: Resp("<html><br></html>"))
+    assert nw.fetch({"espn": "http://x"}) == []
+    out = capsys.readouterr().out
+    assert "espn: HTTP 200" in out and "skipped (ParseError)" in out
