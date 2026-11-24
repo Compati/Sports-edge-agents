@@ -155,3 +155,29 @@ def test_a_trace_must_be_a_successful_predict_slate_call_of_the_same_run_naming_
         _pred(conn, pid, "2026_09_AAA_BBB", 9, trace=trace)
     untraceable = ev.audit(conn, 2026)["untraceable"]
     assert untraceable.count("2026_09_AAA_BBB") == 3   # every pick but the one citing its own run's call
+
+
+def test_moves_are_paired_with_their_backing_and_scored_against_the_baseline_level():
+    conn = _db()
+    for gid, home, away in (("2026_11_AAA_BBB", 24, 10), ("2026_11_CCC_DDD", 10, 24), ("2026_11_EEE_FFF", 24, 10),
+                            ("2026_11_GGG_HHH", 24, 10)):
+        _game(conn, gid, 11, home, away)
+    _pred(conn, "p1", "2026_11_AAA_BBB", 11, conf=4, base=5)   # cut on a pick that won: hurt
+    _pred(conn, "p2", "2026_11_CCC_DDD", 11, conf=5, base=6)   # cut on a pick that lost: helped
+    _pred(conn, "p3", "2026_11_EEE_FFF", 11, conf=5, base=5)   # no move: not counted
+    _pred(conn, "p4", "2026_11_GGG_HHH", 11, conf=6, base=5)   # raise with no game_analysis row: untagged
+    for aid, pid, gid, backing in (("a1", "p1", "2026_11_AAA_BBB", "verdict"), ("a2", "p2", "2026_11_CCC_DDD", "none"),
+                                   ("a3", "p3", "2026_11_EEE_FFF", "none")):
+        conn.execute("INSERT INTO game_analysis (analysis_id, prediction_id, run_id, game_id, season, week, created_at,"
+                     " move_backing) VALUES (?, ?, 'r1', ?, 2026, 11, ?, ?)", [aid, pid, gid, KICK, backing])
+    m = ev.moves(conn, 2026, [11])
+    by_game = {r["game_id"]: r for r in m["rows"]}
+    assert sorted(by_game) == ["2026_11_AAA_BBB", "2026_11_CCC_DDD", "2026_11_GGG_HHH"]
+    assert by_game["2026_11_AAA_BBB"]["group"] == "backed" and not by_game["2026_11_AAA_BBB"]["helped"]
+    assert by_game["2026_11_CCC_DDD"]["group"] == "unbacked" and by_game["2026_11_CCC_DDD"]["helped"]
+    assert by_game["2026_11_GGG_HHH"]["group"] == "untagged" and by_game["2026_11_GGG_HHH"]["helped"]
+    assert m["groups"]["backed"]["n"] == 1 and m["groups"]["unbacked"]["helped"] == 1
+    want = (expected_hit_rate(4) - 1) ** 2 - (expected_hit_rate(5) - 1) ** 2
+    assert by_game["2026_11_AAA_BBB"]["brier_change"] == pytest.approx(want)
+    assert ev.backing_group("verdict+objection+lesson") == "backed" and ev.backing_group("unbacked") == "unbacked"
+    assert m["needed_for_065"] == ev.moves_needed(0.65) == 85

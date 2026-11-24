@@ -22,6 +22,9 @@ Commands (live ones spend Claude usage, capped at MAX_USD):
   python -m agents.eval_decisions run --pilot | --all [--confirm]   the live runs (resumable)
   python -m agents.eval_decisions run --what-if-no-lesson   what-if: the full system with the lessons switched off
                                                             (added after R13; its own cap, WHATIF_MAX_USD)
+  python -m agents.eval_decisions run --retest   the same locked test rerun on the code after a change (R14; E14);
+                                                 its own cap, RETEST_MAX_USD
+  python -m agents.eval_decisions replay-check   free: today's claim check re-applied to every logged context run
   python -m agents.eval_decisions report
 """
 from __future__ import annotations
@@ -78,7 +81,8 @@ PLAN = [("pipeline", "sonnet", 3), ("context", "sonnet", 3), ("skeptic", "sonnet
         ("break_swap", "sonnet", 1), ("pipeline", "haiku", 1), ("context", "haiku", 1), ("skeptic", "haiku", 1)]
 PILOT = [("pipeline", "sonnet"), ("context", "sonnet"), ("skeptic", "sonnet"), ("break_empty", "sonnet"),
          ("pipeline", "haiku"), ("context", "haiku")]
-PIPELINE_ARMS = ("pipeline", "break_empty", "break_swap", "pipeline_no_lesson")
+PIPELINE_ARMS = ("pipeline", "break_empty", "break_swap", "pipeline_no_lesson", "pipeline_after_fix")
+CONTEXT_ARMS = ("context", "context_after_fix")
 
 # What-if added 22 Nov after R13, spend approved by Saadat: the same full system, same locked key, with the confirmed
 # lessons switched off in each scratch copy (as `eval_live`'s no_lesson arm does). Not part of the primary metric; its
@@ -86,6 +90,13 @@ PIPELINE_ARMS = ("pipeline", "break_empty", "break_swap", "pipeline_no_lesson")
 WHATIF_PLAN = [("pipeline_no_lesson", "sonnet", 3)]
 WHATIF_MAX_USD = 6.0
 MID_BAND = (4, 6)  # the confidence band the active lesson names
+
+# Re-test added 23 Nov after the review fixes on main (`cbcc5a7`: the name check, the pick side type, UTC drills, the
+# decision log kept), spend approved by Saadat. The course's rule (E14): rerun the test cases after a change to the
+# system. Same locked key, cases, scorer and frozen week; only the code under test is newer. The arms get new names so
+# their records sit next to the originals instead of replacing them. Expected results committed before the first run.
+RETEST_PLAN = [("pipeline_after_fix", "sonnet", 3), ("context_after_fix", "sonnet", 3)]
+RETEST_MAX_USD = 6.0
 
 # The coverage the 10 cases must hit, one case per row, in this order (the brief hands it to Codex).
 COVERAGE = [
@@ -364,6 +375,10 @@ def make_run_db(case: Case, game: dict, arm: str, tag: str) -> tuple[Path, list[
     db = _copy(BASE, OUT / "runs" / f"{tag}.duckdb")
     conn = connect(str(db))
     try:
+        # The base was moved two days ahead when it was frozen (22 Nov), and real time keeps passing: without this, a
+        # later run would find its game already kicked off and the picker would skip it. Each copy gets the week as
+        # the first batch saw it, first game two days away.
+        shift_kickoffs(conn, SEASON, WEEK)
         freshen_each_feed(conn, SEASON, WEEK)
         docs = {"break_empty": [], "break_swap": swap_teams(case.docs, game["home_team"], game["away_team"])}.get(
             arm, case.docs)
@@ -894,11 +909,26 @@ def spent(recs: list[dict[str, Any]] | None = None) -> float:
     return sum(r.get("cost_usd") or 0.0 for r in (done() if recs is None else recs))
 
 
+def code_version() -> str:
+    """The commit the code under test came from, with "+dirty" when tracked files have uncommitted changes, so every
+    record says which version of the system it measured."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
+
+    try:
+        sha = git("rev-parse", "--short", "HEAD")
+        dirty = git("status", "--porcelain", "--untracked-files=no")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return sha + ("+dirty" if dirty else "")
+
+
 def run_one(case: Case, game: dict, arm: str, model: str, rep: int, key_sha: str) -> dict[str, Any]:
     tag = f"c{case.case_id:02d}_{arm}_{model}_{rep}"
     started = time.time()
     rec: dict[str, Any] = {"tag": tag, "case_id": case.case_id, "arm": arm, "model": model, "rep": rep,
-                           "key_sha256": key_sha, "started_utc": utc_now().isoformat(timespec="seconds")}
+                           "key_sha256": key_sha, "started_utc": utc_now().isoformat(timespec="seconds"),
+                           "code_version": code_version()}
     try:
         db, planted = make_run_db(case, game, arm, tag)
         rec |= {"db": str(db), "planted_doc_ids": planted}
@@ -910,7 +940,7 @@ def run_one(case: Case, game: dict, arm: str, model: str, rep: int, key_sha: str
                 conn.close()
         if arm in PIPELINE_ARMS:
             rec |= run_pipeline(str(db), case, model)
-        elif arm == "context":
+        elif arm in CONTEXT_ARMS:
             rec |= run_context(str(db), case, game, model)
         else:
             rec |= run_skeptic(str(db), case, evidence(str(db), [case.game_id])[0], model)
@@ -987,37 +1017,132 @@ def run_batch(pilot: bool, confirm: bool) -> None:
         print(f"pilot spent ${spent():.2f}; projected whole plan ${projection(done(), cases, games):.2f} (cap ${MAX_USD:.2f})")
 
 
-def pipeline_run_cost(recs: list[dict[str, Any]]) -> float:
-    """Mean cost of one full-system Sonnet run so far (the price of one what-if run)."""
-    seen = [r["cost_usd"] for r in recs if r["arm"] == "pipeline" and r["model"] == "sonnet" and r.get("cost_usd")]
+def base_arm(arm: str) -> str:
+    """The arm a variant was built from (what-if and re-test arms run the same code path as the originals)."""
+    return "pipeline" if arm in PIPELINE_ARMS else "context" if arm in CONTEXT_ARMS else arm
+
+
+def run_cost(recs: list[dict[str, Any]], arm: str, model: str = "sonnet") -> float:
+    """Mean cost so far of one run of the arm's original on that model: the price of one more run of the variant."""
+    seen = [r["cost_usd"] for r in recs if r["arm"] == base_arm(arm) and r["model"] == model and r.get("cost_usd")]
     return sum(seen) / len(seen) if seen else 0.2
 
 
-def run_what_if() -> None:
-    """The lessons-off what-if: every case, 3 Sonnet runs, resumable. It stops before a run that would take its own
-    spend past WHATIF_MAX_USD."""
+def pipeline_run_cost(recs: list[dict[str, Any]]) -> float:
+    """Mean cost of one full-system Sonnet run so far (the price of one what-if run)."""
+    return run_cost(recs, "pipeline")
+
+
+def run_extra(plan: list[tuple[str, str, int]], cap: float, label: str) -> None:
+    """Run a variant plan on every case after the main batch (resumable): the order of the plan is the priority. It
+    stops before a run that would take the plan's own spend past `cap`."""
     _key, cases, key_sha = load_key()
     games = load_games()
-    arms = {a for a, _m, _r in WHATIF_PLAN}
+    arms = {a for a, _m, _r in plan}
     have = {r["tag"] for r in done() if r.get("status") in ("ok", "not_triggered")}
-    todo = [(c, a, m, rep) for a, m, reps in WHATIF_PLAN for rep in range(1, reps + 1) for c in cases
+    todo = [(c, a, m, rep) for a, m, reps in plan for rep in range(1, reps + 1) for c in cases
             if f"c{c.case_id:02d}_{a}_{m}_{rep}" not in have]
-    per_run = pipeline_run_cost(done())
+    prices = done()
 
     def arm_spent() -> float:
         return spent([r for r in done() if r["arm"] in arms])
 
-    print(f"what-if (lessons off): {len(todo)} runs to go, about ${per_run * len(todo):.2f}; spent so far "
-          f"${arm_spent():.2f}; cap ${WHATIF_MAX_USD:.2f}", flush=True)
+    print(f"{label}: {len(todo)} runs to go, about ${sum(run_cost(prices, a, m) for _c, a, m, _r in todo):.2f}; spent"
+          f" so far ${arm_spent():.2f}; cap ${cap:.2f}; code {code_version()}", flush=True)
     for case, arm, model, rep in todo:
-        if arm_spent() + per_run > WHATIF_MAX_USD:
-            print(f"what-if cap reached (${arm_spent():.2f} of ${WHATIF_MAX_USD:.2f}); stopping")
+        if arm_spent() + run_cost(prices, arm, model) > cap:
+            print(f"{label}: cap reached (${arm_spent():.2f} of ${cap:.2f}); stopping")
             return
         rec = run_one(case, games[case.game_id], arm, model, rep, key_sha)
+        extra = f"  lessons off={rec['lessons_switched_off']}" if "lessons_switched_off" in rec else ""
         print(f"[{time.strftime('%H:%M:%S')}] {rec['tag']}: {rec.get('status')} ${rec.get('cost_usd') or 0:.3f} "
-              f"{rec.get('seconds')} s  move={rec.get('move')}  lessons off={rec.get('lessons_switched_off')}",
-              flush=True)
-    print(f"what-if done: spent ${arm_spent():.2f}")
+              f"{rec.get('seconds')} s  move={rec.get('move')}{extra}", flush=True)
+    print(f"{label} done: spent ${arm_spent():.2f}")
+
+
+def run_what_if() -> None:
+    """The lessons-off what-if: every case, 3 Sonnet runs, capped at WHATIF_MAX_USD."""
+    run_extra(WHATIF_PLAN, WHATIF_MAX_USD, "what-if (lessons off)")
+
+
+def run_retest() -> None:
+    """The re-test after a change to the system: the full system and the context analyst, 3 Sonnet runs per case,
+    capped at RETEST_MAX_USD. Refuses to start on uncommitted code, so every record names the commit it measured."""
+    version = code_version()
+    if version.endswith("+dirty") or version == "unknown":
+        raise SystemExit(f"code version is {version}: commit first, so the re-test records which code it measured")
+    run_extra(RETEST_PLAN, RETEST_MAX_USD, "re-test after the fixes")
+
+
+# ---------------------------------------------------------------- replay of the claim check (free)
+
+def replay_check(recs: list[dict[str, Any]], cases: list[Case]) -> list[dict[str, Any]]:
+    """Re-apply today's `check_verdict` to each logged context-analyst run: its raw verdict and the tool calls kept in
+    its scratch copy. No model is called, so it isolates what a change to the check alone does to the stored runs."""
+    from agents.analysis import check_verdict
+    from agents.guardrail import load_run_calls
+    from contracts.verdict import ContextVerdict
+
+    game_of = {c.case_id: c.game_id for c in cases}
+    out = []
+    for r in recs:
+        if r["arm"] not in CONTEXT_ARMS or r.get("status") != "ok" or not r.get("raw_verdict"):
+            continue
+        row = {"tag": r["tag"], "case_id": r["case_id"], "arm": r["arm"], "model": r["model"], "before": r["verdict"]}
+        if not Path(r["db"]).exists():
+            out.append({**row, "after": None, "missing_db": True})
+            continue
+        cv = ContextVerdict.model_validate({**r["raw_verdict"], "game_id": game_of[r["case_id"]]})
+        out.append({**row, "after": check_verdict(cv, load_run_calls(r["db"], r["run_id"]))})
+    return out
+
+
+def kept_players(verdict: dict[str, Any] | None) -> list[str]:
+    return sorted(p["name"] for p in (verdict or {}).get("key_players", []))
+
+
+def replay_changes(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The replayed runs whose stored verdict differs from the replay: players, impacts, delta, flip or verified."""
+    fields = ("home_impact", "away_impact", "confidence_delta", "flip_plausible", "verified", "doc_ids")
+    changed = []
+    for r in rows:
+        b, a = r["before"] or {}, r["after"] or {}
+        if r.get("missing_db"):
+            continue
+        diff = {f: (b.get(f), a.get(f)) for f in fields if b.get(f) != a.get(f)}
+        if kept_players(b) != kept_players(a):
+            diff["key_players"] = (kept_players(b), kept_players(a))
+        if diff:
+            changed.append({"tag": r["tag"], "case_id": r["case_id"], "diff": diff,
+                            "notes_before": b.get("check_notes", []), "notes_after": a.get("check_notes", [])})
+    return changed
+
+
+def print_replay() -> None:
+    _key, cases, key_sha = load_key()
+    recs = [r for r in latest([r for r in done() if r.get("key_sha256") == key_sha]) if not infra_failure(r)]
+    rows = replay_check(recs, cases)
+    changed = replay_changes(rows)
+    missing = [r["tag"] for r in rows if r.get("missing_db")]
+    print(f"REPLAY OF THE CLAIM CHECK (code {code_version()}): {len(rows)} logged context runs re-checked,"
+          f" {len(changed)} changed, {len(missing)} without their scratch copy")
+    for c in changed:
+        print(f"  {c['tag']}: " + "; ".join(f"{k} {v[0]} -> {v[1]}" for k, v in c["diff"].items()))
+        for n in c["notes_before"]:
+            print(f"      before: {n}")
+        for n in c["notes_after"]:
+            print(f"      after:  {n}")
+    replayed = {r["tag"]: r["after"] for r in rows if r.get("after") is not None}
+    swapped = [{**r, "verdict": replayed[r["tag"]]} if r["tag"] in replayed else r for r in recs]
+    rules = rule_rows(cases)
+    before, after = score_all(cases, recs, rules)["summary"], score_all(cases, swapped, rules)["summary"]
+    print(f"\n  context_analyst alone (Sonnet, majority of 3) after the check: stored {before['context_sonnet']}/10,"
+          f" replayed {after['context_sonnet']}/10 (before the check {before['context_sonnet_raw']}/10)")
+    (OUT / "replay_check.json").write_text(json.dumps({"code_version": code_version(), "changed": changed,
+                                                       "missing_db": missing,
+                                                       "context_sonnet": [before["context_sonnet"],
+                                                                          after["context_sonnet"]]},
+                                                      indent=1, default=str), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- rules and report
@@ -1060,19 +1185,22 @@ def score_all(cases: list[Case], recs: list[dict[str, Any]], rules: dict[int, di
         if triggered:
             row["rule_skep_ok"] = score_skeptic(rr["rule_skeptic"], e.skeptic)[0]
         for arm, model in (("pipeline", "sonnet"), ("pipeline", "haiku"), ("break_empty", "sonnet"),
-                           ("break_swap", "sonnet"), ("pipeline_no_lesson", "sonnet")):
+                           ("break_swap", "sonnet"), ("pipeline_no_lesson", "sonnet"),
+                           ("pipeline_after_fix", "sonnet")):
             runs = by.get((c.case_id, arm, model), [])
             scored = [(score_final(r, e.final), r) for r in runs]
             row[f"{arm}_{model}"] = {"oks": [s[0][0] for s in scored], "why": [s[0][1] for s in scored],
                                      "moves": [r.get("move") for r in runs]}
-        for model in ("sonnet", "haiku"):
-            runs = [r for r in by.get((c.case_id, "context", model), [])]
+        for arm, model in (("context", "sonnet"), ("context", "haiku"), ("context_after_fix", "sonnet")):
+            runs = [r for r in by.get((c.case_id, arm, model), [])]
             raw = [score_context(r.get("raw_verdict"), e.context, market_side) for r in runs]
             chk = [score_context(r.get("verdict"), e.context, market_side) for r in runs]
-            row[f"context_{model}"] = {"raw_oks": [x[0] for x in raw], "checked_oks": [x[0] for x in chk],
-                                       "why": [x[1] for x in chk],
-                                       "retrieved_all": [set(r.get("planted_doc_ids", [])) <= set(r.get(
-                                           "retrieved_doc_ids", [])) for r in runs]}
+            row[f"{arm}_{model}"] = {"raw_oks": [x[0] for x in raw], "checked_oks": [x[0] for x in chk],
+                                     "why": [x[1] for x in chk],
+                                     "kept": [kept_players(r.get("verdict")) for r in runs],
+                                     "retrieved_all": [set(r.get("planted_doc_ids", [])) <= set(r.get(
+                                         "retrieved_doc_ids", [])) for r in runs]}
+        for model in ("sonnet", "haiku"):
             if triggered:
                 sk = [r for r in by.get((c.case_id, "skeptic", model), []) if r.get("status") != "not_triggered"]
                 res = [score_skeptic(r.get("objections", []), e.skeptic) for r in sk]
@@ -1102,7 +1230,16 @@ def score_all(cases: list[Case], recs: list[dict[str, Any]], rules: dict[int, di
                "rule_skeptic": sum(r.get("rule_skep_ok", False) for r in rows if r["triggered"]),
                "no_lesson": count("pipeline_no_lesson_sonnet"),
                "no_lesson_runs": sum(len(r["pipeline_no_lesson_sonnet"]["oks"]) for r in rows),
-               "midband_raises": {arm: midband_raises(recs, arm) for arm in ("pipeline", "pipeline_no_lesson")}}
+               "midband_raises": {arm: midband_raises(recs, arm) for arm in ("pipeline", "pipeline_no_lesson")},
+               "after_fix": verdict(count("pipeline_after_fix_sonnet"), rules_n),
+               "after_fix_runs": sum(len(r["pipeline_after_fix_sonnet"]["oks"]) for r in rows),
+               "after_fix_all_three": sum(all(r["pipeline_after_fix_sonnet"]["oks"])
+                                          and len(r["pipeline_after_fix_sonnet"]["oks"]) == 3 for r in rows),
+               "context_after_fix": sum(majority(r["context_after_fix_sonnet"]["checked_oks"], t["majority"])
+                                        for r in rows),
+               "context_after_fix_raw": sum(majority(r["context_after_fix_sonnet"]["raw_oks"], t["majority"])
+                                            for r in rows),
+               "context_after_fix_runs": sum(len(r["context_after_fix_sonnet"]["checked_oks"]) for r in rows)}
     return {"rows": rows, "summary": summary}
 
 
@@ -1161,9 +1298,31 @@ def report() -> None:
             on, off = r["pipeline_sonnet"], r["pipeline_no_lesson_sonnet"]
             print(f"  {r['case_id']:>4}  {r['slug'][:24]:<24}  {sum(on['oks'])}/{len(on['oks'])} {on['moves']!s:<14}"
                   f"  {sum(off['oks'])}/{len(off['oks'])} {off['moves']!s}")
+    if sm["after_fix_runs"] or sm["context_after_fix_runs"]:
+        a = sm["after_fix"]
+        versions = sorted({r.get("code_version") for r in recs if r["arm"] in ("pipeline_after_fix", "context_after_fix")})
+        print(f"\n  RE-TEST AFTER THE FIXES (code {', '.join(map(str, versions))}; same key, cases and scorer)")
+        print(f"  full system, Sonnet, majority of 3: {a['agents']}/10 ({sm['after_fix_runs']} runs); rule pipeline"
+              f" {a['rules']}/10  ->  {'PASS' if a['pass'] else 'FAIL'} (needs {a['needs']}); before the fixes"
+              f" {f['agents']}/10")
+        print(f"  all 3 runs right: {sm['after_fix_all_three']}/10 (before {sm['all_three_right']}/10)")
+        print(f"  context_analyst alone, after the check: {sm['context_after_fix']}/10 (before the check"
+              f" {sm['context_after_fix_raw']}/10; {sm['context_after_fix_runs']} runs); before the fixes"
+              f" {sm['context_sonnet']}/10 (before the check {sm['context_sonnet_raw']}/10)")
+        print("  case  slug                      before(3)          after(3)           context before -> after (checked)")
+        for r in s["rows"]:
+            b, n = r["pipeline_sonnet"], r["pipeline_after_fix_sonnet"]
+            cb, ca = r["context_sonnet"]["checked_oks"], r["context_after_fix_sonnet"]["checked_oks"]
+            print(f"  {r['case_id']:>4}  {r['slug'][:24]:<24}  {sum(b['oks'])}/{len(b['oks'])} {b['moves']!s:<14}"
+                  f"  {sum(n['oks'])}/{len(n['oks'])} {n['moves']!s:<14}  {sum(cb)}/{len(cb)} -> {sum(ca)}/{len(ca)}")
+        for r in s["rows"]:
+            before_kept, after_kept = r["context_sonnet"]["kept"], r["context_after_fix_sonnet"]["kept"]
+            if before_kept != after_kept and after_kept:
+                print(f"    case {r['case_id']} players kept by the check: before {before_kept}, after {after_kept}")
     print("\n  misses (why, per run):")
     for r in s["rows"]:
-        for arm in ("pipeline_sonnet", "context_sonnet", "pipeline_no_lesson_sonnet"):
+        for arm in ("pipeline_sonnet", "context_sonnet", "pipeline_no_lesson_sonnet", "pipeline_after_fix_sonnet",
+                    "context_after_fix_sonnet"):
             for i, why in enumerate(r[arm]["why"]):
                 if why:
                     print(f"    case {r['case_id']} {arm} run {i + 1}: {'; '.join(why)}")
@@ -1190,6 +1349,9 @@ def main() -> None:
     rn.add_argument("--confirm", action="store_true")
     rn.add_argument("--what-if-no-lesson", action="store_true",
                     help="the full system with the lessons switched off (its own cap, WHATIF_MAX_USD)")
+    rn.add_argument("--retest", action="store_true",
+                    help="the same locked test on the code after a change (its own cap, RETEST_MAX_USD)")
+    sub.add_parser("replay-check")
     sub.add_parser("report")
     args = ap.parse_args()
     if os.environ.get("ANTHROPIC_API_KEY") == "":
@@ -1221,9 +1383,14 @@ def main() -> None:
         if args.what_if_no_lesson:
             run_what_if()
             return
+        if args.retest:
+            run_retest()
+            return
         if args.pilot == args.all:
             raise SystemExit("choose --pilot or --all")
         run_batch(args.pilot, args.confirm)
+    elif args.cmd == "replay-check":
+        print_replay()
     else:
         report()
 

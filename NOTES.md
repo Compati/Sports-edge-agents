@@ -55,6 +55,49 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-23 21:35 CT (evaluation) - re-test after the review fixes: harness, free checks, and the expected results (before any paid run)
+
+**What was done** (Saadat; branch `saadat/evaluation`, fast-forwarded to main `cbcc5a7`)
+- Checked Alex's fixes in `cbcc5a7` against the evaluation's findings:
+  - fixed: the "Jr." name check, Haiku's 0 picks (`DraftPick.side`), the UTC drill helper, and the decision log
+    (exported to `collected/`);
+  - not fixed (documented): false lessons, fake headline vs a newer report, the probes, the injection regex, stale
+    quotes.
+- **Test the test:** the 4 tests covering the fixes fail on the pre-fix commit `34116e3` and pass on `cbcc5a7`.
+- **Probes:** 9 of 13 now get through (was 10); only the "Jr." probe changed.
+- **New free replay** (`agents.eval_decisions replay-check`): today's claim check re-applied to the 40 logged
+  context-analyst runs.
+  - Only case 8 changed: "Torven Ashwick Jr." is kept in 4 of 4 runs.
+  - The context analyst after the check goes from 8/10 to 9/10.
+- **New tooling for the paid re-tests:**
+  - `run --retest`: arms `pipeline_after_fix` and `context_after_fix`, cap $6; every record stores `code_version`;
+  - `eval_ask run --round after_fix --reps N`: the round's own cap is $2, and the written pass rule is now in code
+    (`case_pass`);
+  - `model.evaluation moves`: every graded move, its backing and whether it helped, plus the moves needed to tell it
+    from a coin flip (85).
+- Each scratch copy now moves the frozen week so its first game is two days away. Real time had caught up with the
+  base, so a rerun would have found its game already kicked off. Re-scoring the existing records after this change
+  gives the same numbers.
+- `docs/EVALUATION.md`: **R14 written with the expected results of the paid re-tests, committed and pushed before the
+  first run**. M13 added to Methods.
+- Tests: `tests/test_eval_ask.py` (new); the decision and evaluation tests extended.
+
+**Decisions:**
+- Saadat approved the plan and spending up to $8: re-test $6, Q&A round $2.
+- No new cases and no key change, so before and after are compared on the same locked set.
+- Code that did not change (skeptic, break-it, lessons, fake headline) is not rerun.
+
+**Known issues:** the free checks (test the test, probes, replay) ran before this commit. Their expected results were
+written in the approved plan first. They are deterministic and are reported as they came out.
+
+**Next:**
+- Run the paid re-tests, then score them and read every change.
+- Week 11 grading once Monday night's result is in.
+- The traceability check after Thursday's scheduled run.
+- The evaluation slides of the team deck.
+
+---
+
 ## 2026-11-22 18:53 CT (evaluation) - lessons-off what-if result: prediction failed, score stays 8/10
 
 **What was done** (Saadat; branch `saadat/evaluation`)
