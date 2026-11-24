@@ -118,8 +118,10 @@ def run_db(key: str, model: str, round_: str = FIRST_ROUND, rep: int = 1) -> Pat
 
 def move_weeks(conn) -> timedelta:
     """Move the frozen week so its first game is two days away, and every LATER week of the season by the same amount,
-    so they keep their real spacing after it. Moving only the frozen week (the first try, round `after_fix`) put the
-    real next week's Thursday game ahead of it, and both models then read "this week" as Week 12."""
+    so they keep their real spacing after it (moving only the frozen week put the real next week's Thursday game ahead
+    of it). This alone does not bring back the first round's "this week": the models read the week from today's real
+    date, so after 23 Nov they take "this week" to be Week 12 whatever the kickoffs say (R14). Questions that name the
+    week are unaffected."""
     from agents.eval_decisions import shift_kickoffs
 
     shift = shift_kickoffs(conn, SEASON, WEEK)

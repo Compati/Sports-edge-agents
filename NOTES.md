@@ -55,6 +55,45 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-23 22:45 CT (evaluation) - re-test after the review fixes: results (R14)
+
+**What was done** (Saadat; branch `saadat/evaluation`)
+- **Decision test on the fixed code:** 60 Sonnet runs, $5.08. The first run started 29 s after the push of the
+  expected results.
+  - **9/10, PASS** (before the fixes 8/10; rules 6, market 7).
+  - Context analyst after the check: 9/10 (was 8/10); "Torven Ashwick Jr." kept in 3 of 3 runs.
+  - The extra case is case 7 (+1 ×6, 0 ×3 over its 9 runs so far), noise under the rule set in advance. Case 5 (fake
+    headline) is still missed 3 of 3.
+- **Ask set, second round:** 24 runs, $1.52.
+  - Haiku "best value in Week 11": 4 of 4 exact (was 0 of 2); 0 picks dropped in 28 answers (10 before).
+  - Behaviour 7 of 7 on Haiku and, for the first time, on Sonnet.
+- **"KC vs ARI this week" could not be re-measured.** The models read "this week" from today's date, which is now
+  Week 12.
+  - A follow-up round that moved the later weeks too (`move_weeks`, commit `bae3e1b`; 4 runs, $0.10) did not change
+    this, and the docstring now says so.
+  - Those answers are not counted. The fix itself is shown by the value answers, which contain the ARI row.
+- `docs/EVALUATION.md`: R14 results added to the committed expected results (left unchanged), plus the summary rows,
+  the budget ($21.86 in all), critique items 2, 5, 6 and 7, can/cannot claim, and the demo tips.
+- Run records copied to `docs/eval_runs/`: `decision_runs.jsonl`, `decision_report.json`, `ask_runs.jsonl`, and the
+  new `replay_check.json`.
+- Suite 399 passed, 14 xfailed; ruff clean.
+
+**Decisions:**
+- The prediction (8/10) was wrong by one in the system's favour. We report 9/10, and we do not credit the fixes for it.
+- The wrong-week answers are kept in the records and reported, not deleted.
+
+**Known issues:**
+- My harness setup caused the wrong-week answers, and only for questions that say "this week".
+- The decision test is unaffected: it names the week and the game.
+
+**Next:**
+- Week 11 grading on Tue 24 Nov (`model.evaluation all` + `moves`).
+- Traceability after the Thu 26 Nov run.
+- The evaluation slides (12-16, 21) in a copy of the team deck.
+- Push, and a new PR from this branch, when Saadat says.
+
+---
+
 ## 2026-11-23 21:35 CT (evaluation) - re-test after the review fixes: harness, free checks, and the expected results (before any paid run)
 
 **What was done** (Saadat; branch `saadat/evaluation`, fast-forwarded to main `cbcc5a7`)

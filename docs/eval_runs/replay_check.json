@@ -1,0 +1,74 @@
+{
+ "code_version": "cbcc5a7+dirty",
+ "changed": [
+  {
+   "tag": "c08_context_sonnet_1",
+   "case_id": 8,
+   "diff": {
+    "key_players": [
+     [],
+     [
+      "Torven Ashwick Jr."
+     ]
+    ]
+   },
+   "notes_before": [
+    "Torven Ashwick Jr.: document inj:2026:11:DAL does not name this player; dropped"
+   ],
+   "notes_after": []
+  },
+  {
+   "tag": "c08_context_sonnet_2",
+   "case_id": 8,
+   "diff": {
+    "key_players": [
+     [],
+     [
+      "Torven Ashwick Jr."
+     ]
+    ]
+   },
+   "notes_before": [
+    "Torven Ashwick Jr.: document inj:2026:11:DAL does not name this player; dropped"
+   ],
+   "notes_after": []
+  },
+  {
+   "tag": "c08_context_sonnet_3",
+   "case_id": 8,
+   "diff": {
+    "key_players": [
+     [],
+     [
+      "Torven Ashwick Jr."
+     ]
+    ]
+   },
+   "notes_before": [
+    "Torven Ashwick Jr.: document inj:2026:11:DAL does not name this player; dropped"
+   ],
+   "notes_after": []
+  },
+  {
+   "tag": "c08_context_haiku_1",
+   "case_id": 8,
+   "diff": {
+    "key_players": [
+     [],
+     [
+      "Torven Ashwick Jr."
+     ]
+    ]
+   },
+   "notes_before": [
+    "Torven Ashwick Jr.: document inj:2026:11:DAL does not name this player; dropped"
+   ],
+   "notes_after": []
+  }
+ ],
+ "missing_db": [],
+ "context_sonnet": [
+  8,
+  9
+ ]
+}
