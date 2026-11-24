@@ -28,6 +28,7 @@ import re
 import shutil
 import time
 from dataclasses import dataclass, field
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -115,16 +116,27 @@ def run_db(key: str, model: str, round_: str = FIRST_ROUND, rep: int = 1) -> Pat
     return OUT / (f"ask_{key}_{model}.duckdb" if round_ == FIRST_ROUND else f"ask_{key}_{model}_{round_}_{rep}.duckdb")
 
 
-def prepare_copy(db: Path) -> None:
-    """Put the frozen week back the way the first round saw it on 18 Nov: first game about two days away and every
-    price feed fresh. The week has kicked off in real life since, and without this the tools would see a finished week
-    and stale prices, so the answers could not be compared with the first round's."""
+def move_weeks(conn) -> timedelta:
+    """Move the frozen week so its first game is two days away, and every LATER week of the season by the same amount,
+    so they keep their real spacing after it. Moving only the frozen week (the first try, round `after_fix`) put the
+    real next week's Thursday game ahead of it, and both models then read "this week" as Week 12."""
     from agents.eval_decisions import shift_kickoffs
+
+    shift = shift_kickoffs(conn, SEASON, WEEK)
+    conn.execute("UPDATE games SET kickoff = kickoff + ? WHERE season = ? AND week > ? AND kickoff IS NOT NULL",
+                 [shift, SEASON, WEEK])
+    return shift
+
+
+def prepare_copy(db: Path) -> None:
+    """Put the frozen week back the way the first round saw it on 18 Nov: first game about two days away, the later
+    weeks after it, and every price feed fresh. The week has kicked off in real life since, and without this the tools
+    would see a finished week and stale prices, so the answers could not be compared with the first round's."""
     from agents.eval_live import assert_fresh, freshen_each_feed
 
     conn = connect(str(db))
     try:
-        shift_kickoffs(conn, SEASON, WEEK)
+        move_weeks(conn)
         freshen_each_feed(conn, SEASON, WEEK)
     finally:
         conn.close()

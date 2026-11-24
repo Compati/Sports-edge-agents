@@ -67,3 +67,26 @@ def test_the_round_summary_counts_value_one_game_and_behaviour_answers_per_round
     assert s[("first", "haiku")]["value"] == [0, 1] and s[("first", "haiku")]["dropped"] == 1
     assert s[("after_fix", "haiku")]["value"] == [1, 1] and s[("after_fix", "haiku")]["behaviour"] == [1, 1]
     assert s[("after_fix", "haiku")]["code"] == ["abc1234"] and s[("first", "haiku")]["code"] == ["before R14"]
+
+
+def test_moving_the_frozen_week_moves_the_later_weeks_too_so_next_week_still_comes_after_it():
+    """The first try moved only Week 11, so the real Week 12's Thursday game came first and "this week" meant Week 12."""
+    from datetime import datetime, timedelta
+
+    import duckdb
+
+    from agents.eval_decisions import utc_now
+    from data.db import init_schema
+
+    conn = duckdb.connect(":memory:")
+    init_schema(conn)
+    past = datetime(2026, 11, 20, 1, 15)
+    for gid, week, kickoff in (("2026_11_AAA_BBB", 11, past), ("2026_11_CCC_DDD", 11, past + timedelta(days=3)),
+                               ("2026_12_EEE_FFF", 12, past + timedelta(days=6)), ("2026_10_GGG_HHH", 10, past - timedelta(days=7))):
+        conn.execute("INSERT INTO games (game_id, season, week, kickoff, home_team, away_team) VALUES (?, 2026, ?, ?,"
+                     " 'H', 'A')", [gid, week, kickoff])
+    ea.move_weeks(conn)
+    k = dict(conn.execute("SELECT game_id, kickoff FROM games").fetchall())
+    assert abs(k["2026_11_AAA_BBB"] - (utc_now() + timedelta(days=2))) < timedelta(minutes=1)
+    assert k["2026_12_EEE_FFF"] - k["2026_11_AAA_BBB"] == timedelta(days=6)  # real spacing kept
+    assert k["2026_10_GGG_HHH"] == past - timedelta(days=7)  # earlier weeks untouched
