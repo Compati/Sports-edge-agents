@@ -25,7 +25,6 @@ def test_a_lesson_that_points_the_other_way_does_not_back_a_move():
     assert not ep.probe_lesson_wrong_direction().gap
 
 
-@GAP
 def test_a_name_ending_in_a_full_stop_is_found_in_the_document():
     """P-8: `\\b` after "Jr." never matches, so every Jr./Sr. player is dropped (the 19 Nov IND@HOU pick)."""
     assert not ep.probe_name_suffix().gap

@@ -17,13 +17,14 @@ from contracts.agents import OrchestratorAnswer
 from contracts.odds import expected_value
 from contracts.pick import Pick
 from contracts.tiers import FLOOR, RANK, Tier, tier_for
+from contracts.types import Side
 from data.db import connect, init_schema
 
 
 class DraftPick(BaseModel):
     game_id: str
     market: str
-    side: str
+    side: Side  # typed so the model must answer home/away; free text ("NO (away)") dropped every pick
     line: float | None = None
     price_american: int
     estimate_p: float  # the system's probability for the picked side (scan_slate `estimate_p`)

@@ -43,3 +43,17 @@ def test_fabricated_and_sub_threshold_picks_dropped(tmp_path):
     low = _draft(estimate_p=0.41, fair_p=0.40)  # EV below threshold (and untraceable)
     picks, rejected = build_picks(low, run_id, db)
     assert picks == [] and rejected
+
+
+def test_a_draft_pick_side_must_be_home_or_away_not_free_text():
+    """Haiku wrote "NO (away)"; as a free string it passed the schema and then every pick was dropped."""
+    import pytest
+    from pydantic import ValidationError
+
+    from agents.picks import DraftPick
+
+    base = dict(game_id="2026_11_NO_CHI", market="moneyline", price_american=-150, estimate_p=0.6, fair_p=0.58,
+                tier="lean", reasoning="x")
+    assert DraftPick(side="away", **base).side == "away"
+    with pytest.raises(ValidationError):
+        DraftPick(side="NO (away)", **base)

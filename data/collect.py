@@ -1,11 +1,12 @@
 """Append-only data that cannot be rebuilt, kept as small CSV files in the repo.
 
-Most of the database can be rebuilt from nflverse at any time. Five tables cannot:
+Most of the database can be rebuilt from nflverse at any time. Some tables cannot:
   - news stories (RSS only shows the latest items), and
   - pre-kickoff slate snapshots (the market and model view at the time), and
   - live multi-book odds quotes from The Odds API (past prices are not available on the free tier), and
   - Kalshi and Polymarket prices (only the current price is public; history needs their trade feeds), and
-  - the weekly game picks (agents.predictor); their grades and the lessons are rebuilt from them.
+  - the weekly game picks (agents.predictor); their grades and the lessons are rebuilt from them, and
+  - the decision log behind those picks (agent_runs, tool_calls), so every pick stays traceable to its tool calls.
 A scheduled GitHub Actions run (.github/workflows/refresh.yml) rebuilds the rest, collects both, and
 commits them to `collected/`. Locally you only ever import:
 
@@ -68,6 +69,19 @@ ANALYSIS_COLUMNS = {
     "skeptic_candidate": "BOOLEAN", "candidate_reasons": "VARCHAR", "skeptic_consulted": "BOOLEAN",
     "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN", "move_backing": "VARCHAR",
 }
+# The decision log behind the weekly picks. The scheduled run builds a fresh database every time, so without these
+# two files no stored pick could be traced to the tool calls that produced it.
+RUN_COLUMNS = {
+    "run_id": "VARCHAR", "started_at": "TIMESTAMP", "finished_at": "TIMESTAMP", "question": "VARCHAR",
+    "plan": "VARCHAR", "model_version": "VARCHAR", "prompt_version": "VARCHAR", "code_version": "VARCHAR",
+    "demo_mode": "BOOLEAN", "status": "VARCHAR", "final_answer": "VARCHAR", "input_tokens": "INTEGER",
+    "output_tokens": "INTEGER", "total_cost_usd": "DOUBLE", "model_usage": "VARCHAR", "is_synthetic": "BOOLEAN",
+}
+TOOL_CALL_COLUMNS = {
+    "call_id": "VARCHAR", "run_id": "VARCHAR", "agent": "VARCHAR", "tool": "VARCHAR", "args": "VARCHAR",
+    "result": "VARCHAR", "result_source": "VARCHAR", "latency_ms": "INTEGER", "error": "VARCHAR",
+    "called_at": "TIMESTAMP",
+}
 FILES = {
     "news.csv": ("rag_docs", "kind = 'news'", ["doc_id"], NEWS_COLUMNS),
     "odds_api.csv": ("odds", "source = 'odds_api'", ["odds_id"], ODDS_COLUMNS),
@@ -75,6 +89,10 @@ FILES = {
     "game_analysis.csv": ("game_analysis", "TRUE", ["analysis_id"], ANALYSIS_COLUMNS),
     "exchange_quotes.csv": ("exchange_quotes", "TRUE", ["quote_id"], EXCHANGE_COLUMNS),
     "slate_snapshots.csv": ("slate_snapshots", "TRUE", ["snapshot_at", "game_id", "side"], SNAPSHOT_COLUMNS),
+    "agent_runs.csv": ("agent_runs", "NOT demo_mode", ["run_id"], RUN_COLUMNS),
+    # tool_calls has no is_synthetic column: it follows its run.
+    "tool_calls.csv": ("tool_calls", "run_id IN (SELECT run_id FROM agent_runs WHERE NOT is_synthetic AND NOT demo_mode)",
+                       ["call_id"], TOOL_CALL_COLUMNS),
 }
 
 
@@ -84,8 +102,8 @@ def export_all(conn: duckdb.DuckDBPyConnection, directory: Path = COLLECTED_DIR)
     counts = {}
     for name, (table, where, keys, columns) in FILES.items():
         cols = ", ".join(columns)
-        query = (f"SELECT {cols} FROM {table} WHERE {where} AND NOT is_synthetic "
-                 f"ORDER BY {', '.join(keys)}")
+        synthetic = " AND NOT is_synthetic" if "is_synthetic" in columns else ""
+        query = f"SELECT {cols} FROM {table} WHERE {where}{synthetic} ORDER BY {', '.join(keys)}"
         counts[name] = conn.execute(f"SELECT count(*) FROM ({query})").fetchone()[0]
         path = (directory / name).as_posix()
         conn.execute(f"COPY ({query}) TO '{path}' (HEADER, DELIMITER ',', QUOTE '\"')")

@@ -77,6 +77,9 @@ def skeptic_tools(calls: dict[str, dict]) -> set[str]:
     return {c["tool"].rsplit("__", 1)[-1] for c in calls.values() if not c["error"] and c.get("agent") == "skeptic"}
 
 
+NAME_SUFFIXES = frozenset({"jr", "sr", "ii", "iii", "iv", "v"})
+
+
 def _mentions(body: str, name: str) -> bool:
     """The document names the player: the full name, or a surname of three letters or more, as whole words."""
     text, parts = body.lower(), [p for p in re.split(r"\s+", name.lower().strip()) if p]
@@ -84,9 +87,13 @@ def _mentions(body: str, name: str) -> bool:
         return False
 
     def word(s: str) -> bool:
-        return re.search(rf"\b{re.escape(s)}\b", text) is not None
+        # (?<!\w)/(?!\w), not \b: a name may end in a full stop ("Jr."), and \b never matches after one.
+        return re.search(rf"(?<!\w){re.escape(s)}(?!\w)", text) is not None
 
-    return word(" ".join(parts)) or (len(parts[-1]) >= 3 and word(parts[-1]))
+    # "Odell Beckham Jr." appears as "Beckham Jr." or "Beckham": try the name without its suffix too.
+    core = parts[:-1] if len(parts) > 1 and parts[-1].rstrip(".") in NAME_SUFFIXES else parts
+    surname = core[-1]
+    return word(" ".join(parts)) or word(" ".join(core)) or (len(surname) >= 3 and word(surname))
 
 
 def check_verdict(v: ContextVerdict, calls: dict[str, dict]) -> dict[str, Any]:

@@ -8,7 +8,6 @@ evaluation plan was capped from its second run on; the drills never showed it be
 from datetime import UTC, datetime, timedelta
 
 import duckdb
-import pytest
 
 from data.db import init_schema
 
@@ -39,8 +38,6 @@ def test_the_live_evaluation_freshens_prices_to_utc_now():
     assert abs(_age(conn)) < timedelta(minutes=5)
 
 
-@pytest.mark.xfail(strict=True, reason="failure_drills.freshen_prices shifts to DuckDB's local now(), not UTC: on a "
-                                       "machine in America/Chicago the prices end up 6 hours old (the stale limit)")
 def test_the_drills_freshen_prices_to_utc_now():
     from agents.failure_drills import freshen_prices
 

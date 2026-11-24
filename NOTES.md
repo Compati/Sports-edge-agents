@@ -5,7 +5,26 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## RESUME HERE (updated 2026-11-17 night; last pushed commit `5394888`; failure-drill work after it, uncommitted; 288 tests pass)
+## RESUME HERE (updated 2026-11-23; origin/main at `34116e3` + the uncommitted fixes below; 390 tests pass, 14 strict xfails)
+
+**State.** Demo Mon 30 Nov, code freeze Wed 25 Nov. Week 11 is fully picked (Thu IND@HOU on the new restructure, Sun's 12 games; Sunday's slate was a manual run). Teammate's evaluation PR #6 is MERGED
+(`docs/EVALUATION.md`, `model/evaluation.py`, decision test in `docs/eval_decisions/`: agents 8/10 vs plain rules 6 and market 7). I reproduced its audit, its suite (385 pass) and the name-check bug before merging.
+
+**Fixed after the PR review (uncommitted, tests pass, container rebuilt):**
+- `agents/analysis._mentions`: names ending in "Jr."/"Sr."/"III" were never found (`` after a full stop). Now lookarounds plus a suffix-stripped match. It had dropped real players from verdicts.
+- `agents/picks.DraftPick.side` typed as `Side` (Haiku's "NO (away)" dropped every "Ask the agents" pick; test added).
+- `agents/failure_drills.freshen_prices` shifts to UTC now (was the machine's zone, so 6 h stale in Chicago).
+- `data/collect.py` now exports/imports `agent_runs.csv` + `tool_calls.csv` (~0.9 MB for 29 runs): CI rebuilt its DB each run and threw the decision log away, so no pick was traceable. Round trip verified on real data;
+  picks made BEFORE this change stay untraceable (their runs were never saved). **Check after the next scheduled run that `python -m model.evaluation audit` shows the new picks as traceable.**
+- News feeds retry 3x and log what a failed feed returned (ESPN's RSS failed to parse in CI in 4 of 5 runs, fine locally; cause unknown until a failure logs its response).
+
+**Known and NOT fixed (decided to document, not change before the freeze):** lesson loop writes false lessons (MIN_N=8, 0.12 gap: 47% false-lesson rate for a calibrated agent); a fake "QB out" headline beats a newer official report; injection regex catches 10 of 30
+reworded attacks (the model itself ignored them); 10 of 13 claim-check probes get through. Proposed fixes are in `docs/EVALUATION.md` (R5, R8, R13).
+
+**Top next steps:** watch the Sunday 29 Nov run (last full one before the demo); the ablation (code baseline vs full agent vs no skeptic); re-record the demo replay (still the old five-specialist run) and a backup screen recording;
+decide the flip path (I-3); README cost section; wake the hosted URL an hour before presenting.
+
+**Earlier state (2026-11-17, now committed as `28f50e7`):** the sections below are from that update.
 
 **State.** Demo Mon 30 Nov, code freeze Wed 25 Nov. Sunday and Thursday picks run on GitHub Actions (10 crons; GitHub starts them hours late, the skip-if-picked rule covers that).
 Built this session: data-freshness tool and stale-price cap, public hosting (gated, `docs/HOSTING.md`), run download button, and the **agent restructure**: three agents (orchestrator as judge,

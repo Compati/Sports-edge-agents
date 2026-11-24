@@ -83,7 +83,7 @@ def freshen_prices(conn, season: int, week: int) -> str | None:
         f"UNION ALL SELECT captured_at FROM exchange_quotes WHERE game_id IN ({marks}))", ids + ids).fetchone()[0]
     if newest is None:
         return None
-    shift = "(CAST(now() AS TIMESTAMP) - CAST(? AS TIMESTAMP))"
+    shift = "(timezone('UTC', now()) - CAST(? AS TIMESTAMP))"  # UTC wall clock, whatever the machine's zone
     conn.execute(f"UPDATE odds SET captured_at = captured_at + {shift} WHERE source <> 'nflverse' AND game_id IN ({marks})",
                  [newest, *ids])
     conn.execute(f"UPDATE exchange_quotes SET captured_at = captured_at + {shift} WHERE game_id IN ({marks})", [newest, *ids])

@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 
 import pandas as pd
@@ -43,10 +44,10 @@ def test_round_trip_keeps_text_nulls_and_skips_synthetic(tmp_path):
     _snapshot(src, datetime(2024, 10, 3, 12, 0))
     _snapshot(src, datetime(2024, 10, 3, 12, 0), synthetic=True, side="away")
     counts = export_all(src, tmp_path)
-    assert counts == {"news.csv": 2, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 1}  # synthetic rows are not exported
+    assert counts == {"news.csv": 2, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 1, "agent_runs.csv": 0, "tool_calls.csv": 0}  # synthetic rows are not exported
 
     dst = _db()
-    assert import_all(dst, tmp_path) == {"news.csv": 2, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 1}
+    assert import_all(dst, tmp_path) == {"news.csv": 2, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 1, "agent_runs.csv": 0, "tool_calls.csv": 0}
     got = dst.execute("SELECT doc_id, team, game_id, published_at, title, body FROM rag_docs"
                       " ORDER BY doc_id").fetchall()
     assert got[0] == ("news:a:KC", "KC", "2024_05_KC_LV", datetime(2024, 10, 4, 15, 0),
@@ -66,7 +67,7 @@ def test_import_is_idempotent_and_never_duplicates(tmp_path):
     assert sum(import_all(dst, tmp_path).values()) == 3
     assert sum(import_all(dst, tmp_path).values()) == 0
     _snapshot(dst, datetime(2024, 10, 4, 12, 0))  # a later local snapshot; file still has the old one
-    assert import_all(dst, tmp_path) == {"news.csv": 0, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 0}
+    assert import_all(dst, tmp_path) == {"news.csv": 0, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 0, "agent_runs.csv": 0, "tool_calls.csv": 0}
     assert dst.execute("SELECT count(*) FROM slate_snapshots").fetchone()[0] == 2
 
 
@@ -84,4 +85,26 @@ def test_export_is_deterministic_and_grows_by_appending(tmp_path):
 
 
 def test_import_without_files_is_a_noop(tmp_path):
-    assert import_all(_db(), tmp_path / "missing") == {"news.csv": 0, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 0}
+    assert import_all(_db(), tmp_path / "missing") == {"news.csv": 0, "odds_api.csv": 0, "game_predictions.csv": 0, "game_analysis.csv": 0, "exchange_quotes.csv": 0, "slate_snapshots.csv": 0, "agent_runs.csv": 0, "tool_calls.csv": 0}
+
+
+def test_the_decision_log_round_trips_so_a_pick_can_be_traced_after_a_fresh_ci_build(tmp_path):
+    src = _db()
+    for run, demo in (("run-real", False), ("run-demo", True)):
+        src.execute("INSERT INTO agent_runs (run_id, started_at, question, status, demo_mode, plan, model_usage) "
+                    "VALUES (?, '2026-11-19 23:25:00', 'weekly picks', 'ok', ?, ?, ?)",
+                    [run, demo, '{"steps": ["a"]}', '{"claude-sonnet-5-5": {"inputTokens": 5}}'])
+        src.execute("INSERT INTO tool_calls (call_id, run_id, agent, tool, args, result, result_source, called_at) "
+                    "VALUES (?, ?, 'orchestrator', 'mcp__model__predict_slate', ?, ?, 'live', '2026-11-19 23:26:00')",
+                    [f"call-{run}", run, '{"game_id": "g"}', json.dumps({"rows": [{"note": 'line one\nline "two"'}]})])
+    counts = export_all(src, tmp_path)
+    assert counts["agent_runs.csv"] == 1 and counts["tool_calls.csv"] == 1  # the demo run and its calls stay out
+
+    dst = _db()
+    assert import_all(dst, tmp_path)["tool_calls.csv"] == 1
+    assert import_all(dst, tmp_path)["tool_calls.csv"] == 0  # idempotent
+    run = dst.execute("SELECT run_id, status, plan, model_usage FROM agent_runs").fetchall()
+    assert run == [("run-real", "ok", '{"steps": ["a"]}', '{"claude-sonnet-5-5": {"inputTokens": 5}}')]
+    call = dst.execute("SELECT call_id, tool, args, result FROM tool_calls").fetchone()
+    assert call[0] == "call-run-real" and call[1] == "mcp__model__predict_slate"
+    assert "line one" in call[3] and "two" in call[3]
