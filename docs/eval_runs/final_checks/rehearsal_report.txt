@@ -1,0 +1,33 @@
+DRESS REHEARSAL: the weekly picker on the real upcoming slate (3 runs)
+
+  fresh #1  season 2026 week 12  status ok  114.6 s  $0.64  code 6bdba8f  odds stale False (0.0 h)
+    picks 16/16 (16 by the agent); moves 4 {'verdict+objection': 1, 'verdict': 2, 'objection': 1}; highest confidence 8 (stale cap 3); says prices are stale True
+    calls by agent {'context_analyst': 16, 'orchestrator': 11, 'skeptic': 12}; tool errors 0
+    problems: none
+    export and import: 39/39 log rows identical; untraceable picks 0/16
+    note: Most games had no official injury report, only news items, so the context verdicts rest on news.
+    note: I did not verify the skeptic's cited documents myself.
+    note: 2 grounded skeptic objection(s) were accepted
+
+  fresh #2  season 2026 week 12  status ok  124.9 s  $0.60  code 6bdba8f  odds stale False (0.0 h)
+    picks 16/16 (16 by the agent); moves 4 {'verdict+objection': 1, 'verdict': 2, 'objection': 1}; highest confidence 8 (stale cap 3); says prices are stale True
+    calls by agent {'orchestrator': 11, 'context_analyst': 16, 'skeptic': 13}; tool errors 0
+    problems: none
+    export and import: 40/40 log rows identical; untraceable picks 0/16
+    note: Context evidence was mostly news with few formal injury reports
+    note: Only 3 to 5 books per game
+    note: 2 grounded skeptic objection(s) were accepted
+
+  stale #1  season 2026 week 12  status ok  110.4 s  $0.55  code 6bdba8f  odds stale True (58.2 h)
+    picks 16/16 (16 by the agent); moves 3 {'verdict+objection': 1, 'verdict': 2}; highest confidence 3 (stale cap 3); says prices are stale True
+    calls by agent {'orchestrator': 11, 'context_analyst': 16, 'skeptic': 5}; tool errors 0
+    problems: none
+    export and import: 32/32 log rows identical; untraceable picks 0/16
+    note: Sportsbook prices are stale (58.2 h old); all confidence caps are 3.
+    note: Most games had no injury report returned, so context verdicts rest on news items only.
+    note: The skeptic's NE_LAC line-move claims were not independently verified. The Dobbins docs conflict on whether he is on DEN or LV.
+    note: 2 grounded skeptic objection(s) were accepted
+
+  the two fresh runs differ on 0 of 16 games: 
+
+  total $1.80

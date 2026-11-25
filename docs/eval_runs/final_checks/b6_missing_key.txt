@@ -1,0 +1,9 @@
+scratch database: var/drill_missing_key.duckdb (the real database is untouched)
+
+=== missing_key: what the system did
+  exit code: 1 (after 10s)
+  stdout tail: ['season 2026 week 12 (all slate): picking 16 games']
+  stderr tail: ["PICKER FAILED: Claude Code returned an error result: Not logged in · Please run /login (exit code: 1) (the API key is missing or invalid: set ANTHROPIC_API_KEY in .env, or in the host's secrets)"]
+  plain-language hint shown: True
+  agent_runs latest: [('error', 'Not logged in · Please run /login')]
+  predictions stored for the week: 0

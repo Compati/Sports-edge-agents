@@ -197,6 +197,7 @@ nightly scheduler beyond item 1.
 - [~] C Weekly feedback report built (`model.slate_report`, by tier; Weekly report tab in the app), waiting for 50 graded games: calibration, log loss vs market, gap-bucket outcomes, CLV (needs open lines) and ROI of any picks, by model version
 - [x] C Independent evaluation (2026-11-19, `docs/EVALUATION.md`): outcomes vs a like-for-like baseline, lesson-loop audit, value-tier replay, claim-check probes, live consistency/ablation/attack runs, Ask path, groundedness
 - [x] C Answer-keyed decision test (2026-11-22, `docs/EVALUATION.md` R13): 10 cases and answers by Codex, locked before any run; 8/10 vs rules 6 (pass); per-agent rule baselines, break-it, judge checks
+- [x] C Re-test after the review fixes (2026-11-24, R14) and the final run before the lock (2026-11-25, R15): held-out set 10/10 vs rules 3, one prompt 9; control audit 55/55 rules protected; Week 12 rehearsal; Week 11 graded
 - [~] C Write-up with honest results (Week 9 done: docs/week-09-results.md; add a section per week): no edge over the closing line, the gap analysis, and the market-anchored design (`NOTES.md` has the material)
 - [ ] ? Slides and rehearsal on the golden past slate
 - [ ] D Demo-day logistics (laptop, offline check, backup video)

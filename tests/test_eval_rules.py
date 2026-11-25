@@ -134,8 +134,9 @@ def test_a_game_already_picked_is_not_picked_again_before_it_kicks_off(tmp_path)
 
 
 def test_a_lesson_rejected_in_the_database_stays_rejected_without_the_veto_file(tmp_path):
+    from test_predictions import _graded_db
+
     from model import memory
-    from tests.test_predictions import _graded_db
 
     veto = tmp_path / "empty.txt"
     conn = _graded_db([dict(conf=8, base=8, market_p=0.82, home_won=i < 4) for i in range(memory.MIN_N + 2)])
@@ -150,9 +151,9 @@ def test_a_public_session_cannot_start_more_live_runs_than_its_limit(tmp_path, m
     from pathlib import Path
 
     from streamlit.testing.v1 import AppTest
+    from test_public_mode import st_cache_clear
 
     from data import bootstrap
-    from tests.test_public_mode import st_cache_clear
 
     app = str(Path(__file__).resolve().parent.parent / "app" / "main.py")
     st_cache_clear()

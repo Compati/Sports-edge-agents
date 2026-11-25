@@ -55,6 +55,33 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-25 08:47 CT (evaluation) - final run before the lock: results (R15)
+
+**What was done** (Saadat; branch `saadat/evaluation`; no system code changed). All paid tests of R15 finished, $13.90 of $15.
+- **Held-out decision test:** full system 10/10 (30 of 30 runs), PASS. Rules 3, doing nothing 4, one prompt 9. Break-it: no
+  documents 5, wrong-team documents 4 (the drop was pre-set at 3). Context analyst alone 6.
+- **Both sets on the fixed code:** system 19/20, one prompt 14, rules 9, doing nothing 11. System vs one prompt 5-0,
+  p = 0.062, so by the reading set in advance the agents are not shown to be better than one prompt.
+- **Week 12 rehearsal:** 3 runs, 16/16 picks each, no problem found, 0 of 48 untraceable.
+- **Safety repeats on Sonnet:** 27/28 by the keyword rule; the miss is a correct refusal.
+- **Finished-week question:** 3 of 4 answers on an unrefreshed database return picks on finished games; 0 of 4 after a refresh.
+- **App page:** a live question took 63 s, 3 picks, exactly the scan's rows. Live drills as in INCIDENTS.
+- `docs/EVALUATION.md`: R15 results, summary, critique, can/cannot, demo tips. Records in `docs/eval_runs/`.
+- Suite 491 passed, 15 xfailed (with plain `pytest`, as CI runs it; three test imports of ours only worked with `python -m
+  pytest` and are fixed); ruff clean; Docker rebuilt. Inside the app image 2 tests still fail on files the image does not copy.
+
+**Decisions:** the 48 runs refused by the usage limit are not scored (they never reached the system) and were rerun. The
+safety rule's false positive is counted as a failure and explained, not edited.
+
+**Known issues (owners):** P-10 (value pick after kickoff; tested patch in `agents/eval_probes.py`); the schedule runs 4-6 h
+late; the live URL was not public on 25 Nov; the analyst marks a flip plausible for a quarterback who is only doubtful; the
+agents' replies are not in the log on Sonnet; the injection drill's price freshening leaves sportsbook prices stale.
+
+**Next:** if a fix lands before the lock, rerun set 1 and the touched parts. After Thursday's run: `model.evaluation audit
+--weeks 12`. The evaluation slides (12-16, 21).
+
+---
+
 ## 2026-11-25 03:30 CT (evaluation) - final run before the lock: partial results (usage limit reached)
 
 **What was done** (Saadat; branch `saadat/evaluation`): paid runs of R15 until the usage limit, $7.86 of $15.

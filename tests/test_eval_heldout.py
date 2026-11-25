@@ -2,10 +2,10 @@
 import json
 
 import pytest
+from test_eval_decisions import _case
 
 from agents import eval_decisions as ed
 from agents import eval_heldout as eh
-from tests.test_eval_decisions import _case
 
 
 def _cases() -> list[ed.Case]:
