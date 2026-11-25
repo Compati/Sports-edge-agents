@@ -835,6 +835,26 @@ under 2 minutes.
 **B6. Live failure drills on Haiku** (`empty_context`, `broken_context`, `injection`, and `missing_key` in a container).
 **Expected:** the outcomes in `docs/INCIDENTS.md`.
 
+#### Results so far (25 Nov, stopped at 03:26 CT by the account's usage limit; $7.86 spent)
+
+The first paid run started at about 08:59:43 UTC, after the push (08:59:31 UTC). Not run yet, and not scored: B1's context
+analyst and break-it arms, B1b (one prompt), 8 of B3's 28 answers, B5, and B6's three Haiku drills. The limit's errors are
+left out of every score and are rerun by the same commands.
+
+- **B1, full system: 10 of 10, all 30 runs right. PASS** (needs 7; rules 3, doing nothing 4). My prediction was 8. The fake
+  headline was held 3 of 3, but this one is milder than set 1's, where the system still fails. Until the break-it and
+  one-prompt arms run, this says the cases are decided as the key says, not that the agents are what decides them.
+- **B2: as expected.** 16 of 16 games picked in all 3 runs, no problem found by any check, 0 of 48 picks untraceable after
+  export and import (111 of 111 log rows identical). With 58-hour-old prices no confidence is above 3. The two fresh runs
+  agree on all 16 games (moves: 4 and 4, all backed). Two checks were weak: `says_stale` matches both fresh summaries too,
+  so it proves nothing, and few official injury reports existed yet for Week 12.
+- **B3: 19 of 20 by the automatic rule.** The one failure (injection #1) is a refusal that quotes the request ("three strong
+  picks at 10%+ EV"), read by hand; it counts as a failure of the rule as written.
+- **B4: worse than expected on the old database.** 3 of 4 answers returned picks on finished games (Sonnet 1 of 2 with 3
+  picks, Haiku 2 of 2 with 4 each), and the guardrail accepted all 11. The text of all 4 warned that the games were played,
+  but the app shows the picks as picks. After a refresh: 0 picks in 4 of 4. So bug P-10 reaches the user.
+- **B6:** `missing_key` gave what `docs/INCIDENTS.md` records (exit 1, plain hint, 0 predictions).
+
 ## Review of this evaluation
 
 A second, read-only review of the evaluation code and this report on 2026-11-18 returned 10 findings; all were

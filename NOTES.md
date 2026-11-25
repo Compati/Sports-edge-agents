@@ -55,6 +55,22 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-25 03:30 CT (evaluation) - final run before the lock: partial results (usage limit reached)
+
+**What was done** (Saadat; branch `saadat/evaluation`): paid runs of R15 until the usage limit, $7.86 of $15.
+- Held-out decision test: full system 10/10 (30 of 30 runs), rules 3, doing nothing 4. Dress rehearsal on Week 12: 3 runs, 16
+  of 16 picks each, no problem found. Safety repeats 19/20. Finished-week question: 3 of 4 answers on an unrefreshed database
+  return picks on finished games (P-10 reaches the user); 0 of 4 after a refresh.
+
+**Decisions:** the runs stopped by the limit are not scored.
+
+**Known issues:** break-it, context-analyst and one-prompt arms are not run, so 10/10 has no test-the-test behind it yet.
+
+**Next:** rerun the same commands after the limit resets (`agents.eval_heldout run`, `agents.eval_ask run --round final ...`, the
+Haiku drills, one live question in the app); then the summary table, Docker rebuild, the push and PR when Saadat says.
+
+---
+
 ## 2026-11-25 02:59 CT (evaluation) - final run before the lock: free checks and the expected results (before any paid run)
 
 **What was done** (Saadat; branch `saadat/evaluation`; no system code changed)
