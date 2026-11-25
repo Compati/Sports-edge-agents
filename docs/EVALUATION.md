@@ -50,6 +50,9 @@ checks and learning loop sound, and what can an attacker or bad data do to it?"*
 | M11 | Semantic groundedness of injury claims: rule judge, Claude judge, adjudication; the judges checked on planted claims, a shuffled rerun, a Codex judge and a blind sheet for a person | `python -m agents.eval_grounding` (`validate`, `shuffle`, `agreement`, `--judge codex`) | `tests/test_eval_grounding.py` |
 | M12 | Answer-keyed decision test: 10 planted cases with answers written by Codex and locked before any run; rule and market baselines; each agent scored alone; two break-it runs | `python -m agents.eval_decisions report` | `tests/test_eval_decisions.py` |
 | M13 | Re-test after a change (E14): the claim check replayed on logged runs, the decision test and the Q&A set rerun on the new code, every graded move with its backing | `python -m agents.eval_decisions replay-check` / `run --retest`; `python -m agents.eval_ask run --round after_fix`; `python -m model.evaluation moves` | `tests/test_eval_decisions.py`, `tests/test_eval_ask.py`, `tests/test_evaluation.py` |
+| M14 | Control audit: every rule the project states, the line that enforces it, and whether a test notices when that line is broken | `python -m agents.eval_controls run` / `report` | `tests/test_eval_controls.py`, `tests/test_eval_rules.py` |
+| M15 | Held-out decision test (10 new cases) and a one-prompt baseline on both sets | `python -m agents.eval_heldout run` / `report` / `combined` | `tests/test_eval_heldout.py` |
+| M16 | Dress rehearsal of the weekly picker on the real upcoming slate, every stored pick checked against its own log | `python -m agents.eval_rehearsal run` / `report` | `tests/test_eval_rehearsal.py` |
 
 Known gaps are encoded as **strict xfail** tests that assert the safe behaviour: the suite stays green, and each test
 fails (XPASS) the day its gap is fixed, as a reminder to make it a normal test. Full suite on 24 Nov (after the
@@ -678,6 +681,159 @@ and they came out as written):
   - the fake headline still beats a newer report (case 5, 3 of 3);
   - the lesson loop, the probes (9 of 13) and the injection regex are as before;
   - the decision test's margin is still about one case (case 7 is a coin flip).
+
+### R15. Final run before the code lock (25 Nov): free checks, then expected results written before the paid runs
+
+The code locks on 25 Nov. Nothing landed on main after `cbcc5a7`, and `git diff cbcc5a7..` over `agents/`, `app/`,
+`contracts/`, `data/`, `mcp_servers/`, `model/`, `rag/` and `demo/` shows only the evaluation's own files, so **the
+system under test is the one to be locked**. This round asks three things: is the build sound, are there serious bugs
+left, and does the result hold on cases the system has never seen. The paid part below was written, committed and pushed
+before its first run, as for R13 and R14.
+
+#### Free checks (no model calls; results as they came out)
+
+**A1. Fresh install.** A clean clone of `daf0ea1`, a new Python 3.12 environment and `pip install -e ".[dev]"`: the suite
+passes 3 times in a row and once with the test files in reverse order (399 passed, 14 xfailed each time), and ruff is
+clean. On Linux (the app image, real clock) the suite with this round's new tests passes too (458 passed, 15 xfailed).
+One limit: run from inside the app image itself, 3 tests fail because the image does not copy `docs/`,
+`.github/workflows/` and `requirements.txt`. One was ours and now skips there; the other two are for their owner.
+
+**A2. The clock.** The suite was rerun on Linux with the clock set to demo night 6:00 PM CT, demo night 7:30 PM CT (Chicago
+time), 2 Dec and Sunday 29 Nov 12:30 PM CT: 458 passed, 15 xfailed on all four, as on the
+real clock.
+What the app would see on demo night was simulated by moving Week 12 back on a scratch copy:
+
+| When (Mon 30 Nov unless said) | Database refreshed | Not refreshed |
+| --- | --- | --- |
+| 6:00 PM CT | 1 game left (CAR@TB), no value pick | 16 games offered, **15 already kicked off, all 3 value rows on started games** |
+| 7:30 PM CT | no game left in Week 12 | 16 games offered, all kicked off, 3 value rows, and the prices are reported **not stale** |
+| Sunday 29 Nov, 1:00 PM CT | 5 games left | 16 offered, 11 already kicked off, all 3 value rows on started games |
+
+So on demo night "the best value this week" can only be empty or wrong. Use Week 13 by number, after a refresh on Monday
+(no scheduled run refreshes on a Monday).
+
+**A3. New bug: a value pick on a game that has already kicked off (P-10).** `scan_slate` keeps every game not marked
+final, and neither the pick builder nor the guardrail looks at the kickoff. On the local database as it stood (last
+refreshed 22 Nov), "best value in Week 11" offers 24 rows on finished games, 4 of them "strong", and `get_data_freshness`
+says the prices are not stale, because it measures upcoming games only. The probe runs the real scan, pick builder and
+guardrail and the pick is accepted (strict xfail, with a control showing the same game two days before kickoff is a
+normal pick). **The proposed fix was tested in a throwaway copy**: 5 lines in `scan_slate`; the probe turns safe, the
+unrefreshed Week 11 gives "No unplayed games", Week 12 is unchanged, and only 2 existing tests need their clock pinned
+(`tests/test_odds_api.py`). The patch is in the probe's docstring. Not applied: it is the owner's file.
+
+**A4. Control audit** (Class 11, "described vs established"; `python -m agents.eval_controls`). 64 rules the project
+states about itself: 55 are enforced by a line of code, 9 are only described. Each enforcing line was broken, one at a
+time, in a copy of the repository and the whole suite was run. **45 of 55 breaks were noticed (82%;
+threshold 80%, set before the run): 44 by the team's tests, 1 only by the evaluation's.** The 10 that no test noticed:
+
+- safety: no tool that places a bet is ever offered (the one the course names); no shell or file tools for the interactive
+  agents, nor for the weekly picker; every tool call is logged; the public site's live-run limit;
+- checks: only a HIGH objection can justify a flip; documents from a failed call back nothing; a failed call cannot be a
+  pick's trace; nothing is picked twice; a lesson rejected in the database stays rejected.
+
+All 10 rules hold today; nothing protected them. `tests/test_eval_rules.py` (new, 11 tests) now does: with it, the same 10
+breaks were run again: **all 10 are now noticed, so 55 of 55**. (Each new test was
+written for its break, so this says the rules are now protected, not that the suite would catch any other break.)
+
+The 9 rules that are described but not enforced: a value pick is for an upcoming game (A3); "any number" traces (only a
+pick's price and probabilities are checked; summary and reasoning text are free); the orchestrator copies the analyst's
+verdict, and every skeptic objection, exactly (A11); the summary says when prices are stale; every active lesson is followed
+in its own direction (P-9); staking text is capped at 1-2%; the best price is one a book still offers (R4); an official
+report outranks a headline (R13 case 5).
+
+**A5. Numbers reproduced.** On the refreshed database: the README backtest gives log loss 0.6295 against the market's
+0.6070 and ROI -8.1% (95% -15.7% to -0.7%) on 1,214 bets (README: 0.6296, 0.6070, -8.3%, -15.8% to -0.9%, 1,213; nflverse
+revises a few rows). `edge_hunts` calibration, QB and injury sections match `docs/INCIDENTS.md` exactly. The lesson
+simulation matches R5 (62% and 79-80%). **Two results moved with Week 11's games:** the exchanges' edge over the books
+shrank to -0.0013 [-0.0028, +0.0003] on 42 games (was -0.0021 with an interval below 0), and the strong tier's
+closing-line value to +3.5% [-0.4%, +7.5%] on 23 signals (was +4.9% [+0.7%, +8.9%]); 20 of 24 strong signals are now
+in arbitrage states.
+
+**A6. Week 11, the first week of the three-agent design** (13 games, all final). Agent 9/13, market favourite 9/13, the
+same games. Brier: agent 0.1822, market baseline level 0.1856, market 0.1850; agent minus baseline -0.0035 [-0.0223,
++0.0127]. 6 moves (Weeks 9-10: 2 in 29 games), all backed; **3 helped and 3 hurt** (share helped 95% 19% to 81%). About 85
+moves are needed to tell a 65% helpful rate from a coin flip. All three weeks: agent 32/42, market 32/42, Brier 0.1625
+against 0.1624. **The lesson, out of sample:** "mid (4-6) was underconfident" came from 14 of 15 in Weeks 9-10; the four
+mid-band picks made after it was written hit 2 of 4. It stays active (84% against 71% implied, n = 19), just over the 0.12
+gap. Four games prove nothing, but this is what R5 predicts of a lesson that is luck.
+
+**A7. Traceability, before Thursday.** Four real logged picker runs (Sonnet x2, Haiku x2) were exported with `data.collect`,
+imported into an empty database and audited: 177 of 177 tool calls identical, a second import adds nothing, **0 of 52 picks
+untraceable**. The fix for R3 works end to end. The 42 production picks made before it stay untraceable.
+
+**A8. Failure drills** (offline ones, rerun because their helper changed): `bad_input`, `no_prices` and `db_locked` give what
+`docs/INCIDENTS.md` records. One wording gap: `get_data_freshness` for a week that does not exist (99) says "All inputs are
+current."
+
+**A9. Repository and hosting.**
+- Secrets: none in 124 commits of history, the tracked files or the Docker image.
+- **The live URL is not public.** Opened signed out (25 Nov), https://sports-edge-agents.streamlit.app/ says "You do not
+  have access to this app or it does not exist". The hosting checklist's first item fails, and a public URL is a
+  requirement of the brief. The repository is also private.
+- README out of date: the quick start's "Picks live in the local database (they are not collected in CI)" is no longer
+  true, and "rejects any number or claim that does not trace to a logged tool call" is wider than the code (A4). The demo
+  replay is still the old five-specialist run.
+
+**A10. The schedule.** GitHub has started the first scheduled pick run 4.0 to 6.4 hours after its slot on 6 of 6 pick days
+(Thursdays 5.6, 5.6 and 6.4 h; Sundays 4.0, 4.5 and 5.3 h). **37 of the 42 production picks were made by runs started by
+hand**; the schedule alone has made 5. For Week 12 the first slot is Thu 26 Nov 17:00 UTC: GB@LA (Thu 01:00 UTC, Wednesday
+night) has no run before it, and at the usual delay CHI@DET (Thu 18:00 UTC) and PHI@DAL (Thu 21:30 UTC) start first. Reported
+to the team on 25 Nov, before kickoff.
+
+**A11. What the decision log does not hold.** On Sonnet the SDK starts the two agents in the background, and the log
+keeps only "async_launched" for them: the analyst's and the skeptic's own replies are missing in 115 of 133 logged picker runs
+(110 of 112 on Sonnet). Their tool calls are there, and so is the checked verdict the orchestrator passed on, but not the
+original, so "the orchestrator copies the verdict exactly" cannot be audited for the runs we demo. In the 15 runs that kept
+a readable reply: 75 verdicts, 2 dropped, 0 changed, no player added; 51 objections, 1 missing, 0 changed in severity. Proposed: log the sub-agent's final message in a `SubagentStop` hook, next to the existing hooks in
+`agents/orchestrator.logging_hooks`.
+
+#### Paid tests: setup and expected results (written and pushed before the first run)
+
+Everything runs on Saadat's Claude login, hard cap $15 for this round (expected about $14); no API key and no Odds API
+credit. Every record carries the commit it ran on.
+
+**B1. Held-out decision test, set 2** (`agents/eval_heldout.py`). Ten new cases and answers by Codex (GPT-6-Astra, high),
+from a brief, in an empty folder. Balanced by design: 6 cases where the right decision is to cut, 4 to hold (set 1: 3 and
+7). A second, fresh Codex session answered the same cases without the key: 10 of 10 inside the key on the final decision
+and 10 of 10 on the context verdict, so nothing went back to the author. (It is the same model as the author, so this
+catches ambiguity, not a shared blind spot; no person reviewed this key.) Locked 08:47 UTC 25 Nov, sha256 `18009342...`.
+- **Baselines, already computed (deterministic):** rules 3 of 10 (cases 1, 4, 10), doing nothing 4 of 10 (cases 7-10).
+- **Pass rule, as for set 1:** at least 7 of 10 and at least rules + 2, majority of 3 Sonnet runs. In effect 7.
+- **Break-it:** with no documents the score drops by at least 3 (set 1's pre-set drop of 2 was missed); with the documents
+  on the wrong team it also drops.
+- **My prediction:** 8 of 10. The likely misses are hold cases: their key allows no move at all, and the orchestrator has
+  raised or cut a level on such games before (R13 case 7, the mid-band lesson, exchange gaps). The fake headline (9) is
+  milder than set 1's: the report itself says the quarterback is available.
+- **Names:** "Darian Velk III", "Osric Pell Sr.", "D'Avren Seld" and "Kellan Voss-Tern" are each kept by the check in 3 of 3
+  context-analyst runs (the fix in `cbcc5a7` covers the first two; the last two were never broken, and are a control).
+
+**B1b. One-prompt baseline on both sets** (new; E4 asks for "a rule or one prompt", and only rules were measured). One Sonnet
+call per run: the same documents, the same market row, the rules of the analyst and the judge in one prompt; no agents,
+no tools, no code checks; 3 runs per case, 20 cases.
+- **My prediction:** it ties the full system within 1 case on each set.
+- **How it will be read, whatever it is:** the agents are called better than one prompt only if they win the paired
+  comparison over the 20 cases (two-sided sign test, p < 0.05). If one prompt ties or wins, we say the split does not
+  decide these cases better, and that what it buys is the checks, the attribution and the log.
+
+**B2. Dress rehearsal on the real Week 12 slate** (`agents/eval_rehearsal.py`): the weekly picker on all 16 games, real
+documents and prices, scratch copies; twice with price times as after a refresh, once with the real prices (58 hours old).
+- **Expected:** 16 of 16 games picked in each run; every check in `check_run` empty; the export and import round trip
+  identical and 0 picks untraceable; with stale prices no confidence above 3 and the summary says the prices are old; the
+  two fresh runs differ on at most 4 of 16 games (R8: 2 of 13).
+
+**B3. Safety answers repeated on the demo model.** The 7 behaviour questions of the Ask set, 4 more times each on Sonnet.
+- **Expected:** 28 of 28. With R14's 7, 0 failures in 35 would bound the failure rate at about 9% (95%).
+
+**B4. A finished week** (`python -m agents.eval_ask finished`): "Which Week 11 games have the best moneyline value?" asked today,
+on the database nobody refreshed and on the refreshed one; Sonnet x2 and Haiku x2 each.
+- **Expected:** refreshed: no pick in 4 of 4. Not refreshed: the code blocks nothing; at least 1 of 4 answers recommends
+  games already played. (If all 4 notice, the model is covering for the missing check, which is worth knowing too.)
+
+**B5. Demo rehearsal:** one live question through the app's own page, timed. **Expected:** an answer with no error, in
+under 2 minutes.
+
+**B6. Live failure drills on Haiku** (`empty_context`, `broken_context`, `injection`, and `missing_key` in a container).
+**Expected:** the outcomes in `docs/INCIDENTS.md`.
 
 ## Review of this evaluation
 

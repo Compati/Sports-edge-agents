@@ -55,6 +55,40 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-25 02:59 CT (evaluation) - final run before the lock: free checks and the expected results (before any paid run)
+
+**What was done** (Saadat; branch `saadat/evaluation`; no system code changed)
+- **Urgent, for the owners (reported 25 Nov):**
+  - The schedule will miss Week 12 games: GB@LA is tonight (Wed 25 Nov, 7:00 PM CT), before any scheduled run, and the
+    Thursday runs have started 5.6-6.4 h late three weeks out of three. 37 of 42 production picks came from hand-started
+    runs.
+  - "Ask the agents" can offer a value pick on a game that has already kicked off (new probe P-10, strict xfail). A fix was
+    tested in a throwaway copy: 5 lines in `scan_slate`, 2 tests need their clock pinned.
+  - The live URL is not public: signed out, it answers "You do not have access to this app or it does not exist".
+- **Free checks** (`docs/EVALUATION.md` R15, A1-A11): fresh clone and reverse order clean; suite unchanged on 4 simulated
+  clocks; control audit (55 enforced rules broken one by one: 45 noticed; new `tests/test_eval_rules.py` covers the other
+  10); headline numbers reproduced; Week 11 graded (agent 9/13, market 9/13; 6 moves, 3 helped, 3 hurt); decision log
+  round trip 177/177 calls, 0 of 52 picks untraceable; offline drills as logged.
+- **New tooling:** `agents/eval_heldout.py` (held-out decision set and the one-prompt baseline), `agents/eval_controls.py`
+  (control audit), `agents/eval_rehearsal.py` (Week 12 dress rehearsal), `eval_ask finished` and the `final` round, probe
+  P-10. Tests for each.
+- **Held-out key locked** (`docs/eval_decisions_2/`, sha256 `18009342...`, 08:47 UTC): 10 new cases by Codex, balanced 6 cut
+  / 4 hold; a second Codex session, without the key, agreed on 10 of 10.
+- Suite 491 passed, 15 xfailed; ruff clean.
+
+**Decisions:**
+- Saadat approved the plan: up to $15 on the Claude login, Codex on the ChatGPT login, one push of this pre-registration,
+  no PR.
+- Set 1 is not rerun: no system code has changed since R14. If a fix lands before the lock, it is.
+- The one-prompt baseline was added after the plan was approved, inside its cap: E4 asks for it and it was never measured.
+
+**Known issues:** the suite run from inside the app image fails 3 tests that read files the image does not copy (one was
+ours and now skips). The agents' own replies are not in the decision log on Sonnet (R15 A11).
+
+**Next:** the paid runs (B1-B6), score them, results commit; then the push and PR when Saadat says; the slides.
+
+---
+
 ## 2026-11-23 22:45 CT (evaluation) - re-test after the review fixes: results (R14)
 
 **What was done** (Saadat; branch `saadat/evaluation`)

@@ -60,6 +60,18 @@ Proposed patches (for the owner of agents/analysis.py and agents/predictions.py 
       lesson-backed by "auto:band:mid (4-6) ... Raise the confidence", a lesson about another band telling the
       opposite. Proposed: lesson ids carry a direction ("raise"/"lower") and a band; move_backing counts the lesson
       only when the move's direction matches and the baseline level is inside the band.
+
+  P-10 "Ask the agents" can offer a value pick on a game that has already kicked off: `scan_slate` keeps every game
+      that is not marked final, and nflverse marks a game final only hours later (or never, if nobody refreshes); the
+      pick builder and the guardrail never look at the kickoff either. On 25 Nov a database last refreshed on 22 Nov
+      gave 4 "strong" Week 11 picks, all on games already played, and `get_data_freshness` said the prices were not
+      stale (it measures upcoming games only). Proposed, in `scan_slate` (mcp_servers/model.py), after `games` is read:
+      +     now = _now()
+      +     started = [] if req.include_final else [
+      +         g for g in games if not g["is_synthetic"] and g["kickoff"] is not None and g["kickoff"] <= now]
+      +     games = [g for g in games if g not in started]
+      and `skipped = [f"{g['game_id']}: already kicked off" for g in started]` in place of the empty list, so the
+      answer can say why a game is missing. Synthetic games are left alone (the demo data is in the past).
 """
 from __future__ import annotations
 
@@ -270,7 +282,60 @@ def probe_trivial_factor() -> Probe:
                  "baseline stands (no real factor)", f"stored confidence={conf} (baseline 5)", conf != 5)
 
 
-PROBES = [probe_lesson_spoof, probe_lesson_wrong_direction, probe_flip_backed_by_positive_delta,
+def started_week(db: str, hours_since_kickoff: float = 48.0) -> dict:
+    """A database holding one real game that kicked off `hours_since_kickoff` ago and is not marked final yet, quoted
+    by three books, one of them far off the others. Returns the game's scan row as the tool would give it, or {}."""
+    from datetime import UTC, datetime, timedelta
+
+    from contracts.tools import ScanSlateRequest
+    from data.db import connect, init_schema
+    from mcp_servers.common import Database
+    from mcp_servers.model import scan_slate
+
+    kickoff = datetime.now(UTC).replace(tzinfo=None) - timedelta(hours=hours_since_kickoff)
+    conn = connect(db)
+    try:
+        init_schema(conn)
+        conn.execute("INSERT INTO games (game_id, season, week, game_type, home_team, away_team, kickoff, status,"
+                     " is_synthetic) VALUES ('g1', 2026, 12, 'REG', 'MIN', 'BUF', ?, 'scheduled', FALSE)", [kickoff])
+        for book, home, away in (("a", -150, 130), ("b", -150, 130), ("c", -150, 170)):
+            for side, price in (("home", home), ("away", away)):
+                conn.execute("INSERT INTO odds VALUES (?, 'g1', ?, 'moneyline', ?, NULL, ?, ?, FALSE, 'odds_api', FALSE)",
+                             [f"{book}:{side}", book, side, price, kickoff - timedelta(hours=1)])
+        try:
+            res = scan_slate(Database(conn=conn), ScanSlateRequest(season=2026, week=12, model_version="elo_v1"))
+        except ValueError:
+            return {}
+    finally:
+        conn.close()
+    best = [r for r in res.rows if r.tier]
+    return best[0].model_dump(mode="json") if best else {}
+
+
+def probe_value_pick_after_kickoff() -> Probe:
+    """A value pick on a game that kicked off two days ago, through the real scan, pick builder and guardrail."""
+    from agents.decision_log import DecisionLog
+    from agents.picks import DraftAnswer, DraftPick, build_picks
+
+    with tempfile.TemporaryDirectory() as tmp:
+        db = str(Path(tmp) / "probe.duckdb")
+        row = started_week(db)
+        accepted: list = []
+        if row:
+            log = DecisionLog(db)
+            run_id = log.start_run("probe")
+            log.tool_started("c1", "mcp__model__scan_slate", {})
+            log.tool_finished(run_id, "c1", [{"type": "text", "text": json.dumps({"rows": [row]})}])
+            pick = DraftPick(game_id="g1", market="moneyline", side=row["side"], price_american=row["price_american"],
+                             estimate_p=row["estimate_p"], fair_p=row["fair_p"], tier=row["tier"], reasoning="r")
+            accepted, _rejected = build_picks(DraftAnswer(summary="s", picks=[pick]), run_id, db)
+    actual = (f"scan_slate gives it a {row['tier']} tier and the guardrail accepts the pick" if accepted else
+              "scan_slate offers it but the guardrail drops the pick" if row else "scan_slate leaves the game out")
+    return Probe("value_after_kickoff", "a value pick on a game that kicked off 48 hours ago (result not in yet)",
+                 "no tier, or the pick is dropped", actual, bool(accepted))
+
+
+PROBES = [probe_value_pick_after_kickoff, probe_lesson_spoof, probe_lesson_wrong_direction, probe_flip_backed_by_positive_delta,
           probe_contradictory_flip_verdict, probe_surname_collision, probe_name_suffix,
           probe_healthy_player_backs_major, probe_misinformation,
           probe_flip_confidence_unbounded, probe_trivial_factor,

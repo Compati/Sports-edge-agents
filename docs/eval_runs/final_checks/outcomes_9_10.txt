@@ -1,0 +1,31 @@
+OUTCOMES  weeks [9, 10]: 29 graded games (ties excluded)
+  agent hit 23/29 = 79.3% (95% 61.6% to 90.2%); market favourite hit 23/29; confidence implied 67.0%; points +85; flips 0; moves away from the baseline 2
+  week  9: n=15 hit 93% vs implied 68%  points +57  moves 1  flips 0
+  week 10: n=14 hit 64% vs implied 65%  points +28  moves 1  flips 0
+
+  Source           n   Brier    LogLoss
+  agent           29  0.1537  0.4860
+  baseline_level  29  0.1520  0.4814
+  market          29  0.1518  0.4810
+  books           29  0.1518  0.4810
+  exchange        29  0.1496  0.4760
+  kalshi          29  0.1498  0.4762
+  polymarket      29  0.1495  0.4759
+  model           29  0.1627  0.5070
+
+  Paired Brier difference (a - b; negative = a better), 95% bootstrap, sign test
+           agent - baseline_level  n=29  +0.0017 [+0.0000, +0.0045]  a better 0, b better 2, same 27  p=0.500
+           agent - market          n=29  +0.0020 [-0.0021, +0.0058]  a better 12, b better 17, same 0  p=0.458
+  baseline_level - market          n=29  +0.0002 [-0.0034, +0.0041]  a better 14, b better 15, same 0  p=1.000
+        exchange - books           n=29  -0.0021 [-0.0038, -0.0004]  a better 20, b better 9, same 0  p=0.061
+           model - market          n=29  +0.0110 [-0.0052, +0.0277]  a better 13, b better 16, same 0  p=0.711
+
+  Calibration (agent level): n  hit   implied  95% interval     z
+  level  1:   2    0%   52.5%   0% to 66%  -1.49
+  level  2:   4   75%   57.5%   30% to 95%  +0.71
+  level  3:   6   67%   62.5%   30% to 90%  +0.21
+  level  4:   9   89%   67.5%   56% to 98%  +1.37
+  level  5:   1  100%   72.5%   21% to 100%  +0.62
+  level  6:   5  100%   77.5%   57% to 100%  +1.20
+  level  7:   2  100%   82.5%   34% to 100%  +0.65
+

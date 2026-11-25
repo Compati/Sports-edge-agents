@@ -604,8 +604,9 @@ def lock(reviewed_by: str | None) -> str:
     return digest
 
 
-def load_key(path: Path = KEY, sha_path: Path = KEY_SHA) -> tuple[dict[str, Any], list[Case], str]:
+def load_key(path: Path | None = None, sha_path: Path | None = None) -> tuple[dict[str, Any], list[Case], str]:
     """The locked key, refused if its bytes no longer match the hash written when it was locked."""
+    path, sha_path = path or KEY, sha_path or KEY_SHA  # read at call time: the held-out set points KEY elsewhere
     digest = sha256(path)
     locked = sha_path.read_text(encoding="utf-8").strip()
     if digest != locked:

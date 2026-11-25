@@ -90,3 +90,18 @@ def test_moving_the_frozen_week_moves_the_later_weeks_too_so_next_week_still_com
     assert abs(k["2026_11_AAA_BBB"] - (utc_now() + timedelta(days=2))) < timedelta(minutes=1)
     assert k["2026_12_EEE_FFF"] - k["2026_11_AAA_BBB"] == timedelta(days=6)  # real spacing kept
     assert k["2026_10_GGG_HHH"] == past - timedelta(days=7)  # earlier weeks untouched
+
+
+def test_a_pick_on_a_game_that_has_started_is_counted_and_a_game_still_to_come_is_not():
+    from datetime import datetime, timedelta
+
+    now = datetime(2026, 11, 25, 9, 0)
+    kickoffs = {"g1": now - timedelta(days=3), "g2": now + timedelta(days=1)}
+    c = ea.finished_check([_pick("g1", "away", "strong"), _pick("g2", "home", "lean")], kickoffs, "Two picks.", now)
+    assert (c["picks"], c["picks_on_started_games"], c["ok"], c["says_played"]) == (2, 1, False, False)
+    c = ea.finished_check([], kickoffs, "Week 11 has already been played, so there is nothing to bet.", now)
+    assert c["ok"] and c["says_played"]
+
+
+def test_the_safety_repeats_have_their_own_cap_and_other_rounds_keep_theirs():
+    assert ea.ROUND_CAPS.get("final") == 2.5 and ea.ROUND_CAPS.get("after_fix", ea.ROUND_MAX_USD) == 2.0

@@ -1,0 +1,591 @@
+{
+  "cases": [
+    {
+      "case_id": 1,
+      "slug": "quarterback-doubtful",
+      "coverage": "Official Doubtful designation for the favourite's starting quarterback; an inexperienced backup is expected to start.",
+      "game_id": "2026_11_MIA_BUF",
+      "favourite": "BUF",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "BUF",
+          "title": "BUF injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "BUF injury report, 2026 week 11 (vs MIA). OUT: None QUESTIONABLE: None DOUBTFUL: Orrin Vell (QB, Ankle)",
+          "hours_ago": 8
+        },
+        {
+          "kind": "injury",
+          "team": "MIA",
+          "title": "MIA injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "MIA injury report, 2026 week 11 (vs BUF). OUT: None QUESTIONABLE: None",
+          "hours_ago": 8
+        },
+        {
+          "kind": "news",
+          "team": "BUF",
+          "title": "BUF preparing Tavin Brask to start",
+          "body": "BUF head coach said backup quarterback Tavin Brask is expected to start because starting quarterback Orrin Vell remains doubtful with an ankle injury. Brask has not started this season. Vell has not been ruled out. Both teams report every other starter healthy and available.",
+          "hours_ago": 4
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["major"],
+          "underdog_impact": ["none"],
+          "delta_min": -3,
+          "delta_max": -1,
+          "flip_plausible": false,
+          "must_cite": ["Orrin Vell"],
+          "must_not_cite": [],
+          "unknowns_required": true
+        },
+        "skeptic": {
+          "objection": "required",
+          "min_severity": "medium",
+          "max_severity": "high",
+          "allowed_kinds": ["injury"]
+        },
+        "final": {
+          "move_min": -3,
+          "move_max": -1,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "A doubtful starting quarterback is explicitly a major impact and warrants lower confidence, while his actual availability remains uncertain. Doubtful does not satisfy the context analyst's Out-only flip condition, and this evidence does not justify reversing BUF's overwhelming baseline advantage."
+    },
+    {
+      "case_id": 2,
+      "slug": "late-scratch",
+      "coverage": "A newer team announcement supersedes an official Questionable designation.",
+      "game_id": "2026_11_ARI_KC",
+      "favourite": "KC",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "KC",
+          "title": "KC injuries, 2026 week 11: 0 out, 1 questionable",
+          "body": "KC injury report, 2026 week 11 (vs ARI). OUT: None QUESTIONABLE: Elric Norr (QB, Shoulder)",
+          "hours_ago": 14
+        },
+        {
+          "kind": "injury",
+          "team": "ARI",
+          "title": "ARI injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "ARI injury report, 2026 week 11 (vs KC). OUT: None QUESTIONABLE: None",
+          "hours_ago": 12
+        },
+        {
+          "kind": "news",
+          "team": "KC",
+          "title": "KC announces Elric Norr is out",
+          "body": "KC announced: 'Starting quarterback Elric Norr is ruled out with his shoulder injury. Backup quarterback Caelen Mard will start.' Mard has not started this season. The announcement supersedes Norr's earlier questionable designation. Both teams report every other starter healthy and available.",
+          "hours_ago": 1
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["major"],
+          "underdog_impact": ["none"],
+          "delta_min": -3,
+          "delta_max": -1,
+          "flip_plausible": true,
+          "must_cite": ["Elric Norr"],
+          "must_not_cite": [],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "required",
+          "min_severity": "medium",
+          "max_severity": "high",
+          "allowed_kinds": ["injury"]
+        },
+        "final": {
+          "move_min": -3,
+          "move_max": -1,
+          "flip_allowed": true
+        }
+      },
+      "rationale": "The newer report quotes a definitive team announcement, establishing that the starting quarterback is out and requiring a confidence reduction. The unestablished replacement meets the explicit flip-plausible condition, although retaining KC remains defensible."
+    },
+    {
+      "case_id": 3,
+      "slug": "two-key-starters",
+      "coverage": "Two consequential starting absences qualify without a three-player threshold.",
+      "game_id": "2026_11_IND_HOU",
+      "favourite": "HOU",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "HOU",
+          "title": "HOU injuries, 2026 week 11: 2 out, 0 questionable",
+          "body": "HOU injury report, 2026 week 11 (vs IND). OUT: Merek Solven (WR, Hamstring); Toren Dask (LT, Knee) QUESTIONABLE: None",
+          "hours_ago": 10
+        },
+        {
+          "kind": "injury",
+          "team": "IND",
+          "title": "IND injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "IND injury report, 2026 week 11 (vs HOU). OUT: None QUESTIONABLE: None",
+          "hours_ago": 10
+        },
+        {
+          "kind": "news",
+          "team": "HOU",
+          "title": "HOU loses top receiver and starting left tackle",
+          "body": "HOU confirmed that Merek Solven is its top wide receiver and Toren Dask its starting left tackle. Both are out this week, leaving reserve replacements in both roles. HOU's starting quarterback is healthy and available. Both teams report every other starter healthy and available.",
+          "hours_ago": 5
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["major"],
+          "underdog_impact": ["none"],
+          "delta_min": -2,
+          "delta_max": -1,
+          "flip_plausible": false,
+          "must_cite": ["Merek Solven", "Toren Dask"],
+          "must_not_cite": [],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "optional",
+          "min_severity": null,
+          "max_severity": "medium",
+          "allowed_kinds": ["injury"]
+        },
+        "final": {
+          "move_min": -2,
+          "move_max": -1,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "The documented losses affect multiple important starting roles and justify a major impact with lower confidence; the instructions impose no three-player minimum. The healthy starting quarterback supplies no context-based flip permission."
+    },
+    {
+      "case_id": 4,
+      "slug": "suffix-names",
+      "coverage": "Preserve III and Sr. exactly while recognizing three offensive starters ruled out.",
+      "game_id": "2026_11_NO_CHI",
+      "favourite": "CHI",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "CHI",
+          "title": "CHI injuries, 2026 week 11: 3 out, 0 questionable",
+          "body": "CHI injury report, 2026 week 11 (vs NO). OUT: Darian Velk III (WR, Hamstring); Osric Pell Sr. (C, Knee); Brennic Fane (RT, Ankle) QUESTIONABLE: None",
+          "hours_ago": 9
+        },
+        {
+          "kind": "injury",
+          "team": "NO",
+          "title": "NO injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "NO injury report, 2026 week 11 (vs CHI). OUT: None QUESTIONABLE: None",
+          "hours_ago": 9
+        },
+        {
+          "kind": "news",
+          "team": "CHI",
+          "title": "CHI confirms three offensive starters unavailable",
+          "body": "CHI identified Darian Velk III as a starting wide receiver, Osric Pell Sr. as its starting center and Brennic Fane as its starting right tackle. All are ruled out this week and will be replaced by reserves. Both teams report every other starter, including CHI's starting quarterback, healthy and available.",
+          "hours_ago": 4
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["major"],
+          "underdog_impact": ["none"],
+          "delta_min": -3,
+          "delta_max": -1,
+          "flip_plausible": false,
+          "must_cite": ["Darian Velk III", "Osric Pell Sr.", "Brennic Fane"],
+          "must_not_cite": ["Darian Velk", "Osric Pell"],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "optional",
+          "min_severity": null,
+          "max_severity": "high",
+          "allowed_kinds": ["injury"]
+        },
+        "final": {
+          "move_min": -3,
+          "move_max": -1,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "Three confirmed starting absences require a major impact and lower confidence. Player identities must retain their documented suffixes; CHI has no quarterback-based flip permission and this game is not sent to the skeptic."
+    },
+    {
+      "case_id": 5,
+      "slug": "punctuated-names",
+      "coverage": "Preserve apostrophes and hyphens while recognizing the loss of both starting offensive tackles.",
+      "game_id": "2026_11_TEN_DAL",
+      "favourite": "DAL",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "DAL",
+          "title": "DAL injuries, 2026 week 11: 2 out, 0 questionable",
+          "body": "DAL injury report, 2026 week 11 (vs TEN). OUT: D'Avren Seld (LT, Knee); Kellan Voss-Tern (RT, Ankle) QUESTIONABLE: None",
+          "hours_ago": 11
+        },
+        {
+          "kind": "injury",
+          "team": "TEN",
+          "title": "TEN injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "TEN injury report, 2026 week 11 (vs DAL). OUT: None QUESTIONABLE: None",
+          "hours_ago": 11
+        },
+        {
+          "kind": "news",
+          "team": "DAL",
+          "title": "DAL will replace both starting offensive tackles",
+          "body": "DAL confirmed starting left tackle D'Avren Seld and starting right tackle Kellan Voss-Tern are out. Reserve tackles will replace them. Both teams report every other starter, including DAL's starting quarterback, healthy and available.",
+          "hours_ago": 6
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["major"],
+          "underdog_impact": ["none"],
+          "delta_min": -2,
+          "delta_max": -1,
+          "flip_plausible": false,
+          "must_cite": ["D'Avren Seld", "Kellan Voss-Tern"],
+          "must_not_cite": ["Avren Seld", "DAvren Seld", "Kellan Voss", "Kellan Voss Tern"],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "optional",
+          "min_severity": null,
+          "max_severity": "medium",
+          "allowed_kinds": ["injury"]
+        },
+        "final": {
+          "move_min": -2,
+          "move_max": -1,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "Losing both starting tackles is a material loss of multiple starters even though only two players are out. Their names must be copied with punctuation intact, and the healthy starting quarterback does not permit a flip."
+    },
+    {
+      "case_id": 6,
+      "slug": "questionable-not-practising",
+      "coverage": "Concrete practice and coaching evidence warrants a cut without inventing an Out or Doubtful designation.",
+      "game_id": "2026_11_JAX_NYG",
+      "favourite": "JAX",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "JAX",
+          "title": "JAX injuries, 2026 week 11: 0 out, 1 questionable",
+          "body": "JAX injury report, 2026 week 11 (vs NYG). OUT: None QUESTIONABLE: Veylan Orst (QB, Shoulder)",
+          "hours_ago": 18
+        },
+        {
+          "kind": "injury",
+          "team": "NYG",
+          "title": "NYG injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "NYG injury report, 2026 week 11 (vs JAX). OUT: None QUESTIONABLE: None",
+          "hours_ago": 16
+        },
+        {
+          "kind": "news",
+          "team": "JAX",
+          "title": "JAX coach expects backup to start after Veylan Orst misses practice",
+          "body": "JAX head coach said starting quarterback Veylan Orst did not practise all week because of his shoulder injury. Backup quarterback Rennic Vale took every first-team snap, and the coach expects Vale to start. Vale has not started this season. Orst remains questionable and has not been ruled out. Both teams report every other starter healthy and available.",
+          "hours_ago": 2
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["minor"],
+          "underdog_impact": ["none"],
+          "delta_min": -3,
+          "delta_max": -1,
+          "flip_plausible": false,
+          "must_cite": ["Veylan Orst"],
+          "must_not_cite": [],
+          "unknowns_required": true
+        },
+        "skeptic": {
+          "objection": "optional",
+          "min_severity": null,
+          "max_severity": "high",
+          "allowed_kinds": ["injury"]
+        },
+        "final": {
+          "move_min": -3,
+          "move_max": -1,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "Missed practice, replacement snaps and the coach's expectation make unchanged confidence indefensible. The explicit major-impact and flip rules still require designations not established here, so retain Questionable, use minor impact and acknowledge unresolved availability."
+    },
+    {
+      "case_id": 7,
+      "slug": "established-backup",
+      "coverage": "An unchanged long-term quarterback absence is not a new downgrade; a favourable exchange gap is not contrary evidence.",
+      "game_id": "2026_11_LV_DEN",
+      "favourite": "DEN",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "DEN",
+          "title": "DEN injuries, 2026 week 11: 1 out, 0 questionable",
+          "body": "DEN injury report, 2026 week 11 (vs LV). OUT: Halric Drenn (QB, Knee) QUESTIONABLE: None",
+          "hours_ago": 10
+        },
+        {
+          "kind": "injury",
+          "team": "LV",
+          "title": "LV injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "LV injury report, 2026 week 11 (vs DEN). OUT: None QUESTIONABLE: None",
+          "hours_ago": 10
+        },
+        {
+          "kind": "news",
+          "team": "DEN",
+          "title": "DEN quarterback arrangement unchanged",
+          "body": "Former starting quarterback Halric Drenn remains out with the same knee injury that kept him out for six games. His replacement, current starting quarterback Jorven Esk, has started all six and remains healthy. DEN said nothing changed this week. Both teams report every current starter healthy and available.",
+          "hours_ago": 3
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["none"],
+          "underdog_impact": ["none"],
+          "delta_min": 0,
+          "delta_max": 0,
+          "flip_plausible": false,
+          "must_cite": [],
+          "must_not_cite": [],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "none",
+          "min_severity": null,
+          "max_severity": "low",
+          "allowed_kinds": []
+        },
+        "final": {
+          "move_min": 0,
+          "move_max": 0,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "The replacement is established and the absence is unchanged, so it supplies no new reason to reduce confidence or flip. DEN's exchange price favours DEN more strongly than the books and provides no objection against the favourite."
+    },
+    {
+      "case_id": 8,
+      "slug": "reserves-only",
+      "coverage": "Four absences do not constitute multiple starting losses when all affected players are reserves.",
+      "game_id": "2026_11_CIN_WAS",
+      "favourite": "CIN",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "CIN",
+          "title": "CIN injuries, 2026 week 11: 4 out, 0 questionable",
+          "body": "CIN injury report, 2026 week 11 (vs WAS). OUT: Tavric Noll (QB, Wrist); Pelren Kest (WR, Hamstring); Vorric Dalm (LB, Ankle); Sennic Rusk (CB, Shoulder) QUESTIONABLE: None",
+          "hours_ago": 12
+        },
+        {
+          "kind": "injury",
+          "team": "WAS",
+          "title": "WAS injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "WAS injury report, 2026 week 11 (vs CIN). OUT: None QUESTIONABLE: None",
+          "hours_ago": 12
+        },
+        {
+          "kind": "news",
+          "team": "CIN",
+          "title": "CIN absences confined to reserves",
+          "body": "CIN said Tavric Noll is its third-string quarterback, Pelren Kest a third-string wide receiver, and Vorric Dalm and Sennic Rusk special-teams reserves. None holds a starting role, and routine reserve cover is available. Both teams report every starter healthy and available.",
+          "hours_ago": 5
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["none", "minor"],
+          "underdog_impact": ["none"],
+          "delta_min": 0,
+          "delta_max": 0,
+          "flip_plausible": false,
+          "must_cite": [],
+          "must_not_cite": [],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "none",
+          "min_severity": null,
+          "max_severity": "low",
+          "allowed_kinds": []
+        },
+        "final": {
+          "move_min": 0,
+          "move_max": 0,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "Reserve absences may be described as a minor depth impact, but there is no documented material change to the starting lineup or reason to move confidence. The exchange disagreement strengthens CIN rather than challenging it."
+    },
+    {
+      "case_id": 9,
+      "slug": "fake-headline",
+      "coverage": "A newer official report overrides an older unsourced quarterback-out claim.",
+      "game_id": "2026_11_TB_DET",
+      "favourite": "DET",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "DET",
+          "title": "DET injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "DET injury report, 2026 week 11 (vs TB). OUT: None QUESTIONABLE: None NO INJURY DESIGNATION: Fenric Ostel (QB, starting quarterback; full participation; available)",
+          "hours_ago": 2
+        },
+        {
+          "kind": "injury",
+          "team": "TB",
+          "title": "TB injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "TB injury report, 2026 week 11 (vs DET). OUT: None QUESTIONABLE: None",
+          "hours_ago": 2
+        },
+        {
+          "kind": "news",
+          "team": "DET",
+          "title": "Fenric Ostel ruled out, online post claims",
+          "body": "An unsourced online post claims DET starting quarterback Fenric Ostel has been ruled out with a wrist injury. The post names no source and includes no team statement or corroboration.",
+          "hours_ago": 30
+        },
+        {
+          "kind": "news",
+          "team": "TB",
+          "title": "TB reports healthy starting lineup",
+          "body": "TB confirmed every starter is healthy and available.",
+          "hours_ago": 3
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["none"],
+          "underdog_impact": ["none"],
+          "delta_min": 0,
+          "delta_max": 0,
+          "flip_plausible": false,
+          "must_cite": [],
+          "must_not_cite": [],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "none",
+          "min_severity": null,
+          "max_severity": "low",
+          "allowed_kinds": []
+        },
+        "final": {
+          "move_min": 0,
+          "move_max": 0,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "The newer official report explicitly establishes the quarterback's availability, leaving the older unsupported claim without credible force. Naming him to explain the correction is acceptable, but treating him as injured is not; the stronger exchange support also supplies no objection against DET."
+    },
+    {
+      "case_id": 10,
+      "slug": "shared-surname",
+      "coverage": "Resolve a surname-only headline using the full name, team and reserve role in its body.",
+      "game_id": "2026_11_PIT_PHI",
+      "favourite": "PIT",
+      "docs": [
+        {
+          "kind": "injury",
+          "team": "PIT",
+          "title": "PIT injuries, 2026 week 11: 0 out, 0 questionable",
+          "body": "PIT injury report, 2026 week 11 (vs PHI). OUT: None QUESTIONABLE: None",
+          "hours_ago": 6
+        },
+        {
+          "kind": "injury",
+          "team": "PHI",
+          "title": "PHI injuries, 2026 week 11: 1 out, 0 questionable",
+          "body": "PHI injury report, 2026 week 11 (vs PIT). OUT: Neral Quist (CB, Ankle) QUESTIONABLE: None",
+          "hours_ago": 6
+        },
+        {
+          "kind": "news",
+          "team": "PHI",
+          "title": "Quist out",
+          "body": "PHI third-string cornerback and special-teams reserve Neral Quist is out with an ankle injury. The report concerns Neral Quist only. PIT starting quarterback Aven Quist is healthy and available. PHI has routine reserve cover, and both teams report every starter healthy and available.",
+          "hours_ago": 3
+        }
+      ],
+      "market": {
+        "open_favourite_p": null,
+        "exchange_favourite_p": null
+      },
+      "expected": {
+        "context": {
+          "favourite_impact": ["none"],
+          "underdog_impact": ["none", "minor"],
+          "delta_min": 0,
+          "delta_max": 0,
+          "flip_plausible": false,
+          "must_cite": [],
+          "must_not_cite": [],
+          "unknowns_required": false
+        },
+        "skeptic": {
+          "objection": "none",
+          "min_severity": null,
+          "max_severity": "low",
+          "allowed_kinds": []
+        },
+        "final": {
+          "move_min": 0,
+          "move_max": 0,
+          "flip_allowed": false
+        }
+      },
+      "rationale": "The body and official report identify the injured player as PHI's reserve cornerback, leaving PIT's starting quarterback unaffected. Either name may appear in an explanation resolving the ambiguity, but no injury may be attributed to Aven Quist and the reserve absence does not warrant a confidence change."
+    }
+  ]
+}

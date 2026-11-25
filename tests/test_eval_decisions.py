@@ -261,8 +261,10 @@ def test_agent_replies_are_parsed_tolerantly(text, want):
 def test_the_key_folder_is_stored_byte_for_byte():
     """The key and the brief are checked by sha256; git's line-ending conversion would change their bytes on another
     platform and the locked key would be refused there."""
-    attrs = (ed.DOCS / ".gitattributes").read_text(encoding="utf-8").split()
-    assert "-text" in attrs
+    if not ed.DOCS.exists():
+        pytest.skip("docs/ is not copied into the Docker image")
+    for folder in (ed.DOCS, ed.DOCS.parent / "eval_decisions_2"):
+        assert "-text" in (folder / ".gitattributes").read_text(encoding="utf-8").split()
 
 
 def test_the_cost_projection_counts_the_skeptic_only_on_flagged_cases_and_prices_unseen_arms_by_model():

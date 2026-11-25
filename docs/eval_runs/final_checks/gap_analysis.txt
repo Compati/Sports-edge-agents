@@ -1,0 +1,36 @@
+1688 games, 2020-2025: model log loss 0.6295, market 0.6070
+corr(model - market, outcome - market) = -0.012
+
+1. Side the model likes more than the market, by size of gap:
+   gap 0.00-0.03 n= 473 model 0.498 market 0.484 actual 0.457
+   gap 0.03-0.06 n= 412 model 0.514 market 0.470 actual 0.432
+   gap 0.06-0.10 n= 394 model 0.525 market 0.446 actual 0.431
+   gap 0.10-0.15 n= 235 model 0.542 market 0.421 actual 0.349
+   gap 0.15-1.00 n= 174 model 0.583 market 0.382 actual 0.460
+
+2. Shrink toward the market (weight on the model):
+   w=0.00  log loss 0.6070
+   w=0.10  log loss 0.6076
+   w=0.25  log loss 0.6091
+   w=0.50  log loss 0.6135
+   w=0.75  log loss 0.6203
+   w=1.00  log loss 0.6295
+
+3. Added to the market price, regular season (negative = adds information):
+   market only    0.6177
+   elo_logit      +0.0008
+   d_off_epa      +0.0015
+   d_def_epa      +0.0004
+   d_margin       +0.0004
+   d_rest         +0.0008
+   d_qb           +0.0005
+   d_inj_skill    -0.0005
+   d_inj_ol       -0.0002
+   d_inj_def      +0.0011
+   all            +0.0053
+
+4. Weeks 17+/playoffs are 15% of games but 27% of the 100 largest gaps.
+
+real	0m4.018s
+user	0m0.031s
+sys	0m0.000s

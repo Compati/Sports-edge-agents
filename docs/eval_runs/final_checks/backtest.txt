@@ -1,0 +1,3 @@
+(db: 'Database', req: 'BacktestRequest') -> 'BacktestResponse'
+dict_keys(['model_version', 'start_season', 'end_season', 'markets', 'ev_threshold'])
+{'result_source': <ResultSource.CACHE: 'cache'>, 'model_version': 'logreg_v3', 'n_games': 1693, 'n_bets': 1214, 'log_loss': 0.6295494105318497, 'brier': 0.21946729900549, 'market_log_loss': 0.6070430940767806, 'roi': -0.0812642609869754, 'roi_ci_low': -0.1570849504628561, 'roi_ci_high': -0.006734452564474804, 'avg_clv': None}

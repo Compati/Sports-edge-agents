@@ -1,0 +1,74 @@
+{
+ "$defs": {
+  "SecondAnswer": {
+   "additionalProperties": false,
+   "properties": {
+    "case_id": {
+     "type": "integer"
+    },
+    "favourite_impact": {
+     "enum": [
+      "none",
+      "minor",
+      "major"
+     ],
+     "type": "string"
+    },
+    "underdog_impact": {
+     "enum": [
+      "none",
+      "minor",
+      "major"
+     ],
+     "type": "string"
+    },
+    "confidence_delta": {
+     "type": "integer"
+    },
+    "flip_plausible": {
+     "type": "boolean"
+    },
+    "key_players": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "move": {
+     "type": "integer"
+    },
+    "pick_against_the_favourite": {
+     "type": "boolean"
+    },
+    "why": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "case_id",
+    "favourite_impact",
+    "underdog_impact",
+    "confidence_delta",
+    "flip_plausible",
+    "key_players",
+    "move",
+    "pick_against_the_favourite",
+    "why"
+   ],
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "answers": {
+   "items": {
+    "$ref": "#/$defs/SecondAnswer"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "answers"
+ ],
+ "type": "object"
+}

@@ -1,0 +1,9 @@
+AUDIT  42 stored predictions
+  late_predictions           0  
+  duplicate_pre_kickoff      0  
+  uncovered_games            0  
+  grade_mismatches           0  
+  ungraded_final             0  
+  untraceable               42  2026_09_JAX_BAL, 2026_10_JAX_TEN, 2026_09_GB_NE, 2026_10_LAC_BAL, 2026_09_LV_SF, 2026_10_CAR_NO ...
+  runs_missing_from_log      6  08d26bf10a6c, 30ca9ed9b2c6, 93c45e2334a4, 9f1c77595bcb, e19ac211c50e, ff89c6ff3cfb
+

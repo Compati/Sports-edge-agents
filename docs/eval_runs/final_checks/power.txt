@@ -1,0 +1,10 @@
+POWER  games needed to detect a Brier edge (5% two-sided, 80% power), from the observed per-game sd
+  comparison                   n       sd    0.002    0.005     0.01
+  agent - baseline_level      42  0.0197      765      123       31
+  agent - market              42  0.0178      620      100       25
+  exchange - books            42  0.0054       57       10        3
+  model - market              42  0.0433    3,672      588      147
+
+  Agent's moves vs the baseline level: 8 of 42 games moved.
+  Per-game Brier change, averaged over all games: best case -0.0142, worst case +0.0073, realised +0.0001
+

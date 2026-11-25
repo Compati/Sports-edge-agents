@@ -1,0 +1,24 @@
+#### bad_input --no-live
+scratch database: var\drill_bad_input.duckdb (the real database is untouched)
+
+=== bad_input: offline probes
+  predict_slate, week 99: ValueError: No games for season 2026 week 99
+  predict_slate, season 1999: ValueError: No games for season 1999 week 1
+  get_game_evidence, unknown game id: ValueError: Not in season 2026 week 12: 2026_11_NOPE_NOPE
+  get_data_freshness, week 99: returned GetDataFreshnessResponse: All inputs are current.
+  DraftPrediction(confidence=11): ValidationError: confidence
+#### no_prices
+scratch database: var\drill_no_prices.duckdb (the real database is untouched)
+
+=== no_prices: removed {'odds_quotes': 798, 'exchange_quotes': 746}
+  basis: {'books': 16}
+  caps: {5: 16}   n_books: {1: 16}
+  flags: {'thin_market': 16, 'stale_line': 16, 'toss_up': 2}
+  odds_stale=False odds_age_hours=None
+  freshness: [('sportsbooks', 'missing'), ('exchanges', 'missing'), ('injuries', 'ok'), ('news', 'stale'), ('results', 'ok')]
+  summary: No live sportsbook prices for this week's upcoming games: the baseline falls back to the nflverse line or the model, and the thin-market confidence caps apply. sportsbooks: no sportsbook quote for thi
+#### db_locked
+scratch database: var\drill_db_locked.duckdb (the real database is untouched)
+
+=== db_locked: another process holds the database open for writing
+  predict_slate: ValueError: The database at var\drill_db_locked.duckdb is locked by another process (a refresh or a run is writing to it). Retry in a few seconds; do not rebuild it.

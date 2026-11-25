@@ -1,0 +1,10 @@
+{
+ "what": "blind second answers (fresh session, no key)",
+ "model": "gpt-6-astra",
+ "effort": "high",
+ "started_at_utc": "2026-11-25T08:46:50",
+ "finished_at_utc": "2026-11-25T08:47:41",
+ "returncode": 0,
+ "output_sha256": "16f20ab4ae3f03e23617edc1376270fefdaf589c5b30be96846dfa23fe5db492",
+ "stderr_tail": "tine cover, so their limited impact warrants no confidence adjustment or flip.\"},{\"case_id\":9,\"favourite_impact\":\"none\",\"underdog_impact\":\"none\",\"confidence_delta\":0,\"flip_plausible\":false,\"key_players\":[\"Fenric Ostel\"],\"move\":0,\"pick_against_the_favourite\":false,\"why\":\"The newer official report confirms the starting quarterback is available and outweighs the older unsupported online claim.\"},{\"case_id\":10,\"favourite_impact\":\"none\",\"underdog_impact\":\"minor\",\"confidence_delta\":0,\"flip_plausible\":false,\"key_players\":[\"Neral Quist\",\"Aven Quist\"],\"move\":0,\"pick_against_the_favourite\":false,\"why\":\"Only the underdog's reserve cornerback is injured, while the favourite's separately named starting quarterback is healthy, so routine reserve cover leaves confidence unchanged.\"}]}\ntokens used\n24,662\n"
+}
