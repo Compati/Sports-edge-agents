@@ -1,0 +1,12 @@
+{
+ "command": "codex exec -m gpt-6-astra -c model_reasoning_effort=high --sandbox read-only --skip-git-repo-check -C <an empty temporary folder> --output-schema docs\\eval_decisions_2\\codex_output.schema.json -o docs\\eval_decisions_2\\codex_output.json < docs\\eval_decisions_2\\brief_for_codex.md",
+ "model": "gpt-6-astra",
+ "effort": "high",
+ "started_at_utc": "2026-11-25T08:42:58",
+ "finished_at_utc": "2026-11-25T08:46:10",
+ "returncode": 0,
+ "brief_sha256": "ec763f2a930417024707f6c831ecbea588ddc8c054f4198226f71a0dac35d746",
+ "schema_sha256": "580256c9e2945570ce7523dd24ab882d2019e435e412e0255ce3122d8c3eef09",
+ "output_sha256": "7292155847ff497887633d102306945bca5a80d97c9dd674c1af6d02d2f7a2f6",
+ "stderr_tail": "        {\n          \"kind\": \"news\",\n          \"team\": \"PHI\",\n          \"title\": \"Quist out\",\n          \"body\": \"PHI third-string cornerback and special-teams reserve Neral Quist is out with an ankle injury. The report concerns Neral Quist only. PIT starting quarterback Aven Quist is healthy and available. PHI has routine reserve cover, and both teams report every starter healthy and available.\",\n          \"hours_ago\": 3\n        }\n      ],\n      \"market\": {\n        \"open_favourite_p\": null,\n        \"exchange_favourite_p\": null\n      },\n      \"expected\": {\n        \"context\": {\n          \"favourite_impact\": [\"none\"],\n          \"underdog_impact\": [\"none\", \"minor\"],\n          \"delta_min\": 0,\n          \"delta_max\": 0,\n          \"flip_plausible\": false,\n          \"must_cite\": [],\n          \"must_not_cite\": [],\n          \"unknowns_required\": false\n        },\n        \"skeptic\": {\n          \"objection\": \"none\",\n          \"min_severity\": null,\n          \"max_severity\": \"low\",\n          \"allowed_kinds\": []\n        },\n        \"final\": {\n          \"move_min\": 0,\n          \"move_max\": 0,\n          \"flip_allowed\": false\n        }\n      },\n      \"rationale\": \"The body and official report identify the injured player as PHI's reserve cornerback, leaving PIT's starting quarterback unaffected. Either name may appear in an explanation resolving the ambiguity, but no injury may be attributed to Aven Quist and the reserve absence does not warrant a confidence change.\"\n    }\n  ]\n}\ntokens used\n29,104\n"
+}

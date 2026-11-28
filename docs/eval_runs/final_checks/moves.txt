@@ -1,0 +1,13 @@
+MOVES  8 graded confidence moves away from the market baseline
+  week  9 2026_09_JAX_BAL   7 ->  6        pick won   backing None                     Brier +0.0200 (hurt)
+  week 10 2026_10_SEA_LV    5 ->  4        pick won   backing None                     Brier +0.0300 (hurt)
+  week 11 2026_11_IND_HOU   7 ->  6        pick won   backing verdict+objection+lesson Brier +0.0200 (hurt)
+  week 11 2026_11_JAX_NYG   5 ->  4        pick lost  backing verdict                  Brier -0.0700 (helped)
+  week 11 2026_11_NO_CHI    7 ->  8        pick won   backing verdict                  Brier -0.0150 (helped)
+  week 11 2026_11_TB_DET    4 ->  3        pick won   backing verdict                  Brier +0.0350 (hurt)
+  week 11 2026_11_TEN_DAL   6 ->  4        pick won   backing verdict                  Brier +0.0550 (hurt)
+  week 11 2026_11_CIN_WAS   5 ->  4        pick lost  backing verdict                  Brier -0.0700 (helped)
+  backed    n= 6  helped 3, hurt 3  (share helped 95% 19% to 81%)  mean Brier change -0.0075
+  untagged  n= 2  helped 0, hurt 2  (share helped 95% 0% to 66%)  mean Brier change +0.0250
+  To tell moves that help in 65% of games from a coin flip: about 85 moves (5% two-sided, 80% power).
+

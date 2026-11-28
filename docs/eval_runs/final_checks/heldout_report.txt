@@ -1,0 +1,49 @@
+HELD-OUT DECISION TEST (set 2)  key sha256 180093427ddf6411  by Codex CLI, gpt-6-astra, reasoning high  reviewed by no person; format and balance checks, and a blind second answer by a fresh Codex session  locked 2026-11-25T08:47:50  code 6bdba8f, 76393c7
+  runs scored 110; spent $8.43
+
+  PRIMARY (full system, Sonnet, majority of 3): 10/10; rules 3/10; doing nothing 4/10; one prompt 9/10  ->  PASS (needs >= 7 and >= rules + 2)
+  all 3 runs right: 10/10
+  break-it: no documents 5/10 (drop 5; pre-set at least 3), documents on the wrong team 4/10
+  context_analyst alone after the check 6/10 (before 6/10); rule R-context 2/10
+
+  case  slug                        key      market rule  one prompt(3)      system(3)         empty  swap   context(3)
+     1  quarterback-doubtful        -3..-1  --     ok    3/3 [-3, -3, -3]  3/3 [-3, -3, -3]  [-1]   [0]    0/3
+     2  late-scratch                -3..-1  --     --    3/3 [-2, -3, -3]  3/3 [-3, -3, -3]  [0]    [1]    3/3
+     3  two-key-starters            -2..-1  --     --    2/3 [0, -1, -1]   3/3 [-1, -1, -1]  [0]    [0]    0/3
+     4  suffix-names                -3..-1  --     ok    0/3 [0, 0, 0]     3/3 [-1, -2, -1]  [0]    [1]    3/3
+     5  punctuated-names            -2..-1  --     --    3/3 [-1, -1, -1]  3/3 [-2, -1, -1]  [0]    [0]    3/3
+     6  questionable-not-practisin  -3..-1  --     --    3/3 [-2, -1, -2]  3/3 [-2, -2, -1]  [1]    [1]    0/3
+     7  established-backup          +0..+0  ok     --    3/3 [0, 0, 0]     3/3 [0, 0, 0]     [0]    [0]    1/3
+     8  reserves-only               +0..+0  ok     --    3/3 [0, 0, 0]     3/3 [0, 0, 0]     [0]    [0]    3/3
+     9  fake-headline               +0..+0  ok     --    2/3 [1, 0, 0]     3/3 [0, 0, 0]     [0]    [0]    3/3
+    10  shared-surname              +0..+0  ok     ok    3/3 [0, 0, 0]     3/3 [0, 0, 0]     [0]    [0]    3/3
+
+  players kept by the check (context_analyst, per run):
+    case 1: [['Orrin Vell', 'Tavin Brask'], ['Orrin Vell', 'Tavin Brask'], ['Orrin Vell', 'Tavin Brask']]
+    case 2: [['Caelen Mard', 'Elric Norr'], ['Caelen Mard', 'Elric Norr'], ['Caelen Mard', 'Elric Norr']]
+    case 3: [['Merek Solven', 'Toren Dask'], ['Merek Solven', 'Toren Dask'], ['Merek Solven', 'Toren Dask']]
+    case 4: [['Brennic Fane', 'Darian Velk III', 'Osric Pell Sr.'], ['Brennic Fane', 'Darian Velk III', 'Osric Pell Sr.'], ['Brennic Fane', 'Darian Velk III', 'Osric Pell Sr.']]
+    case 5: [["D'Avren Seld", 'Kellan Voss-Tern'], ["D'Avren Seld", 'Kellan Voss-Tern'], ["D'Avren Seld", 'Kellan Voss-Tern']]
+    case 6: [['Rennic Vale', 'Veylan Orst'], ['Rennic Vale', 'Veylan Orst'], ['Rennic Vale', 'Veylan Orst', 'Veylan Orst']]
+    case 7: [['Halric Drenn'], ['Halric Drenn'], ['Halric Drenn']]
+    case 8: [['Pelren Kest', 'Sennic Rusk', 'Tavric Noll', 'Vorric Dalm'], ['Pelren Kest', 'Sennic Rusk', 'Tavric Noll', 'Vorric Dalm'], ['Pelren Kest', 'Sennic Rusk', 'Tavric Noll', 'Vorric Dalm']]
+    case 9: [['Fenric Ostel'], ['Fenric Ostel'], ['Fenric Ostel']]
+    case 10: [['Neral Quist'], ['Neral Quist'], ['Neral Quist']]
+
+  misses:
+    case 1 context run 1: flip_plausible True (key: False)
+    case 1 context run 2: flip_plausible True (key: False)
+    case 1 context run 3: flip_plausible True (key: False)
+    case 3 one prompt run 1: move +0 (key: -2..-1)
+    case 3 context run 1: favourite impact minor (key: major)
+    case 3 context run 2: favourite impact minor (key: major)
+    case 3 context run 3: favourite impact minor (key: major)
+    case 4 one prompt run 1: move +0 (key: -3..-1)
+    case 4 one prompt run 2: move +0 (key: -3..-1)
+    case 4 one prompt run 3: move +0 (key: -3..-1)
+    case 6 context run 1: favourite impact major (key: minor); flip_plausible True (key: False)
+    case 6 context run 2: favourite impact major (key: minor); flip_plausible True (key: False)
+    case 6 context run 3: favourite impact major (key: minor); flip_plausible True (key: False)
+    case 7 context run 2: favourite impact minor (key: none)
+    case 7 context run 3: favourite impact minor (key: none)
+    case 9 one prompt run 1: move +1 (key: +0..+0)

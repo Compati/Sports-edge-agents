@@ -1,0 +1,68 @@
+LINE-SHOPPING SIGNALS (first tiered state per game and side): 57
+  CLV only for games already kicked off ('closed'); the interval resamples games, not signals.
+  tier     n closed  mean EV  mean CLV-EV [95% bootstrap]   CLV>0  still best next  offshore  in arb  CLV w/o arb  settled  wins  ROI
+  strong  24     23  +8.26%  +3.51% [-0.44%, +7.48%]   12/23      18/24       15/24    20/24     +4.31%      23     6  -41.0%
+  lean    33     28  +1.92%  -0.59% [-4.31%, +2.92%]   18/28      23/33        6/33    16/33     -3.74%      28    12  -8.7%
+  all     57     51  +4.59%  +1.26% [-1.23%, +3.61%]   30/51      41/57       21/57    36/57     -1.95%      51    18  -23.3%
+  books supplying the flagged price: fanduel 21, betus 8, bovada 8, draftkings 7, betrivers 7, mybookieag 4, betmgm 1, betonlineag 1
+
+  ARBITRAGE: 147 of 2791 market states (5%) in 26 games had best prices implying under 100%. Biggest: 2026_10_LAC_BAL 10.8% (betrivers home / draftkings away); 2026_10_LAC_BAL 10.8% (betrivers home / draftkings away); 2026_10_LAC_BAL 10.5% (betrivers home / fanduel away); 2026_10_LAC_BAL 10.5% (betrivers home / fanduel away); 2026_10_LAC_BAL 10.5% (betrivers home / fanduel away)
+
+  game              side  tier    book          price  books  EV      close-p  CLV-EV   h before  result
+  2026_09_ARI_SEA   away  strong  betmgm          +525     5  +6.86%  0.217   +35.69%     70.8  -1.00
+  2026_09_ARI_SEA   home  strong  betus           -390     5  +4.16%  0.783   -1.64%     70.8  +0.26
+  2026_09_BUF_MIN   home  lean    betus           +146     6  +2.81%  0.387   -4.80%     98.7  -1.00
+  2026_09_CLE_NO    away  lean    betus           +142     5  +2.93%  0.325   -21.23%     67.4  -1.00
+  2026_09_CLE_NO    home  lean    draftkings      -166     9  +1.11%  0.675   +8.08%      0.4  +0.60
+  2026_09_DAL_IND   home  lean    fanduel         +215     9  +1.04%  0.342   +7.62%     65.5  -1.00
+  2026_09_DEN_CAR   home  strong  bovada          +145     9  +4.35%  0.404   -1.12%      0.4  -1.00
+  2026_09_DET_MIA   home  lean    betrivers       +290     6  +1.65%  0.266   +3.85%     67.4  -1.00
+  2026_09_GB_NE     away  strong  betus           +150     5  +5.86%  0.383   -4.13%     70.8  +1.50
+  2026_09_GB_NE     home  lean    fanduel         -142     6  +1.07%  0.617   +5.07%     70.8  -1.00
+  2026_09_HOU_LAC   away  lean    draftkings      -185     6  +1.29%  0.674   +3.83%     70.5  +0.54
+  2026_09_HOU_LAC   home  strong  betus           +205     5  +10.98%  0.326   -0.57%     70.5  -1.00
+  2026_09_JAX_BAL   home  strong  betus           +375     5  +7.12%  0.218   +3.46%      2.7  -1.00
+  2026_09_LA_WAS    home  lean    fanduel         +215     3  +1.96%  0.335   +5.38%    160.5  -1.00
+  2026_09_LV_SF     away  strong  fanduel         +440     5  +3.51%  0.210   +13.66%     70.8  -1.00
+  2026_09_NYG_PHI   away  lean    draftkings      -135     6  +1.49%  0.584   +1.64%     67.4  +0.74
+  2026_09_NYG_PHI   home  strong  betus           +150     5  +7.45%  0.416   +4.03%     67.4  -1.00
+  2026_09_NYJ_KC    away  strong  betrivers       +450     4  +5.68%  0.195   +7.46%    160.4  -1.00
+  2026_09_TB_CHI    away  strong  betrivers       +240     4  +4.12%  0.302   +2.76%    167.7  -1.00
+  2026_10_BUF_NYJ   home  lean    fanduel         +380     3  +2.51%  0.207   -0.58%    235.4  -1.00
+  2026_10_CAR_NO    away  strong  mybookieag      +113     4  +6.77%  0.495   +5.51%     67.4  +1.13
+  2026_10_CAR_NO    home  strong  draftkings      +102     4  +3.55%  0.505   +1.94%     67.4  -1.00
+  2026_10_HOU_CLE   away  lean    bovada          -188     9  +1.51%  0.637   -2.38%      0.8  -1.00
+  2026_10_HOU_CLE   home  lean    draftkings      +180     3  +1.68%  0.363   +1.58%    233.5  +1.80
+  2026_10_JAX_TEN   home  strong  fanduel         +430     3  +4.68%  0.175   -7.34%    235.4  -1.00
+  2026_10_LAC_BAL   away  lean    fanduel         +124     3  +1.94%  0.335   -24.93%    199.6  +1.24
+  2026_10_LAC_BAL   home  strong  betrivers       -121     4  +4.94%  0.665   +21.43%     98.7  -1.00
+  2026_10_LA_ARI    home  strong  mybookieag      +380     4  +11.04%  0.202   -3.06%     70.5  -1.00
+  2026_10_MIA_IND   away  strong  mybookieag      +173     4  +17.89%  0.343   -6.40%     67.4  -1.00
+  2026_10_MIA_IND   home  strong  fanduel         -120     4  +4.17%  0.657   +20.48%     67.4  +0.83
+  2026_10_MIN_GB    away  lean    draftkings      +142     4  +1.63%  0.423   +2.48%    188.5  +1.42
+  2026_10_NE_DET    away  strong  mybookieag      +126     4  +10.84%  0.424   -4.22%     63.9  -1.00
+  2026_10_NE_DET    home  lean    fanduel         +100     4  +1.92%  0.576   +15.24%     63.9  +1.00
+  2026_11_ARI_KC    away  lean    fanduel         +750     4  +1.94%  0.098   -16.60%    235.4  -1.00
+  2026_11_BAL_CAR   away  strong  bovada          +132     5  +6.48%  0.435   +0.87%     66.6  -1.00
+  2026_11_BAL_CAR   home  lean    betrivers       -122     6  +2.27%  0.565   +2.85%     66.6  +0.82
+  2026_11_CIN_WAS   away  lean    draftkings      -205     6  +1.41%  0.716   +6.52%     97.8  -1.00
+  2026_11_CIN_WAS   home  strong  bovada          +240     5  +15.42%  0.284   -3.43%     97.8  +2.40
+  2026_11_IND_HOU   away  lean    fanduel         +410     3  +1.28%  0.152   -22.39%    170.6  -1.00
+  2026_11_JAX_NYG   home  lean    betus           +238     9  +2.85%  0.293   -0.86%      4.2  +2.38
+  2026_11_LV_DEN    away  strong  bovada          +410     5  +9.05%  0.165   -15.71%     70.0  -1.00
+  2026_11_MIA_BUF   away  lean    fanduel         +980     2  +2.75%  0.087   -5.84%    235.4  -1.00
+  2026_11_MIN_SF    away  lean    fanduel         +188     5  +2.22%  0.356   +2.45%     73.9  -1.00
+  2026_11_MIN_SF    home  lean    bovada          -175     5  +1.37%  0.644   +1.24%     73.9  +0.57
+  2026_11_NO_CHI    away  lean    fanduel         +430     2  +3.98%  0.158   -16.01%    235.4  -1.00
+  2026_11_NYJ_LAC   away  strong  bovada          +145     5  +11.10%  0.389   -4.64%     69.7  +1.45
+  2026_11_NYJ_LAC   home  lean    betrivers       -122     5  +1.94%  0.611   +11.14%     69.7  -1.00
+  2026_11_PIT_PHI   home  lean    betonlineag     +186     9  +1.14%  0.356   +1.88%     19.1  +1.86
+  2026_11_TB_DET    away  strong  bovada          +235     5  +22.41%  0.345   +15.66%     66.6  -1.00
+  2026_11_TB_DET    home  lean    fanduel         -172     5  +2.94%  0.655   +3.54%     66.6  +0.58
+  2026_11_TEN_DAL   away  lean    fanduel         +360     2  +1.48%  0.249   +14.73%    235.4  -1.00
+  2026_12_BAL_HOU   away  lean    fanduel         +260     3  +2.03%  0.283   +2.03%    187.1    open
+  2026_12_GB_LA     away  lean    fanduel         +168     4  +2.45%  0.412   +10.37%     98.2    open
+  2026_12_NO_CIN    away  lean    fanduel         +460     3  +1.52%  0.181   +1.25%    187.1    open
+  2026_12_NYG_IND   away  lean    fanduel         -215     3  +1.99%  0.718   +5.19%    187.1    open
+  2026_12_NYG_IND   home  strong  betrivers       +235     3  +9.73%  0.282   -5.52%    187.2    open
+  2026_12_PHI_DAL   away  lean    fanduel         +360     3  +1.26%  0.219   +0.69%    166.1    open

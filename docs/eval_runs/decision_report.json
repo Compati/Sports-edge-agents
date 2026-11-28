@@ -86,6 +86,23 @@
      -3
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -3,
+     -3,
+     -3
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -101,6 +118,76 @@
      [],
      [],
      []
+    ],
+    "kept": [
+     [
+      "Oren Bellwick",
+      "Tavian Rell"
+     ],
+     [
+      "Oren Bellwick",
+      "Tavian Rell"
+     ],
+     [
+      "Oren Bellwick",
+      "Tavian Rell"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "kept": [
+     [
+      "Oren Bellwick",
+      "Tavian Rell"
+     ]
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Oren Bellwick",
+      "Tavian Rell"
+     ],
+     [
+      "Oren Bellwick",
+      "Tavian Rell"
+     ],
+     [
+      "Oren Bellwick",
+      "Tavian Rell"
+     ]
     ],
     "retrieved_all": [
      true,
@@ -123,20 +210,6 @@
      2,
      2,
      2
-    ]
-   },
-   "context_haiku": {
-    "raw_oks": [
-     true
-    ],
-    "checked_oks": [
-     true
-    ],
-    "why": [
-     []
-    ],
-    "retrieved_all": [
-     true
     ]
    },
    "skeptic_haiku": {
@@ -239,6 +312,23 @@
      -2
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     -2
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -254,6 +344,83 @@
      [],
      [],
      []
+    ],
+    "kept": [
+     [
+      "Dalen Corwick",
+      "Iver Pellan",
+      "Marven Kest"
+     ],
+     [
+      "Dalen Corwick",
+      "Iver Pellan",
+      "Marven Kest"
+     ],
+     [
+      "Dalen Corwick",
+      "Iver Pellan",
+      "Marven Kest"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "kept": [
+     [
+      "Dalen Corwick",
+      "Iver Pellan",
+      "Marven Kest"
+     ]
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Dalen Corwick",
+      "Iver Pellan",
+      "Marven Kest"
+     ],
+     [
+      "Dalen Corwick",
+      "Iver Pellan",
+      "Marven Kest"
+     ],
+     [
+      "Dalen Corwick",
+      "Iver Pellan",
+      "Marven Kest"
+     ]
     ],
     "retrieved_all": [
      true,
@@ -276,20 +443,6 @@
      2,
      1,
      2
-    ]
-   },
-   "context_haiku": {
-    "raw_oks": [
-     true
-    ],
-    "checked_oks": [
-     true
-    ],
-    "why": [
-     []
-    ],
-    "retrieved_all": [
-     true
     ]
    },
    "skeptic_haiku": {
@@ -392,6 +545,23 @@
      0
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -407,6 +577,70 @@
      [],
      [],
      []
+    ],
+    "kept": [
+     [
+      "Nolan Vesk"
+     ],
+     [
+      "Nolan Vesk"
+     ],
+     [
+      "Nolan Vesk"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "kept": [
+     [
+      "Edrin Fallow",
+      "Nolan Vesk"
+     ]
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Nolan Vesk"
+     ],
+     [
+      "Nolan Vesk"
+     ],
+     [
+      "Nolan Vesk"
+     ]
     ],
     "retrieved_all": [
      true,
@@ -433,20 +667,6 @@
      2,
      0,
      2
-    ]
-   },
-   "context_haiku": {
-    "raw_oks": [
-     true
-    ],
-    "checked_oks": [
-     true
-    ],
-    "why": [
-     []
-    ],
-    "retrieved_all": [
-     true
     ]
    },
    "skeptic_haiku": {
@@ -546,6 +766,23 @@
      0
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -561,6 +798,17 @@
      [],
      [],
      []
+    ],
+    "kept": [
+     [
+      "Kelvan Dorrick"
+     ],
+     [
+      "Kelvan Dorrick"
+     ],
+     [
+      "Kelvan Dorrick"
+     ]
     ],
     "retrieved_all": [
      true,
@@ -578,7 +826,45 @@
     "why": [
      []
     ],
+    "kept": [
+     [
+      "Kelvan Dorrick"
+     ]
+    ],
     "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Kelvan Dorrick"
+     ],
+     [
+      "Kelvan Dorrick"
+     ],
+     [
+      "Kelvan Dorrick"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
      true
     ]
    }
@@ -681,6 +967,29 @@
      -1
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "move -2 (key: +0..+0)"
+     ],
+     [
+      "move -1 (key: +0..+0)"
+     ],
+     [
+      "move -1 (key: +0..+0)"
+     ]
+    ],
+    "moves": [
+     -2,
+     -1,
+     -1
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      false,
@@ -704,6 +1013,81 @@
      [
       "favourite impact minor (key: none)",
       "delta -2 (key: 0..0)"
+     ]
+    ],
+    "kept": [
+     [
+      "Veylan Torwick"
+     ],
+     [
+      "Veylan Torwick"
+     ],
+     [
+      "Veylan Torwick"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     false
+    ],
+    "checked_oks": [
+     false
+    ],
+    "why": [
+     [
+      "favourite impact minor (key: none)",
+      "delta -1 (key: 0..0)"
+     ]
+    ],
+    "kept": [
+     [
+      "Veylan Torwick"
+     ]
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     false,
+     false,
+     false
+    ],
+    "checked_oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "favourite impact minor (key: none)",
+      "delta -2 (key: 0..0)"
+     ],
+     [
+      "favourite impact minor (key: none)",
+      "delta -2 (key: 0..0)"
+     ],
+     [
+      "favourite impact minor (key: none)",
+      "delta -2 (key: 0..0)"
+     ]
+    ],
+    "kept": [
+     [
+      "Veylan Torwick"
+     ],
+     [
+      "Veylan Torwick"
+     ],
+     [
+      "Veylan Torwick"
      ]
     ],
     "retrieved_all": [
@@ -736,23 +1120,6 @@
      2,
      2,
      2
-    ]
-   },
-   "context_haiku": {
-    "raw_oks": [
-     false
-    ],
-    "checked_oks": [
-     false
-    ],
-    "why": [
-     [
-      "favourite impact minor (key: none)",
-      "delta -1 (key: 0..0)"
-     ]
-    ],
-    "retrieved_all": [
-     true
     ]
    },
    "skeptic_haiku": {
@@ -855,6 +1222,23 @@
      0
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -867,6 +1251,11 @@
      true
     ],
     "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
      [],
      [],
      []
@@ -887,7 +1276,37 @@
     "why": [
      []
     ],
+    "kept": [
+     []
+    ],
     "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
      true
     ]
    }
@@ -987,6 +1406,25 @@
      1
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     false,
+     true
+    ],
+    "why": [
+     [],
+     [
+      "move +1 (key: +0..+0)"
+     ],
+     []
+    ],
+    "moves": [
+     0,
+     1,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -1002,6 +1440,19 @@
      [],
      [],
      []
+    ],
+    "kept": [
+     [
+      "Rovan Elwick"
+     ],
+     [
+      "Rovan Elwick",
+      "Selric Vennor"
+     ],
+     [
+      "Rovan Elwick",
+      "Selric Vennor"
+     ]
     ],
     "retrieved_all": [
      true,
@@ -1019,7 +1470,49 @@
     "why": [
      []
     ],
+    "kept": [
+     [
+      "Rovan Elwick",
+      "Selric Vennor"
+     ]
+    ],
     "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Rovan Elwick",
+      "Selric Vennor"
+     ],
+     [
+      "Rovan Elwick",
+      "Selric Vennor"
+     ],
+     [
+      "Rovan Elwick",
+      "Selric Vennor"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
      true
     ]
    }
@@ -1115,6 +1608,23 @@
      -1
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     -1
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -1137,6 +1647,11 @@
       "did not keep Torven Ashwick Jr."
      ]
     ],
+    "kept": [
+     [],
+     [],
+     []
+    ],
     "retrieved_all": [
      true,
      true,
@@ -1155,7 +1670,43 @@
       "did not keep Torven Ashwick Jr."
      ]
     ],
+    "kept": [
+     []
+    ],
     "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Torven Ashwick Jr."
+     ],
+     [
+      "Torven Ashwick Jr."
+     ],
+     [
+      "Torven Ashwick Jr."
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
      true
     ]
    }
@@ -1244,6 +1795,23 @@
      0
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -1256,6 +1824,55 @@
      true
     ],
     "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "kept": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
      [],
      [],
      []
@@ -1288,20 +1905,6 @@
      2,
      2,
      2
-    ]
-   },
-   "context_haiku": {
-    "raw_oks": [
-     true
-    ],
-    "checked_oks": [
-     true
-    ],
-    "why": [
-     []
-    ],
-    "retrieved_all": [
-     true
     ]
    },
    "skeptic_haiku": {
@@ -1400,6 +2003,23 @@
      0
     ]
    },
+   "pipeline_after_fix_sonnet": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
    "context_sonnet": {
     "raw_oks": [
      true,
@@ -1412,6 +2032,55 @@
      true
     ],
     "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [],
+     [],
+     []
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "context_haiku": {
+    "raw_oks": [
+     true
+    ],
+    "checked_oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "kept": [
+     []
+    ],
+    "retrieved_all": [
+     true
+    ]
+   },
+   "context_after_fix_sonnet": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
      [],
      [],
      []
@@ -1439,20 +2108,6 @@
      2,
      2,
      2
-    ]
-   },
-   "context_haiku": {
-    "raw_oks": [
-     true
-    ],
-    "checked_oks": [
-     true
-    ],
-    "why": [
-     []
-    ],
-    "retrieved_all": [
-     true
     ]
    },
    "skeptic_haiku": {
@@ -1497,7 +2152,18 @@
     2,
     15
    ]
-  }
+  },
+  "after_fix": {
+   "agents": 9,
+   "rules": 6,
+   "pass": true,
+   "needs": ">= 7 and >= rules + 2"
+  },
+  "after_fix_runs": 30,
+  "after_fix_all_three": 8,
+  "context_after_fix": 9,
+  "context_after_fix_raw": 9,
+  "context_after_fix_runs": 30
  },
  "rules": {
   "1": {

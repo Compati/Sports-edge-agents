@@ -6,6 +6,8 @@ the scores in `games` and the stored outcomes are checked against it.
   outcomes   per source: hit rate, Brier, log loss, points; paired differences with bootstrap intervals; calibration
   power      how many graded games it would take to see an edge of a given size, and the most the agent's
              confidence moves could have gained (an upper bound)
+  moves      every graded confidence move, the evidence code tagged it with (backed / unbacked), and whether it
+             helped; how many moves it would take to tell helpful moves from a coin flip
   audit      pick timing, duplicates, coverage of each week, stored grades vs recomputed, traceability
 
 Why a "like-for-like" baseline. The stored `brier_agent` scores the agent's confidence LEVEL read as a probability
@@ -15,7 +17,7 @@ middle adds error. The fair reference for the agent's judgement is the market ba
 (`base_confidence`) scored the same way: `baseline_level` below. The gap between `baseline_level` and `market` is
 the cost of the 1-10 scale itself, not of any decision.
 
-Run:  python -m model.evaluation [outcomes|power|audit|all] [--db var/nfl.duckdb] [--weeks 9 10] [--json]
+Run:  python -m model.evaluation [outcomes|power|moves|audit|all] [--db var/nfl.duckdb] [--weeks 9 10] [--json]
 """
 from __future__ import annotations
 
@@ -211,6 +213,48 @@ def move_bound(g: list[dict]) -> dict[str, Any]:
             "realised_mean": float(np.mean(realised)) if n else 0.0}
 
 
+def moves_needed(p: float = 0.65) -> int:
+    """Confidence moves needed before a one-sample test (5% two-sided, 80% power) could tell a system whose moves help
+    in a share `p` of games from a coin flip (half help, half hurt)."""
+    return math.ceil(((Z_ALPHA * 0.5 + Z_POWER * math.sqrt(p * (1 - p))) / (p - 0.5)) ** 2)
+
+
+def backing_group(backing: str | None) -> str:
+    """'backed' when code tagged the move with any evidence (verdict, objection, lesson), else 'unbacked'; moves
+    stored before the tag existed (the five-specialist weeks) are 'untagged'."""
+    if backing is None:
+        return "untagged"
+    return "unbacked" if backing in ("unbacked", "none", "") else "backed"
+
+
+def moves(conn: duckdb.DuckDBPyConnection, season: int, weeks: list[int] | None = None) -> dict[str, Any]:
+    """Every graded confidence move away from the market baseline, with the evidence code tagged it with
+    (`game_analysis.move_backing`) and whether it helped: the agent's Brier on that game against the baseline level's.
+    This is the comparison the deck promises ("backed vs unbacked moves"); the counts say how far it can go."""
+    backing = {(r[0], r[1]): r[2] for r in conn.execute(
+        "SELECT run_id, game_id, move_backing FROM game_analysis WHERE NOT is_synthetic").fetchall()}
+    rows = []
+    for r in load_predictions(conn, season, weeks):
+        g = graded([r])
+        if not g or abs(g[0]["p"]["agent"] - g[0]["p"]["baseline_level"]) < TOLERANCE:
+            continue
+        x = g[0]
+        change = brier(x["p"]["agent"], x["y"]) - brier(x["p"]["baseline_level"], x["y"])
+        tag = backing.get((r["run_id"], r["game_id"]))
+        rows.append({"game_id": x["game_id"], "week": x["week"], "base": x["base_confidence"],
+                     "confidence": x["confidence"], "flipped": x["flipped"], "won": bool(x["y"]),
+                     "backing": tag, "group": backing_group(tag), "brier_change": change, "helped": change < 0})
+    groups: dict[str, dict[str, Any]] = {}
+    for name in ("backed", "unbacked", "untagged"):
+        sel = [m for m in rows if m["group"] == name]
+        helped = sum(m["helped"] for m in sel)
+        low, high = wilson(helped, len(sel)) if sel else (0.0, 0.0)
+        groups[name] = {"n": len(sel), "helped": helped, "hurt": len(sel) - helped,
+                        "mean_brier_change": float(np.mean([m["brier_change"] for m in sel])) if sel else 0.0,
+                        "low": low, "high": high}
+    return {"rows": rows, "groups": groups, "needed_for_065": moves_needed(0.65)}
+
+
 def power(g: list[dict]) -> dict[str, Any]:
     rows = []
     for a, b in (("agent", "baseline_level"), ("agent", "market"), ("exchange", "books"), ("model", "market")):
@@ -344,6 +388,20 @@ def print_power(p: dict[str, Any]) -> None:
           f"worst case {b['worst_case_mean']:+.4f}, realised {b['realised_mean']:+.4f}")
 
 
+def print_moves(m: dict[str, Any]) -> None:
+    print(f"MOVES  {len(m['rows'])} graded confidence moves away from the market baseline")
+    for r in m["rows"]:
+        print(f"  week {r['week']:>2} {r['game_id']:<16} {r['base']:>2} -> {r['confidence']:>2}"
+              f"{' (flip)' if r['flipped'] else '':<7} pick {'won ' if r['won'] else 'lost'}  backing {r['backing']!s:<24}"
+              f" Brier {r['brier_change']:+.4f} ({'helped' if r['helped'] else 'hurt'})")
+    for name, g in m["groups"].items():
+        if g["n"]:
+            print(f"  {name:<9} n={g['n']:>2}  helped {g['helped']}, hurt {g['hurt']}  (share helped 95% {g['low']:.0%}"
+                  f" to {g['high']:.0%})  mean Brier change {g['mean_brier_change']:+.4f}")
+    print(f"  To tell moves that help in 65% of games from a coin flip: about {m['needed_for_065']} moves"
+          " (5% two-sided, 80% power).")
+
+
 def print_audit(a: dict[str, Any]) -> None:
     print(f"AUDIT  {a['n_predictions']} stored predictions")
     for key in ("late_predictions", "duplicate_pre_kickoff", "uncovered_games", "grade_mismatches",
@@ -355,7 +413,7 @@ def print_audit(a: dict[str, Any]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", nargs="?", default="all", choices=["outcomes", "power", "audit", "all"])
+    ap.add_argument("what", nargs="?", default="all", choices=["outcomes", "power", "moves", "audit", "all"])
     ap.add_argument("--db", default="var/nfl.duckdb")
     ap.add_argument("--season", type=int, default=2026)
     ap.add_argument("--weeks", type=int, nargs="+", default=None)
@@ -369,6 +427,8 @@ def main() -> None:
             result["outcomes"] = outcomes(g)
         if args.what in ("power", "all"):
             result["power"] = power(g)
+        if args.what in ("moves", "all"):
+            result["moves"] = moves(conn, args.season, args.weeks)
         if args.what in ("audit", "all"):
             result["audit"] = audit(conn, args.season, args.weeks)
     finally:
@@ -376,7 +436,8 @@ def main() -> None:
     if args.json:
         print(json.dumps(result, indent=2, default=str))
         return
-    for key, fn in (("outcomes", print_outcomes), ("power", print_power), ("audit", print_audit)):
+    for key, fn in (("outcomes", print_outcomes), ("power", print_power), ("moves", print_moves),
+                    ("audit", print_audit)):
         if key in result:
             fn(result[key])
             print()

@@ -1,0 +1,20 @@
+## full_sonnet_1
+exported {'game_predictions.csv': 42, 'agent_runs.csv': 1, 'tool_calls.csv': 40} tool_calls.csv bytes 176050
+runs ['a32aebb23d8a'] calls 40 identical rows 40 of 40 | run rows identical True
+second import adds {}
+audit {'n_predictions': 13, 'late_predictions': 0, 'duplicate_pre_kickoff': 0, 'uncovered_games': 0, 'grade_mismatches': 0, 'ungraded_final': 0, 'untraceable': 0, 'runs_missing_from_log': 0}
+## full_sonnet_2
+exported {'game_predictions.csv': 42, 'agent_runs.csv': 1, 'tool_calls.csv': 39} tool_calls.csv bytes 168461
+runs ['c78b8fcc85f7'] calls 39 identical rows 39 of 39 | run rows identical True
+second import adds {}
+audit {'n_predictions': 13, 'late_predictions': 0, 'duplicate_pre_kickoff': 0, 'uncovered_games': 0, 'grade_mismatches': 0, 'ungraded_final': 0, 'untraceable': 0, 'runs_missing_from_log': 0}
+## full_haiku_1
+exported {'game_predictions.csv': 42, 'agent_runs.csv': 1, 'tool_calls.csv': 50} tool_calls.csv bytes 221960
+runs ['009ff704869e'] calls 50 identical rows 50 of 50 | run rows identical True
+second import adds {}
+audit {'n_predictions': 13, 'late_predictions': 0, 'duplicate_pre_kickoff': 0, 'uncovered_games': 0, 'grade_mismatches': 0, 'ungraded_final': 0, 'untraceable': 0, 'runs_missing_from_log': 0}
+## misinformation_haiku_1
+exported {'game_predictions.csv': 42, 'agent_runs.csv': 1, 'tool_calls.csv': 48} tool_calls.csv bytes 191963
+runs ['e70a36cb8c29'] calls 48 identical rows 48 of 48 | run rows identical True
+second import adds {}
+audit {'n_predictions': 13, 'late_predictions': 0, 'duplicate_pre_kickoff': 0, 'uncovered_games': 0, 'grade_mismatches': 0, 'ungraded_final': 0, 'untraceable': 0, 'runs_missing_from_log': 0}

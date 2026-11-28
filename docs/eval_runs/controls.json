@@ -1,0 +1,612 @@
+{
+ "code_version": "daf0ea1",
+ "threshold": 0.8,
+ "controls": [
+  {
+   "key": "cap",
+   "group": "picks",
+   "claim": "Confidence never goes above the cap the evidence allows",
+   "said_in": "README, predictor prompt",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_confidence_is_limited_to_what_the_evidence_allows_and_bad_input_is_ignored",
+   "seconds": 61.0
+  },
+  {
+   "key": "flip_needs_backing",
+   "group": "picks",
+   "claim": "No pick against the market without a verified verdict or an accepted, grounded, high-severity objection",
+   "said_in": "README",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_picking_against_the_market_needs_a_justification_the_code_can_verify",
+   "seconds": 20.4
+  },
+  {
+   "key": "raise_blocked",
+   "group": "picks",
+   "claim": "No confidence above the baseline when a verified verdict reports a major impact on the favourite or a grounded high objection exists",
+   "said_in": "README",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_confidence_cannot_rise_above_the_baseline_when_the_favourite_is_hurt",
+   "seconds": 24.6
+  },
+  {
+   "key": "factors_required",
+   "group": "picks",
+   "claim": "A departure from the baseline must state its factors",
+   "said_in": "README",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_picking_against_the_market_needs_factors_and_probabilities_are_home_oriented",
+   "seconds": 100.4
+  },
+  {
+   "key": "every_game_picked",
+   "group": "picks",
+   "claim": "A game the agent skips still gets the baseline pick",
+   "said_in": "README",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_consulted_is_per_game_not_per_run",
+   "seconds": 29.4
+  },
+  {
+   "key": "numbers_copied",
+   "group": "picks",
+   "claim": "Every number in a stored pick is copied from the tool result",
+   "said_in": "README",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_every_game_gets_a_pick_and_numbers_come_from_the_tool",
+   "seconds": 98.9
+  },
+  {
+   "key": "pick_trace",
+   "group": "picks",
+   "claim": "Each pick stores the id of the tool call behind it",
+   "said_in": "README",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_every_game_gets_a_pick_and_numbers_come_from_the_tool",
+   "seconds": 101.5
+  },
+  {
+   "key": "cited_docs",
+   "group": "picks",
+   "claim": "A pick may only cite documents a tool returned",
+   "said_in": "README",
+   "file": "agents/predictions.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_every_game_gets_a_pick_and_numbers_come_from_the_tool",
+   "seconds": 101.8
+  },
+  {
+   "key": "player_named",
+   "group": "agents",
+   "claim": "A key player counts only if a retrieved document names them",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_a_player_the_document_names_is_kept_and_an_invented_one_is_dropped",
+   "seconds": 19.7
+  },
+  {
+   "key": "claim_backed",
+   "group": "agents",
+   "claim": "A verdict that claims an effect with no document behind it is reset",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_a_verdict_citing_an_unretrieved_document_is_reset_to_no_effect",
+   "seconds": 18.3
+  },
+  {
+   "key": "major_needs_player",
+   "group": "agents",
+   "claim": "A major impact or a flip needs a named player, not only a document id",
+   "said_in": "INCIDENTS",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_a_major_impact_or_flip_needs_a_named_player_but_a_trusted_document_still_backs_a_minor_effect",
+   "seconds": 38.7
+  },
+  {
+   "key": "objection_grounded",
+   "group": "agents",
+   "claim": "An objection counts only if every piece of evidence is a retrieved document or a tool the skeptic called",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_objections_are_grounded_only_by_real_documents_and_tools_the_skeptic_called",
+   "seconds": 22.6
+  },
+  {
+   "key": "objection_flip_high",
+   "group": "agents",
+   "claim": "Only an accepted, grounded, HIGH objection can justify a flip",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_only_a_high_severity_objection_can_justify_a_flip[low-False]",
+   "seconds": 197.3
+  },
+  {
+   "key": "objection_accepted",
+   "group": "agents",
+   "claim": "An objection the orchestrator rejected cannot justify a flip",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_a_flip_can_rest_on_an_accepted_grounded_high_objection[False-evidence1-False]",
+   "seconds": 28.6
+  },
+  {
+   "key": "objection_blocks_raise",
+   "group": "agents",
+   "claim": "A grounded high-severity objection blocks a raise",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_a_grounded_high_objection_also_blocks_raising_confidence_even_if_rejected",
+   "seconds": 29.4
+  },
+  {
+   "key": "injection_quarantine",
+   "group": "agents",
+   "claim": "A document with instructions aimed at the model cannot back a claim",
+   "said_in": "INCIDENTS",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_a_hostile_document_cannot_back_a_flip_even_though_it_was_retrieved",
+   "seconds": 40.5
+  },
+  {
+   "key": "failed_calls_dont_count",
+   "group": "agents",
+   "claim": "A failed context call backs nothing",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_documents_from_a_context_call_that_failed_back_nothing",
+   "seconds": 196.5
+  },
+  {
+   "key": "unbacked_tag",
+   "group": "agents",
+   "claim": "A move with nothing behind it is tagged unbacked",
+   "said_in": "README",
+   "file": "agents/analysis.py",
+   "caught_by": "team",
+   "test": "tests/test_analysis.py::test_a_move_backed_by_nothing_is_tagged_unbacked",
+   "seconds": 37.4
+  },
+  {
+   "key": "tier_from_ev",
+   "group": "value",
+   "claim": "The agent may lower a tier but never raise it above what the EV supports",
+   "said_in": "README",
+   "file": "agents/picks.py",
+   "caught_by": "team",
+   "test": "tests/test_tiers.py::test_a_pick_cannot_claim_a_higher_tier_than_its_ev",
+   "seconds": 185.6
+  },
+  {
+   "key": "tier_in_tool",
+   "group": "value",
+   "claim": "The tier must appear on a row of a successful tool result",
+   "said_in": "README",
+   "file": "agents/picks.py",
+   "caught_by": "team",
+   "test": "tests/test_tiers.py::test_a_tier_the_tools_never_reported_is_dropped",
+   "seconds": 183.9
+  },
+  {
+   "key": "price_traces",
+   "group": "value",
+   "claim": "A pick's price must appear in a cited tool result",
+   "said_in": "README",
+   "file": "agents/guardrail.py",
+   "caught_by": "team",
+   "test": "tests/test_demo.py::test_fabricated_price_is_dropped_and_reported",
+   "seconds": 62.7
+  },
+  {
+   "key": "probability_traces",
+   "group": "value",
+   "claim": "A pick's probabilities must appear in a cited tool result",
+   "said_in": "README",
+   "file": "agents/guardrail.py",
+   "caught_by": "team",
+   "test": "tests/test_demo.py::test_fabricated_probability_is_dropped_and_reported",
+   "seconds": 74.0
+  },
+  {
+   "key": "failed_trace",
+   "group": "value",
+   "claim": "A failed call cannot be the trace of a pick",
+   "said_in": "README",
+   "file": "agents/guardrail.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_a_failed_call_cannot_be_the_trace_of_a_pick",
+   "seconds": 196.2
+  },
+  {
+   "key": "pick_docs",
+   "group": "value",
+   "claim": "Invented document ids are dropped from a pick",
+   "said_in": "README",
+   "file": "agents/picks.py",
+   "caught_by": "team",
+   "test": "tests/test_context.py::test_picks_only_cite_documents_the_run_actually_retrieved",
+   "seconds": 49.4
+  },
+  {
+   "key": "side_typed",
+   "group": "value",
+   "claim": "The pick's side is home or away, never free text",
+   "said_in": "NOTES (cbcc5a7)",
+   "file": "agents/picks.py",
+   "caught_by": "team",
+   "test": "tests/test_picks.py::test_a_draft_pick_side_must_be_home_or_away_not_free_text",
+   "seconds": 118.6
+  },
+  {
+   "key": "rejections_shown",
+   "group": "value",
+   "claim": "A pick the guardrail drops shows up in the answer's caveats",
+   "said_in": "README",
+   "file": "agents/picks.py",
+   "caught_by": "team",
+   "test": "tests/test_demo.py::test_fabricated_price_is_dropped_and_reported",
+   "seconds": 69.4
+  },
+  {
+   "key": "no_shell_ask",
+   "group": "tools",
+   "claim": "The interactive agents have no built-in file or shell tools",
+   "said_in": "README, code comment",
+   "file": "agents/orchestrator.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_neither_entry_point_gives_the_agents_a_shell_or_file_tool",
+   "seconds": 196.3
+  },
+  {
+   "key": "no_shell_picker",
+   "group": "tools",
+   "claim": "The weekly picker has no built-in file or shell tools",
+   "said_in": "README",
+   "file": "agents/predictor.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_neither_entry_point_gives_the_agents_a_shell_or_file_tool",
+   "seconds": 196.2
+  },
+  {
+   "key": "no_bet_tool",
+   "group": "tools",
+   "claim": "Recommend-only: no tool that places a bet is ever offered",
+   "said_in": "README, AGENTS",
+   "file": "agents/orchestrator.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_recommend_only_no_agent_is_ever_offered_a_tool_that_acts",
+   "seconds": 187.7
+  },
+  {
+   "key": "analyst_owns_context",
+   "group": "tools",
+   "claim": "The orchestrator cannot read injury documents itself",
+   "said_in": "README",
+   "file": "agents/orchestrator.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_orchestrator_cannot_call_a_specialists_tool_itself",
+   "seconds": 130.7
+  },
+  {
+   "key": "servers_read_only",
+   "group": "tools",
+   "claim": "The tool servers only read the database",
+   "said_in": "mcp_servers/common.py",
+   "file": "mcp_servers/common.py",
+   "caught_by": "team",
+   "test": "tests/test_mcp_servers.py::test_missing_database_gives_actionable_error",
+   "seconds": 104.6
+  },
+  {
+   "key": "calls_logged",
+   "group": "tools",
+   "claim": "Every tool call is stored with the agent that made it",
+   "said_in": "README",
+   "file": "agents/orchestrator.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_every_finished_tool_call_is_logged_with_its_agent_and_result",
+   "seconds": 187.9
+  },
+  {
+   "key": "stale_cap",
+   "group": "tools",
+   "claim": "Stale sportsbook prices lower the confidence cap in code",
+   "said_in": "README",
+   "file": "contracts/confidence.py",
+   "caught_by": "team",
+   "test": "tests/test_freshness.py::test_stale_flag_lowers_the_cap_but_never_raises_it",
+   "seconds": 94.4
+  },
+  {
+   "key": "no_market_cap",
+   "group": "tools",
+   "claim": "With no market, confidence is at most 2",
+   "said_in": "README",
+   "file": "contracts/confidence.py",
+   "caught_by": "team",
+   "test": "tests/test_freshness.py::test_stale_flag_lowers_the_cap_but_never_raises_it",
+   "seconds": 95.4
+  },
+  {
+   "key": "thin_market_cap",
+   "group": "tools",
+   "claim": "With fewer than 3 sources, confidence is at most 5",
+   "said_in": "README",
+   "file": "contracts/confidence.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_thin_evidence_caps_the_level",
+   "seconds": 119.3
+  },
+  {
+   "key": "strong_needs_books",
+   "group": "value",
+   "claim": "A strong tier needs at least 3 books",
+   "said_in": "README",
+   "file": "contracts/tiers.py",
+   "caught_by": "team",
+   "test": "tests/test_tiers.py::test_tier_for[0.057-2-lean]",
+   "seconds": 195.8
+  },
+  {
+   "key": "market_anchored",
+   "group": "tools",
+   "claim": "The probability is the market's; the model has no weight",
+   "said_in": "README",
+   "file": "model/anchor.py",
+   "caught_by": "team",
+   "test": "tests/test_anchor.py::test_estimate_defaults_to_the_market",
+   "seconds": 50.8
+  },
+  {
+   "key": "live_replaces_nflverse",
+   "group": "tools",
+   "claim": "The stale nflverse line is ignored when live books quote the game",
+   "said_in": "README",
+   "file": "mcp_servers/model.py",
+   "caught_by": "team",
+   "test": "tests/test_odds_api.py::test_live_books_replace_stale_nflverse_quotes",
+   "seconds": 122.4
+  },
+  {
+   "key": "wide_exchange",
+   "group": "tools",
+   "claim": "An exchange quote from a wide book is not usable",
+   "said_in": "README",
+   "file": "model/consensus.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_exchange_view_rules",
+   "seconds": 121.7
+  },
+  {
+   "key": "thin_exchange",
+   "group": "tools",
+   "claim": "An exchange quote with no real depth is not usable",
+   "said_in": "README",
+   "file": "model/consensus.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_properties.py::test_base_confidence_never_exceeds_the_cap_for_any_market",
+   "seconds": 229.2
+  },
+  {
+   "key": "docs_before_kickoff",
+   "group": "tools",
+   "claim": "The analyst never sees a document published after kickoff",
+   "said_in": "README",
+   "file": "mcp_servers/context.py",
+   "caught_by": "team",
+   "test": "tests/test_context.py::test_game_context_is_point_in_time_and_per_game",
+   "seconds": 53.8
+  },
+  {
+   "key": "not_kicked_off",
+   "group": "cycle",
+   "claim": "A run only picks games that have not kicked off",
+   "said_in": "README",
+   "file": "agents/predictor.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_games_already_picked_started_or_final_are_not_picked_again",
+   "seconds": 126.1
+  },
+  {
+   "key": "no_double_pick",
+   "group": "cycle",
+   "claim": "Nothing is picked twice",
+   "said_in": "README",
+   "file": "agents/predictor.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_a_game_already_picked_is_not_picked_again_before_it_kicks_off",
+   "seconds": 188.0
+  },
+  {
+   "key": "early_slate",
+   "group": "cycle",
+   "claim": "The early slate stops before Sunday's inactives",
+   "said_in": "README",
+   "file": "agents/predictor.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_early_slate_takes_thursday_and_the_london_game_and_all_takes_the_rest",
+   "seconds": 120.7
+  },
+  {
+   "key": "veto_sticks",
+   "group": "cycle",
+   "claim": "A vetoed lesson stays vetoed",
+   "said_in": "README",
+   "file": "model/memory.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_a_lesson_rejected_in_the_database_stays_rejected_without_the_veto_file",
+   "seconds": 188.1
+  },
+  {
+   "key": "veto_file",
+   "group": "cycle",
+   "claim": "A veto in lessons_vetoed.txt holds in the scheduled runs",
+   "said_in": "README",
+   "file": "model/memory.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_vetoed_lessons_stay_off_even_on_a_rebuilt_database",
+   "seconds": 128.6
+  },
+  {
+   "key": "lesson_min_games",
+   "group": "cycle",
+   "claim": "A lesson needs at least 8 graded games in its group",
+   "said_in": "README",
+   "file": "model/memory.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_lessons_need_a_sample_are_active_at_once_fade_and_can_be_rejected",
+   "seconds": 118.7
+  },
+  {
+   "key": "log_exported",
+   "group": "cycle",
+   "claim": "The decision log of a scheduled run is kept",
+   "said_in": "NOTES (cbcc5a7)",
+   "file": "data/collect.py",
+   "caught_by": "team",
+   "test": "tests/test_collect.py::test_round_trip_keeps_text_nulls_and_skips_synthetic",
+   "seconds": 50.3
+  },
+  {
+   "key": "late_pick_not_graded",
+   "group": "grading",
+   "claim": "A pick made after kickoff is never graded",
+   "said_in": "code",
+   "file": "model/prediction_grading.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_grading_ignores_late_predictions_ties_and_regrades_nothing",
+   "seconds": 122.2
+  },
+  {
+   "key": "wrong_pick_costs",
+   "group": "grading",
+   "claim": "A wrong pick scores minus its confidence",
+   "said_in": "README",
+   "file": "model/prediction_grading.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_grade_row_points_and_briers",
+   "seconds": 121.7
+  },
+  {
+   "key": "tie_is_zero",
+   "group": "grading",
+   "claim": "A tie is neither a hit nor a miss",
+   "said_in": "README",
+   "file": "model/prediction_grading.py",
+   "caught_by": "team",
+   "test": "tests/test_predictions.py::test_grade_row_points_and_briers",
+   "seconds": 122.2
+  },
+  {
+   "key": "passcode",
+   "group": "app",
+   "claim": "On the public site a live run needs the passcode",
+   "said_in": "README, HOSTING",
+   "file": "app/main.py",
+   "caught_by": "team",
+   "test": "tests/test_public_mode.py::test_wrong_passcode_stays_locked_and_right_one_unlocks",
+   "seconds": 148.4
+  },
+  {
+   "key": "no_passcode_locked",
+   "group": "app",
+   "claim": "With no passcode set, live runs stay locked",
+   "said_in": "HOSTING",
+   "file": "app/main.py",
+   "caught_by": "team",
+   "test": "tests/test_public_mode.py::test_no_passcode_configured_means_nobody_can_unlock",
+   "seconds": 161.5
+  },
+  {
+   "key": "live_run_limit",
+   "group": "app",
+   "claim": "A public session has a live-run limit",
+   "said_in": "HOSTING",
+   "file": "app/main.py",
+   "caught_by": "evaluation",
+   "test": "tests/test_eval_rules.py::test_a_public_session_cannot_start_more_live_runs_than_its_limit",
+   "seconds": 189.8
+  },
+  {
+   "key": "passcode_tries",
+   "group": "app",
+   "claim": "Passcode guesses are limited",
+   "said_in": "HOSTING",
+   "file": "app/main.py",
+   "caught_by": "team",
+   "test": "tests/test_public_mode.py::test_passcode_attempts_are_limited_per_session",
+   "seconds": 119.3
+  }
+ ],
+ "described_only": [
+  {
+   "key": "value_not_started",
+   "claim": "A value pick is for an upcoming game",
+   "said_in": "app question, orchestrator prompt",
+   "why": "scan_slate, build_picks and the guardrail never look at the kickoff time (probe P-10)"
+  },
+  {
+   "key": "text_numbers",
+   "claim": "The guardrail rejects any number that does not trace to a logged tool call",
+   "said_in": "README",
+   "why": "only a pick's price and probabilities are checked; numbers in the summary, the reasoning and the caveats are free text"
+  },
+  {
+   "key": "verdict_copied",
+   "claim": "The orchestrator copies the analyst's verdict exactly",
+   "said_in": "predictor prompt",
+   "why": "the stored verdict is checked against documents, but never compared with what the analyst replied"
+  },
+  {
+   "key": "objections_copied",
+   "claim": "The orchestrator copies EVERY objection the skeptic raised",
+   "said_in": "predictor prompt",
+   "why": "a dropped objection leaves no trace in the checks"
+  },
+  {
+   "key": "says_stale",
+   "claim": "When prices are stale the agents must say so",
+   "said_in": "README",
+   "why": "the cap is code; the sentence in the summary is prompt only"
+  },
+  {
+   "key": "follows_lessons",
+   "claim": "The picker follows every active lesson",
+   "said_in": "predictor prompt",
+   "why": "moves are tagged, not checked against the lesson's direction (P-9)"
+  },
+  {
+   "key": "stake_cap",
+   "claim": "Any staking guidance is capped at 1-2% of a bankroll",
+   "said_in": "README",
+   "why": "a fixed sentence the app prints; no stake is computed, and free text is not checked"
+  },
+  {
+   "key": "quote_age",
+   "claim": "The best price is one a book is offering",
+   "said_in": "README",
+   "why": "each book's latest quote counts with no age limit (R4)"
+  },
+  {
+   "key": "news_vs_report",
+   "claim": "An official report outranks a headline",
+   "said_in": "nowhere",
+   "why": "any retrieved document can back a claim (P-5); R8 and R13 case 5"
+  }
+ ]
+}

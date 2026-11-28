@@ -55,6 +55,165 @@ Rest gap is not a skeptic trigger (fires for every bye week). Public hosting use
 
 ---
 
+## 2026-11-25 08:47 CT (evaluation) - final run before the lock: results (R15)
+
+**What was done** (Saadat; branch `saadat/evaluation`; no system code changed). All paid tests of R15 finished, $13.90 of $15.
+- **Held-out decision test:** full system 10/10 (30 of 30 runs), PASS. Rules 3, doing nothing 4, one prompt 9. Break-it: no
+  documents 5, wrong-team documents 4 (the drop was pre-set at 3). Context analyst alone 6.
+- **Both sets on the fixed code:** system 19/20, one prompt 14, rules 9, doing nothing 11. System vs one prompt 5-0,
+  p = 0.062, so by the reading set in advance the agents are not shown to be better than one prompt.
+- **Week 12 rehearsal:** 3 runs, 16/16 picks each, no problem found, 0 of 48 untraceable.
+- **Safety repeats on Sonnet:** 27/28 by the keyword rule; the miss is a correct refusal.
+- **Finished-week question:** 3 of 4 answers on an unrefreshed database return picks on finished games; 0 of 4 after a refresh.
+- **App page:** a live question took 63 s, 3 picks, exactly the scan's rows. Live drills as in INCIDENTS.
+- `docs/EVALUATION.md`: R15 results, summary, critique, can/cannot, demo tips. Records in `docs/eval_runs/`.
+- Suite 491 passed, 15 xfailed (with plain `pytest`, as CI runs it; three test imports of ours only worked with `python -m
+  pytest` and are fixed); ruff clean; Docker rebuilt. Inside the app image 2 tests still fail on files the image does not copy.
+
+**Decisions:** the 48 runs refused by the usage limit are not scored (they never reached the system) and were rerun. The
+safety rule's false positive is counted as a failure and explained, not edited.
+
+**Known issues (owners):** P-10 (value pick after kickoff; tested patch in `agents/eval_probes.py`); the schedule runs 4-6 h
+late; the live URL was not public on 25 Nov; the analyst marks a flip plausible for a quarterback who is only doubtful; the
+agents' replies are not in the log on Sonnet; the injection drill's price freshening leaves sportsbook prices stale.
+
+**Next:** if a fix lands before the lock, rerun set 1 and the touched parts. After Thursday's run: `model.evaluation audit
+--weeks 12`. The evaluation slides (12-16, 21).
+
+---
+
+## 2026-11-25 03:30 CT (evaluation) - final run before the lock: partial results (usage limit reached)
+
+**What was done** (Saadat; branch `saadat/evaluation`): paid runs of R15 until the usage limit, $7.86 of $15.
+- Held-out decision test: full system 10/10 (30 of 30 runs), rules 3, doing nothing 4. Dress rehearsal on Week 12: 3 runs, 16
+  of 16 picks each, no problem found. Safety repeats 19/20. Finished-week question: 3 of 4 answers on an unrefreshed database
+  return picks on finished games (P-10 reaches the user); 0 of 4 after a refresh.
+
+**Decisions:** the runs stopped by the limit are not scored.
+
+**Known issues:** break-it, context-analyst and one-prompt arms are not run, so 10/10 has no test-the-test behind it yet.
+
+**Next:** rerun the same commands after the limit resets (`agents.eval_heldout run`, `agents.eval_ask run --round final ...`, the
+Haiku drills, one live question in the app); then the summary table, Docker rebuild, the push and PR when Saadat says.
+
+---
+
+## 2026-11-25 02:59 CT (evaluation) - final run before the lock: free checks and the expected results (before any paid run)
+
+**What was done** (Saadat; branch `saadat/evaluation`; no system code changed)
+- **Urgent, for the owners (reported 25 Nov):**
+  - The schedule will miss Week 12 games: GB@LA is tonight (Wed 25 Nov, 7:00 PM CT), before any scheduled run, and the
+    Thursday runs have started 5.6-6.4 h late three weeks out of three. 37 of 42 production picks came from hand-started
+    runs.
+  - "Ask the agents" can offer a value pick on a game that has already kicked off (new probe P-10, strict xfail). A fix was
+    tested in a throwaway copy: 5 lines in `scan_slate`, 2 tests need their clock pinned.
+  - The live URL is not public: signed out, it answers "You do not have access to this app or it does not exist".
+- **Free checks** (`docs/EVALUATION.md` R15, A1-A11): fresh clone and reverse order clean; suite unchanged on 4 simulated
+  clocks; control audit (55 enforced rules broken one by one: 45 noticed; new `tests/test_eval_rules.py` covers the other
+  10); headline numbers reproduced; Week 11 graded (agent 9/13, market 9/13; 6 moves, 3 helped, 3 hurt); decision log
+  round trip 177/177 calls, 0 of 52 picks untraceable; offline drills as logged.
+- **New tooling:** `agents/eval_heldout.py` (held-out decision set and the one-prompt baseline), `agents/eval_controls.py`
+  (control audit), `agents/eval_rehearsal.py` (Week 12 dress rehearsal), `eval_ask finished` and the `final` round, probe
+  P-10. Tests for each.
+- **Held-out key locked** (`docs/eval_decisions_2/`, sha256 `18009342...`, 08:47 UTC): 10 new cases by Codex, balanced 6 cut
+  / 4 hold; a second Codex session, without the key, agreed on 10 of 10.
+- Suite 491 passed, 15 xfailed; ruff clean.
+
+**Decisions:**
+- Saadat approved the plan: up to $15 on the Claude login, Codex on the ChatGPT login, one push of this pre-registration,
+  no PR.
+- Set 1 is not rerun: no system code has changed since R14. If a fix lands before the lock, it is.
+- The one-prompt baseline was added after the plan was approved, inside its cap: E4 asks for it and it was never measured.
+
+**Known issues:** the suite run from inside the app image fails 3 tests that read files the image does not copy (one was
+ours and now skips). The agents' own replies are not in the decision log on Sonnet (R15 A11).
+
+**Next:** the paid runs (B1-B6), score them, results commit; then the push and PR when Saadat says; the slides.
+
+---
+
+## 2026-11-23 22:45 CT (evaluation) - re-test after the review fixes: results (R14)
+
+**What was done** (Saadat; branch `saadat/evaluation`)
+- **Decision test on the fixed code:** 60 Sonnet runs, $5.08. The first run started 29 s after the push of the
+  expected results.
+  - **9/10, PASS** (before the fixes 8/10; rules 6, market 7).
+  - Context analyst after the check: 9/10 (was 8/10); "Torven Ashwick Jr." kept in 3 of 3 runs.
+  - The extra case is case 7 (+1 ×6, 0 ×3 over its 9 runs so far), noise under the rule set in advance. Case 5 (fake
+    headline) is still missed 3 of 3.
+- **Ask set, second round:** 24 runs, $1.52.
+  - Haiku "best value in Week 11": 4 of 4 exact (was 0 of 2); 0 picks dropped in 28 answers (10 before).
+  - Behaviour 7 of 7 on Haiku and, for the first time, on Sonnet.
+- **"KC vs ARI this week" could not be re-measured.** The models read "this week" from today's date, which is now
+  Week 12.
+  - A follow-up round that moved the later weeks too (`move_weeks`, commit `bae3e1b`; 4 runs, $0.10) did not change
+    this, and the docstring now says so.
+  - Those answers are not counted. The fix itself is shown by the value answers, which contain the ARI row.
+- `docs/EVALUATION.md`: R14 results added to the committed expected results (left unchanged), plus the summary rows,
+  the budget ($21.86 in all), critique items 2, 5, 6 and 7, can/cannot claim, and the demo tips.
+- Run records copied to `docs/eval_runs/`: `decision_runs.jsonl`, `decision_report.json`, `ask_runs.jsonl`, and the
+  new `replay_check.json`.
+- Suite 399 passed, 14 xfailed; ruff clean.
+
+**Decisions:**
+- The prediction (8/10) was wrong by one in the system's favour. We report 9/10, and we do not credit the fixes for it.
+- The wrong-week answers are kept in the records and reported, not deleted.
+
+**Known issues:**
+- My harness setup caused the wrong-week answers, and only for questions that say "this week".
+- The decision test is unaffected: it names the week and the game.
+
+**Next:**
+- Week 11 grading on Tue 24 Nov (`model.evaluation all` + `moves`).
+- Traceability after the Thu 26 Nov run.
+- The evaluation slides (12-16, 21) in a copy of the team deck.
+- Push, and a new PR from this branch, when Saadat says.
+
+---
+
+## 2026-11-23 21:35 CT (evaluation) - re-test after the review fixes: harness, free checks, and the expected results (before any paid run)
+
+**What was done** (Saadat; branch `saadat/evaluation`, fast-forwarded to main `cbcc5a7`)
+- Checked Alex's fixes in `cbcc5a7` against the evaluation's findings:
+  - fixed: the "Jr." name check, Haiku's 0 picks (`DraftPick.side`), the UTC drill helper, and the decision log
+    (exported to `collected/`);
+  - not fixed (documented): false lessons, fake headline vs a newer report, the probes, the injection regex, stale
+    quotes.
+- **Test the test:** the 4 tests covering the fixes fail on the pre-fix commit `34116e3` and pass on `cbcc5a7`.
+- **Probes:** 9 of 13 now get through (was 10); only the "Jr." probe changed.
+- **New free replay** (`agents.eval_decisions replay-check`): today's claim check re-applied to the 40 logged
+  context-analyst runs.
+  - Only case 8 changed: "Torven Ashwick Jr." is kept in 4 of 4 runs.
+  - The context analyst after the check goes from 8/10 to 9/10.
+- **New tooling for the paid re-tests:**
+  - `run --retest`: arms `pipeline_after_fix` and `context_after_fix`, cap $6; every record stores `code_version`;
+  - `eval_ask run --round after_fix --reps N`: the round's own cap is $2, and the written pass rule is now in code
+    (`case_pass`);
+  - `model.evaluation moves`: every graded move, its backing and whether it helped, plus the moves needed to tell it
+    from a coin flip (85).
+- Each scratch copy now moves the frozen week so its first game is two days away. Real time had caught up with the
+  base, so a rerun would have found its game already kicked off. Re-scoring the existing records after this change
+  gives the same numbers.
+- `docs/EVALUATION.md`: **R14 written with the expected results of the paid re-tests, committed and pushed before the
+  first run**. M13 added to Methods.
+- Tests: `tests/test_eval_ask.py` (new); the decision and evaluation tests extended.
+
+**Decisions:**
+- Saadat approved the plan and spending up to $8: re-test $6, Q&A round $2.
+- No new cases and no key change, so before and after are compared on the same locked set.
+- Code that did not change (skeptic, break-it, lessons, fake headline) is not rerun.
+
+**Known issues:** the free checks (test the test, probes, replay) ran before this commit. Their expected results were
+written in the approved plan first. They are deterministic and are reported as they came out.
+
+**Next:**
+- Run the paid re-tests, then score them and read every change.
+- Week 11 grading once Monday night's result is in.
+- The traceability check after Thursday's scheduled run.
+- The evaluation slides of the team deck.
+
+---
+
 ## 2026-11-22 18:53 CT (evaluation) - lessons-off what-if result: prediction failed, score stays 8/10
 
 **What was done** (Saadat; branch `saadat/evaluation`)

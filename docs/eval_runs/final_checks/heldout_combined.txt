@@ -1,0 +1,9 @@
+BOTH SETS ON THE FIXED CODE (full system = majority of 3 Sonnet runs)
+  set 1  n=10  system 9  one prompt 5  rules 6  doing nothing 7
+  set 2  n=10  system 10  one prompt 9  rules 3  doing nothing 4
+  both   n=20  system 19  one prompt 14  rules 9  doing nothing 11
+  system vs one_prompt: only the system right 5, only one_prompt right 0, same 15; sign test p = 0.062
+  system vs rules: only the system right 10, only rules right 0, same 10; sign test p = 0.002
+  system vs market: only the system right 9, only market right 1, same 10; sign test p = 0.021
+  system: single runs right 56/60
+  one prompt: single runs right 43/60

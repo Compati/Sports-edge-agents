@@ -1,0 +1,6 @@
+18h00CT_not_refreshed              next week with prices: (2026, 12); scan_slate week 12: 16 games, 15 already kicked off; tiered rows 3, on started games 3; odds_stale True
+18h00CT_refreshed                  next week with prices: (2026, 12); scan_slate week 12: 1 games, 0 already kicked off; tiered rows 0, on started games 0; odds_stale True
+19h30CT_not_refreshed              next week with prices: None; scan_slate week 12: 16 games, 16 already kicked off; tiered rows 3, on started games 3; odds_stale False
+19h30CT_refreshed                  next week with prices: None; scan_slate week 12: ValueError: No unplayed games for season 2026 week 12; odds_stale False
+Sun13h00CT_not_refreshed           next week with prices: (2026, 12); scan_slate week 12: 16 games, 11 already kicked off; tiered rows 3, on started games 3; odds_stale True
+Sun13h00CT_refreshed               next week with prices: (2026, 12); scan_slate week 12: 5 games, 0 already kicked off; tiered rows 0, on started games 0; odds_stale True

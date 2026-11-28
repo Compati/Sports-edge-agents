@@ -1,0 +1,5 @@
+decision test (full system) {'runs': 120, 'runs with an agent reply in the log': 10, 'verdicts': 10, 'objections raised': 11, 'objections missing from the record': 0, 'severity changed': 0}
+weekly picker (R8) {'runs': 13, 'runs with an agent reply in the log': 5, 'verdicts': 65, 'objections raised': 40, 'objections missing from the record': 1, 'severity changed': 0, 'verdict dropped': 2}
+TOTAL {'runs': 133, 'runs with an agent reply in the log': 15, 'verdicts': 75, 'objections raised': 51, 'objections missing from the record': 1, 'severity changed': 0, 'verdict dropped': 2}
+   ('var/eval_live\\full_haiku_2.duckdb', '2026_11_NO_CHI', 'dropped')
+   ('var/eval_live\\no_lesson_haiku_1.duckdb', '2026_11_ARI_KC', 'dropped')

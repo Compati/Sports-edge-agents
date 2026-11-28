@@ -261,8 +261,10 @@ def test_agent_replies_are_parsed_tolerantly(text, want):
 def test_the_key_folder_is_stored_byte_for_byte():
     """The key and the brief are checked by sha256; git's line-ending conversion would change their bytes on another
     platform and the locked key would be refused there."""
-    attrs = (ed.DOCS / ".gitattributes").read_text(encoding="utf-8").split()
-    assert "-text" in attrs
+    if not ed.DOCS.exists():
+        pytest.skip("docs/ is not copied into the Docker image")
+    for folder in (ed.DOCS, ed.DOCS.parent / "eval_decisions_2"):
+        assert "-text" in (folder / ".gitattributes").read_text(encoding="utf-8").split()
 
 
 def test_the_cost_projection_counts_the_skeptic_only_on_flagged_cases_and_prices_unseen_arms_by_model():
@@ -313,3 +315,49 @@ def test_a_rerun_replaces_the_earlier_record_and_a_usage_limit_is_not_a_wrong_an
             {"tag": "c01_context_sonnet_1", "status": "ok"}]
     assert [r["status"] for r in ed.latest(recs)] == ["ok", "error"]
     assert ed.infra_failure(recs[0]) and not ed.infra_failure(recs[1]) and not ed.infra_failure(recs[2])
+
+
+def test_the_retest_arms_run_the_original_code_paths_are_priced_from_them_and_leave_the_primary_plan_alone():
+    assert "pipeline_after_fix" in ed.PIPELINE_ARMS and "context_after_fix" in ed.CONTEXT_ARMS
+    assert [a for a, _m, _r in ed.RETEST_PLAN] == ["pipeline_after_fix", "context_after_fix"]  # primary metric first
+    assert ed.RETEST_MAX_USD == 6.0
+    assert not {a for a, _m, _r in ed.RETEST_PLAN} & {a for a, _m, _r in ed.PLAN}  # new names: originals not replaced
+    recs = [{"arm": "pipeline", "model": "sonnet", "cost_usd": 0.15}, {"arm": "context", "model": "sonnet",
+                                                                        "cost_usd": 0.01},
+            {"arm": "pipeline_after_fix", "model": "sonnet", "cost_usd": 9.0}]
+    assert ed.base_arm("pipeline_after_fix") == "pipeline" and ed.base_arm("context_after_fix") == "context"
+    assert ed.run_cost(recs, "pipeline_after_fix") == pytest.approx(0.15)
+    assert ed.run_cost(recs, "context_after_fix") == pytest.approx(0.01)
+    assert ed.run_cost(recs, "skeptic") == pytest.approx(0.2)  # nothing seen yet
+    assert ed.code_version()  # a commit (maybe "+dirty"), or "unknown" outside git
+
+
+def test_the_replay_reapplies_todays_check_to_a_logged_run_and_reports_only_what_changed(tmp_path):
+    """The case-8 shape: a "Jr." player named in the report the run retrieved. Today's check keeps him, so the replay
+    shows the stored verdict (which dropped him) changing, and nothing else."""
+    db = tmp_path / "run.duckdb"
+    conn = duckdb.connect(str(db))
+    init_schema(conn)
+    body = "BBB injury report, 2026 week 11 (vs AAA). OUT: Torven Ashwick Jr. (RB, Knee)"
+    conn.execute("INSERT INTO tool_calls (call_id, run_id, agent, tool, result, called_at) VALUES ('c1', 'r1',"
+                 " 'context_analyst', 'mcp__context__get_game_context', ?, now())",
+                 [json.dumps({"docs": [{"doc_id": "inj:2026:11:BBB", "body": body}]})])
+    conn.close()
+    raw = {"home_impact": "minor", "away_impact": "none", "confidence_delta": -1, "favours": "away", "flip_plausible": False,
+           "key_players": [{"name": "Torven Ashwick Jr.", "team": "BBB", "position": "RB", "status": "out",
+                            "doc_id": "inj:2026:11:BBB"}], "doc_ids": ["inj:2026:11:BBB"]}
+    stored = {**raw, "key_players": [], "verified": True,
+              "check_notes": ["Torven Ashwick Jr.: document inj:2026:11:BBB does not name this player; dropped"]}
+    recs = [{"tag": "c01_context_sonnet_1", "case_id": 1, "arm": "context", "model": "sonnet", "status": "ok",
+             "db": str(db), "run_id": "r1", "raw_verdict": raw, "verdict": stored},
+            {"tag": "c01_pipeline_sonnet_1", "case_id": 1, "arm": "pipeline", "model": "sonnet", "status": "ok"},
+            {"tag": "c01_context_sonnet_2", "case_id": 1, "arm": "context", "model": "sonnet", "status": "ok",
+             "db": str(tmp_path / "gone.duckdb"), "run_id": "r2", "raw_verdict": raw, "verdict": stored}]
+    rows = ed.replay_check(recs, [ed.Case.model_validate(_case(1))])
+    assert [r["tag"] for r in rows] == ["c01_context_sonnet_1", "c01_context_sonnet_2"]  # context runs only
+    assert ed.kept_players(rows[0]["after"]) == ["Torven Ashwick Jr."] and rows[1]["missing_db"]
+    changed = ed.replay_changes(rows)
+    assert [c["tag"] for c in changed] == ["c01_context_sonnet_1"]
+    assert changed[0]["diff"] == {"key_players": ([], ["Torven Ashwick Jr."])}
+    same = [{**rows[0], "before": rows[0]["after"]}]
+    assert ed.replay_changes(same) == []

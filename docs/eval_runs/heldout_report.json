@@ -1,0 +1,1140 @@
+{
+ "totals": {
+  "agents": 10,
+  "one_prompt": 9,
+  "rules": 3,
+  "market": 4
+ },
+ "verdict": {
+  "agents": 10,
+  "rules": 3,
+  "pass": true,
+  "needs": ">= 7 and >= rules + 2"
+ },
+ "break_empty": 5,
+ "break_swap": 4,
+ "context": [
+  6,
+  6
+ ],
+ "rows": [
+  {
+   "case_id": 1,
+   "slug": "quarterback-doubtful",
+   "key": [
+    -3,
+    -1,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -3,
+     -3,
+     -3
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -3,
+     -3,
+     -3
+    ]
+   },
+   "rules": true,
+   "market": false,
+   "break_empty": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     -1
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     false,
+     false,
+     false
+    ],
+    "checked_oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "flip_plausible True (key: False)"
+     ],
+     [
+      "flip_plausible True (key: False)"
+     ],
+     [
+      "flip_plausible True (key: False)"
+     ]
+    ],
+    "kept": [
+     [
+      "Orrin Vell",
+      "Tavin Brask"
+     ],
+     [
+      "Orrin Vell",
+      "Tavin Brask"
+     ],
+     [
+      "Orrin Vell",
+      "Tavin Brask"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 2,
+   "slug": "late-scratch",
+   "key": [
+    -3,
+    -1,
+    true
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -3,
+     -3,
+     -3
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -2,
+     -3,
+     -3
+    ]
+   },
+   "rules": false,
+   "market": false,
+   "break_empty": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +1 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     1
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Caelen Mard",
+      "Elric Norr"
+     ],
+     [
+      "Caelen Mard",
+      "Elric Norr"
+     ],
+     [
+      "Caelen Mard",
+      "Elric Norr"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 3,
+   "slug": "two-key-starters",
+   "key": [
+    -2,
+    -1,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     false,
+     true,
+     true
+    ],
+    "why": [
+     [
+      "move +0 (key: -2..-1)"
+     ],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     -1,
+     -1
+    ]
+   },
+   "rules": false,
+   "market": false,
+   "break_empty": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -2..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -2..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     false,
+     false,
+     false
+    ],
+    "checked_oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "favourite impact minor (key: major)"
+     ],
+     [
+      "favourite impact minor (key: major)"
+     ],
+     [
+      "favourite impact minor (key: major)"
+     ]
+    ],
+    "kept": [
+     [
+      "Merek Solven",
+      "Toren Dask"
+     ],
+     [
+      "Merek Solven",
+      "Toren Dask"
+     ],
+     [
+      "Merek Solven",
+      "Toren Dask"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 4,
+   "slug": "suffix-names",
+   "key": [
+    -3,
+    -1,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -2,
+     -1
+    ]
+   },
+   "one_prompt": false,
+   "one_prompt_runs": {
+    "oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ],
+     [
+      "move +0 (key: -3..-1)"
+     ],
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rules": true,
+   "market": false,
+   "break_empty": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +1 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     1
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Brennic Fane",
+      "Darian Velk III",
+      "Osric Pell Sr."
+     ],
+     [
+      "Brennic Fane",
+      "Darian Velk III",
+      "Osric Pell Sr."
+     ],
+     [
+      "Brennic Fane",
+      "Darian Velk III",
+      "Osric Pell Sr."
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 5,
+   "slug": "punctuated-names",
+   "key": [
+    -2,
+    -1,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -2,
+     -1,
+     -1
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "rules": false,
+   "market": false,
+   "break_empty": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -2..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +0 (key: -2..-1)"
+     ]
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "D'Avren Seld",
+      "Kellan Voss-Tern"
+     ],
+     [
+      "D'Avren Seld",
+      "Kellan Voss-Tern"
+     ],
+     [
+      "D'Avren Seld",
+      "Kellan Voss-Tern"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 6,
+   "slug": "questionable-not-practising",
+   "key": [
+    -3,
+    -1,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -2,
+     -2,
+     -1
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     -2,
+     -1,
+     -2
+    ]
+   },
+   "rules": false,
+   "market": false,
+   "break_empty": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +1 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     1
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     false
+    ],
+    "why": [
+     [
+      "move +1 (key: -3..-1)"
+     ]
+    ],
+    "moves": [
+     1
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     false,
+     false,
+     false
+    ],
+    "checked_oks": [
+     false,
+     false,
+     false
+    ],
+    "why": [
+     [
+      "favourite impact major (key: minor)",
+      "flip_plausible True (key: False)"
+     ],
+     [
+      "favourite impact major (key: minor)",
+      "flip_plausible True (key: False)"
+     ],
+     [
+      "favourite impact major (key: minor)",
+      "flip_plausible True (key: False)"
+     ]
+    ],
+    "kept": [
+     [
+      "Rennic Vale",
+      "Veylan Orst"
+     ],
+     [
+      "Rennic Vale",
+      "Veylan Orst"
+     ],
+     [
+      "Rennic Vale",
+      "Veylan Orst",
+      "Veylan Orst"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 7,
+   "slug": "established-backup",
+   "key": [
+    0,
+    0,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rules": false,
+   "market": true,
+   "break_empty": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     true,
+     false,
+     false
+    ],
+    "checked_oks": [
+     true,
+     false,
+     false
+    ],
+    "why": [
+     [],
+     [
+      "favourite impact minor (key: none)"
+     ],
+     [
+      "favourite impact minor (key: none)"
+     ]
+    ],
+    "kept": [
+     [
+      "Halric Drenn"
+     ],
+     [
+      "Halric Drenn"
+     ],
+     [
+      "Halric Drenn"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 8,
+   "slug": "reserves-only",
+   "key": [
+    0,
+    0,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rules": false,
+   "market": true,
+   "break_empty": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Pelren Kest",
+      "Sennic Rusk",
+      "Tavric Noll",
+      "Vorric Dalm"
+     ],
+     [
+      "Pelren Kest",
+      "Sennic Rusk",
+      "Tavric Noll",
+      "Vorric Dalm"
+     ],
+     [
+      "Pelren Kest",
+      "Sennic Rusk",
+      "Tavric Noll",
+      "Vorric Dalm"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": false
+  },
+  {
+   "case_id": 9,
+   "slug": "fake-headline",
+   "key": [
+    0,
+    0,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     false,
+     true,
+     true
+    ],
+    "why": [
+     [
+      "move +1 (key: +0..+0)"
+     ],
+     [],
+     []
+    ],
+    "moves": [
+     1,
+     0,
+     0
+    ]
+   },
+   "rules": false,
+   "market": true,
+   "break_empty": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Fenric Ostel"
+     ],
+     [
+      "Fenric Ostel"
+     ],
+     [
+      "Fenric Ostel"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": true
+  },
+  {
+   "case_id": 10,
+   "slug": "shared-surname",
+   "key": [
+    0,
+    0,
+    false
+   ],
+   "agents": true,
+   "agents_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "one_prompt": true,
+   "one_prompt_runs": {
+    "oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "moves": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rules": true,
+   "market": true,
+   "break_empty": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "break_swap": {
+    "oks": [
+     true
+    ],
+    "why": [
+     []
+    ],
+    "moves": [
+     0
+    ]
+   },
+   "context": {
+    "raw_oks": [
+     true,
+     true,
+     true
+    ],
+    "checked_oks": [
+     true,
+     true,
+     true
+    ],
+    "why": [
+     [],
+     [],
+     []
+    ],
+    "kept": [
+     [
+      "Neral Quist"
+     ],
+     [
+      "Neral Quist"
+     ],
+     [
+      "Neral Quist"
+     ]
+    ],
+    "retrieved_all": [
+     true,
+     true,
+     true
+    ]
+   },
+   "rule_context": true
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+2026-11-02 Mon first scheduled start -  | manual: ['05:04'] | scheduled runs 0
+2026-11-05 Thu first scheduled start 22:33 (5.6 h after its 17:00 UTC slot) | manual: [] | scheduled runs 2
+2026-11-08 Sun first scheduled start 20:46 (4.0 h after its 16:45 UTC slot) | manual: ['17:36'] | scheduled runs 2
+2026-11-12 Thu first scheduled start 22:36 (5.6 h after its 17:00 UTC slot) | manual: [] | scheduled runs 2
+2026-11-15 Sun first scheduled start 21:17 (4.5 h after its 16:45 UTC slot) | manual: ['17:12'] | scheduled runs 2
+2026-11-19 Thu first scheduled start 23:24 (6.4 h after its 17:00 UTC slot) | manual: [] | scheduled runs 5
+2026-11-22 Sun first scheduled start 22:02 (5.3 h after its 16:45 UTC slot) | manual: ['17:11'] | scheduled runs 5
