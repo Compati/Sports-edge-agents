@@ -5,24 +5,19 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## RESUME HERE (updated 2026-11-23; origin/main at `34116e3` + the uncommitted fixes below; 390 tests pass, 14 strict xfails)
+## RESUME HERE (updated 2026-11-27; origin/main `ab01f17` + the uncommitted P-10 fix below; 492 tests pass, 14 strict xfails)
 
-**State.** Demo Mon 30 Nov, code freeze Wed 25 Nov. Week 11 is fully picked (Thu IND@HOU on the new restructure, Sun's 12 games; Sunday's slate was a manual run). Teammate's evaluation PR #6 is MERGED
-(`docs/EVALUATION.md`, `model/evaluation.py`, decision test in `docs/eval_decisions/`: agents 8/10 vs plain rules 6 and market 7). I reproduced its audit, its suite (385 pass) and the name-check bug before merging.
+**FREEZE.** The 25 Nov freeze was missed by two days; no system code changed after `cbcc5a7` (23 Nov), only bot `collected/` commits. Teammate PRs #6 and #7 (evaluation: `docs/EVALUATION.md` R1-R15, `agents/eval_*.py`, no
+production code) are merged. The one allowed change after the freeze: **P-10** in `mcp_servers/model.scan_slate` (a game past its kickoff is no longer offered by "Ask the agents", whatever its status says; synthetic demo games
+are exempt; two tests in `tests/test_odds_api.py` now pin the clock). After that commit: tag `v1.0-demo`, then only `collected/` commits until the demo (Mon 30 Nov).
 
-**Fixed after the PR review (uncommitted, tests pass, container rebuilt):**
-- `agents/analysis._mentions`: names ending in "Jr."/"Sr."/"III" were never found (`` after a full stop). Now lookarounds plus a suffix-stripped match. It had dropped real players from verdicts.
-- `agents/picks.DraftPick.side` typed as `Side` (Haiku's "NO (away)" dropped every "Ask the agents" pick; test added).
-- `agents/failure_drills.freshen_prices` shifts to UTC now (was the machine's zone, so 6 h stale in Chicago).
-- `data/collect.py` now exports/imports `agent_runs.csv` + `tool_calls.csv` (~0.9 MB for 29 runs): CI rebuilt its DB each run and threw the decision log away, so no pick was traceable. Round trip verified on real data;
-  picks made BEFORE this change stay untraceable (their runs were never saved). **Check after the next scheduled run that `python -m model.evaluation audit` shows the new picks as traceable.**
-- News feeds retry 3x and log what a failed feed returned (ESPN's RSS failed to parse in CI in 4 of 5 runs, fine locally; cause unknown until a failure logs its response).
+**Checked 27 Nov.** The decision-log export works in CI: the audit on a fresh import shows the 2 week-12 picks traceable (44 picks, 42 untraceable = the older ones, whose runs were never saved).
+**Thanksgiving gap:** the first scheduled run started 00:56 UTC Fri 27 Nov, hours after the Thursday afternoon kickoffs, so only KC@BUF and DEN@PIT have week-12 picks (PR 7 saw the same lateness on 6 of 6 pick days). Before Sunday's slate,
+**run "Weekly picks" by hand (slate = early/all)**. **Unverified:** whether the live URL is public. PR 7 saw "You do not have access" signed out; my earlier "public" check used a browser that may have been signed in to Streamlit. Check Settings, Sharing,
+then open it in a private window. The app was asleep today.
 
-**Known and NOT fixed (decided to document, not change before the freeze):** lesson loop writes false lessons (MIN_N=8, 0.12 gap: 47% false-lesson rate for a calibrated agent); a fake "QB out" headline beats a newer official report; injection regex catches 10 of 30
-reworded attacks (the model itself ignored them); 10 of 13 claim-check probes get through. Proposed fixes are in `docs/EVALUATION.md` (R5, R8, R13).
-
-**Top next steps:** watch the Sunday 29 Nov run (last full one before the demo); the ablation (code baseline vs full agent vs no skeptic); re-record the demo replay (still the old five-specialist run) and a backup screen recording;
-decide the flip path (I-3); README cost section; wake the hosted URL an hour before presenting.
+**Left to do before the demo:** re-record the demo replay (still the old five-specialist run) and a screen-recorded backup video; README cost section (Haiku about $0.04, Sonnet about $0.50 per 13-game week); wake the URL an hour before
+presenting; no keys on screen. Known and not fixed (documented in `docs/EVALUATION.md`): false lessons from the lesson loop, a fake headline beating a newer official report, weak injection regex.
 
 **Earlier state (2026-11-17, now committed as `28f50e7`):** the sections below are from that update.
 

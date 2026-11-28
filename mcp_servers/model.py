@@ -105,6 +105,11 @@ def scan_slate(db: Database, req: ScanSlateRequest) -> ScanSlateResponse:
             f" WHERE season = ? AND week = ?{status_filter} ORDER BY kickoff, game_id",
             [req.season, req.week],
         )
+        if not req.include_final:
+            # nflverse marks a game final hours after the whistle (or never, if nobody refreshed): a game past its
+            # kickoff is not a pick to offer, whatever its status says. Synthetic demo games keep their fake dates.
+            now = _now()
+            games = [g for g in games if g["is_synthetic"] or g["kickoff"] is None or g["kickoff"] > now]
         if not games:
             kind = "" if req.include_final else "unplayed "
             raise ValueError(f"No {kind}games for season {req.season} week {req.week}")

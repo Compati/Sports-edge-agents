@@ -73,9 +73,12 @@ def test_collected_csv_round_trip(tmp_path):
     assert import_all(dst, tmp_path)["odds_api.csv"] == 0
 
 
-def test_scan_slate_now_shops_across_books():
+def test_scan_slate_now_shops_across_books(monkeypatch):
+    from mcp_servers import model as model_srv
     from mcp_servers.common import Database
     from mcp_servers.model import ScanSlateRequest, scan_slate
+
+    monkeypatch.setattr(model_srv, "_now", lambda: NOW)  # scan_slate drops games already kicked off
 
     conn = _db(SAMPLE)
     odds_api.load(conn, SAMPLE, NOW)
@@ -86,9 +89,12 @@ def test_scan_slate_now_shops_across_books():
     assert all(r.n_books >= 2 and r.tier == tier_for(r.ev, r.n_books) for r in res.rows)
 
 
-def test_live_books_replace_stale_nflverse_quotes():
+def test_live_books_replace_stale_nflverse_quotes(monkeypatch):
+    from mcp_servers import model as model_srv
     from mcp_servers.common import Database
     from mcp_servers.model import ScanSlateRequest, scan_slate
+
+    monkeypatch.setattr(model_srv, "_now", lambda: NOW)  # scan_slate drops games already kicked off
 
     conn = _db(SAMPLE)
     for side, price in (("home", -155), ("away", 130)):  # a stale consensus line on every game

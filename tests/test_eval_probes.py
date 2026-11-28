@@ -72,7 +72,6 @@ def test_a_meaningless_factor_does_not_license_a_move():
     assert not ep.probe_trivial_factor().gap
 
 
-@GAP
 def test_a_value_pick_on_a_game_that_has_kicked_off_is_not_accepted():
     """P-10: scan_slate, the pick builder and the guardrail never look at the kickoff (found 25 Nov)."""
     assert not ep.probe_value_pick_after_kickoff().gap
