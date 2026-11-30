@@ -89,3 +89,30 @@ def test_kickoff_is_converted_from_eastern_to_utc():
     assert kickoff_utc("2023-09-07", "20:20") == pd.Timestamp("2023-09-08 00:20")  # EDT, UTC-4
     assert kickoff_utc("2023-12-10", "13:00") == pd.Timestamp("2023-12-10 18:00")  # EST, UTC-5
     assert kickoff_utc("2023-12-10", float("nan")) == pd.Timestamp("2023-12-10 18:00")
+
+
+def test_schedules_come_from_the_nflverse_release_and_fall_back_to_the_library(monkeypatch):
+    """28 Nov 2026: habitatring.com (nfl_data_py's source) began answering 404, so every refresh had no games."""
+    import pandas as pd
+
+    from data import nflverse
+
+    frame = pd.DataFrame({"season": [2025, 2026, 2026], "week": [1, 1, 2], "game_id": ["a", "b", "c"]})
+    seen = {}
+
+    def fake_read(url):
+        seen["url"] = url
+        return frame
+
+    monkeypatch.setattr(nflverse.pd, "read_csv", fake_read)
+    assert nflverse._schedules([2026])["game_id"].tolist() == ["b", "c"]
+    assert seen["url"].endswith("/schedules/games.csv")
+
+    import nfl_data_py
+
+    def broken(url):
+        raise OSError("404")
+
+    monkeypatch.setattr(nflverse.pd, "read_csv", broken)
+    monkeypatch.setattr(nfl_data_py, "import_schedules", lambda years: frame[frame["season"].isin(years)])
+    assert nflverse._schedules([2025])["game_id"].tolist() == ["a"]

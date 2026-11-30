@@ -240,12 +240,24 @@ def _weekly(year: int) -> pd.DataFrame:
         return w.rename(columns={"team": "recent_team"})
 
 
+def _schedules(seasons: list[int]) -> pd.DataFrame:
+    """The season schedules with scores. nfl_data_py reads habitatring.com, which began answering 404 on 28 Nov 2026 and
+    took every refresh down (no games, so nothing to pick). The same file is a release asset of nflverse-data, so
+    read that first and keep the library as the fallback."""
+    try:
+        sched = pd.read_csv(f"{RELEASES}/schedules/games.csv")
+    except Exception:  # noqa: BLE001 - network or URL change: let the library try its own source
+        import nfl_data_py as nfl
+
+        return nfl.import_schedules(seasons)
+    return sched[sched["season"].isin(seasons)]
+
+
 def fetch(start: int, end: int):
     """Download from nflverse. A season with no published play-by-play / weekly data is skipped."""
-    import nfl_data_py as nfl
 
     seasons = list(range(start, end + 1))
-    sched = nfl.import_schedules(seasons)
+    sched = _schedules(seasons)
     pbps, weeklies = [], []
     for y in seasons:
         for getter, sink, what in ((_pbp, pbps, "play-by-play"), (_weekly, weeklies, "weekly")):
