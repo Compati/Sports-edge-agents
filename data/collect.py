@@ -69,6 +69,12 @@ ANALYSIS_COLUMNS = {
     "skeptic_candidate": "BOOLEAN", "candidate_reasons": "VARCHAR", "skeptic_consulted": "BOOLEAN",
     "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN", "move_backing": "VARCHAR",
 }
+LINE_PICK_COLUMNS = {
+    "line_pick_id": "VARCHAR", "run_id": "VARCHAR", "game_id": "VARCHAR", "season": "INTEGER", "week": "INTEGER",
+    "kickoff": "TIMESTAMP", "market": "VARCHAR", "side": "VARCHAR", "line": "DOUBLE", "price_american": "INTEGER",
+    "baseline_side": "VARCHAR", "lean": "INTEGER", "reasoning": "VARCHAR", "source": "VARCHAR",
+    "created_at": "TIMESTAMP", "is_synthetic": "BOOLEAN",
+}
 # The decision log behind the weekly picks. The scheduled run builds a fresh database every time, so without these
 # two files no stored pick could be traced to the tool calls that produced it.
 RUN_COLUMNS = {
@@ -87,6 +93,7 @@ FILES = {
     "odds_api.csv": ("odds", "source = 'odds_api'", ["odds_id"], ODDS_COLUMNS),
     "game_predictions.csv": ("game_predictions", "TRUE", ["prediction_id"], PREDICTION_COLUMNS),
     "game_analysis.csv": ("game_analysis", "TRUE", ["analysis_id"], ANALYSIS_COLUMNS),
+    "line_picks.csv": ("line_picks", "TRUE", ["line_pick_id"], LINE_PICK_COLUMNS),
     "exchange_quotes.csv": ("exchange_quotes", "TRUE", ["quote_id"], EXCHANGE_COLUMNS),
     "slate_snapshots.csv": ("slate_snapshots", "TRUE", ["snapshot_at", "game_id", "side"], SNAPSHOT_COLUMNS),
     "agent_runs.csv": ("agent_runs", "NOT demo_mode", ["run_id"], RUN_COLUMNS),

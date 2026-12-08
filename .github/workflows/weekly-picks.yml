@@ -59,6 +59,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 # Shares a group with refresh.yml so the two never write collected/ at the same time.
 concurrency:
@@ -71,6 +72,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The branch tip when the job starts, not the commit that triggered it: a run queued behind another
+          # would otherwise miss that run's collected/ commit and conflict on push.
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -86,6 +91,7 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           SEA_MODEL: ${{ inputs.model || vars.SEA_MODEL }}
           SEA_SUBAGENT_MODEL: ${{ inputs.subagent_model || vars.SEA_SUBAGENT_MODEL }}
+          SEA_LINE_PICKS: ${{ vars.SEA_LINE_PICKS }}  # set the repo variable to 0 to skip spreads and totals
           SLATE: ${{ inputs.slate || (endsWith(github.event.schedule, ' * * 4') && 'early' || 'all') }}
         shell: bash
         run: python -m agents.predictor --db var/ci.duckdb --from-season 2018 --slate "$SLATE" 2>&1 | tee picks.log
@@ -99,6 +105,7 @@ jobs:
           path: |
             picks.log
             collected/game_predictions.csv
+            collected/line_picks.csv
       - name: Commit collected data
         if: ${{ !inputs.dry_run }}
         run: |
@@ -110,12 +117,20 @@ jobs:
           else
             git commit -m "Weekly picks data $(date -u +%Y-%m-%dT%H:%MZ)"
             for attempt in 1 2 3; do
-              git pull --rebase && git push && break
+              git pull --rebase && git push && exit 0
+              git rebase --abort 2>/dev/null || true
               echo "push failed, retrying ($attempt)"; sleep 10
             done
+            echo "FAIL push: collected data was not saved" | tee -a picks.log
+            exit 1
           fi
       - name: Fail the run if the picker failed
         if: steps.picks.outcome == 'failure'
         run: |
           echo "The picker failed; see the 'Refresh, grade last picks' step above." >&2
           exit 1
+      - name: Alert on failure
+        if: ${{ failure() && !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/alert_failure.sh picks.log

@@ -8,7 +8,7 @@ A running record of what broke and what we learned, kept next to the code. Two k
 - **Induced breakages (I-6 to I-12):** we broke the system on purpose: a missing key, bad input, a tool that is down, an empty search, a feed that
   disappears, a locked database, a hostile document. Reproducible with `python -m agents.failure_drills <name>` (tested in
   `tests/test_failure_drills.py`); each states its expectation before it runs.
-- **Discovered (D-1 to D-15):** it broke on us. Each records the diagnosis, not just the fix.
+- **Discovered (D-1 to D-16):** it broke on us. Each records the diagnosis, not just the fix.
 
 Every number below was copied from the command output of 2026-11-17.
 
@@ -46,6 +46,7 @@ Dates are 2026. Commit hashes are on `main`.
 | D-13 | discovered | A live agent invented a key player; the check dropped it. |
 | D-14 | discovered | A flaky 3-second UI-test timeout. |
 | D-15 | discovered | Intermittent lock errors in live runs, found by the drills; now retried. |
+| D-16 | discovered | The schedule source went 404: every refresh loaded no games, and Sunday's slate was lost. |
 
 ---
 
@@ -301,7 +302,11 @@ expectation is written in the drill's docstring before the run. Live drills used
 - **System showed:** `gh run list` timestamps against the cron lines; the run logs.
 - **Changed:** six extra backup crons at off-peak minutes (Sunday 16:52, 17:37, 17:52; Thursday 18:13, 20:47, 22:53 UTC); every Thursday cron
   picks the early slate; `test_weekly_picks_workflow_is_consistent_with_the_code` checks the windows.
-- **Worked?** Not yet confirmed: the new crons have not run. The next Thursday's run list is the test.
+- **Worked?** No. Checked on three later pick days: the backup crons did not start the picker in time. 22 Nov: the scheduled runs started 22:02 to
+  22:51 UTC and the Sunday picks again came from a manual run at 17:11. 26 to 27 Nov (Thanksgiving): the first run started 00:56 UTC on the 27th,
+  about eight hours after the 17:00 slot, so CHI @ DET and PHI @ DAL (and GB @ LA, which kicked off a day earlier) were never picked. 29 Nov: the
+  scheduled runs started 22:53 to 23:22 UTC. GitHub does not guarantee a start time, and extra crons do not change that. The only reliable fix is a
+  manual trigger (or an external scheduler that calls the workflow) before each slate.
 
 ## D-7. CI went red because we pushed without running the tests (2026-11-17, fixed in `91e4a21`)
 
@@ -395,6 +400,30 @@ expectation is written in the drill's docstring before the run. Live drills used
   still reports a missing file at once.
 - **Worked?** 0 lock errors in the two runs after the fix (small sample), and a test shows two failed opens followed by success.
 
+## D-16. The schedule source went 404 and the failure showed up as "no games" (2026-11-28 to 11-30)
+
+- **Did:** ran "Weekly picks" by hand on Sunday 29 Nov at 17:12 UTC (before the early games) to pick that day's slate.
+- **Expected:** the 11 remaining week 12 games picked before kickoff.
+- **Happened:** the run failed. The log read `FAIL nflverse: HTTPError: HTTP Error 404`, `FAIL odds: executemany requires a non-empty list of parameter
+  sets`, `injuries: 0 documents` and then `No upcoming games to pick.` Every later run failed the same way: five scheduled picker runs on 29 Nov
+  (22:53 to 23:22 UTC) and the "Refresh data" workflow since 28 Nov 23:25 UTC. The last good run was 27 Nov (nflverse ok, 4,614 injury documents), and
+  `collected/` got no data commit between 27 Nov 04:41 and the repaired run on 30 Nov 03:16 UTC.
+- **System showed:** the workflow went red (the "fail the run if the picker failed" step) and the error text sat in the log. But the message a reader
+  meets first is "No upcoming games to pick." The odds error and the empty injuries are consequences (no games in the database to attach them to); the
+  cause is the nflverse line, three steps above. I saw the same 404 locally on 28 Nov and wrongly treated it as a problem with my own machine. Nothing
+  alerted anyone: the refresh workflow had been red for about 18 hours before the manual run.
+- **Diagnosis:** `nfl_data_py.import_schedules` downloads `http://www.habitatring.com/games.csv`, which now answers 404 (and refuses HTTPS). The same
+  schedule file is published as a release asset of nflverse-data (`.../releases/download/schedules/games.csv`, 200).
+- **Cost:** Sunday's slate. The picker never picks a game that has kicked off, and by the time the fix landed (30 Nov 03:16 UTC) every Sunday game had
+  started. Week 12 ends with three picks of sixteen games (KC @ BUF, DEN @ PIT, CAR @ TB), two of them lost earlier to D-6 and the rest to this.
+- **Changed:** `data/nflverse.py` now reads the schedule from the nflverse release first and falls back to the library only if that fails
+  (`_schedules`; a test covers both paths; commit `49b1681`, tag `v1.0.1-demo`, a change after the freeze). **Not changed (proposed):** the refresh
+  treats "zero games in the database" as a successful step and carries on. It should stop with an error that names the missing schedule, and a failed
+  refresh should send an alert (a red workflow nobody watches is not one).
+- **Worked?** Yes for the fix: the manual run after it (run 46345710655) passed every refresh step (2,499 games, 4,669 injury documents, 44 predictions
+  graded) and picked CAR @ TB at confidence 2 before kickoff. Unproven: that the "Refresh data" workflow recovers on its own schedule, and that the
+  other nfl_data_py downloads (injuries, snap counts, player ids) will not disappear the same way.
+
 ---
 
 # What we still cannot prove
@@ -408,7 +437,7 @@ expectation is written in the drill's docstring before the run. Live drills used
 - **Whether exchanges are better than books.** Suggestive (I-5), not established.
 - **Whether a flip is ever right.** The historical base rate says no (I-3); the narrow case the verdict targets is too small to test.
 - **That the hosted site works end to end.** The clean-container test passed; the live site's checklist has not been confirmed.
-- **That the backup crons fix the late starts (D-6).** Awaiting the next scheduled runs.
+- **That the scheduler can be relied on.** It cannot (D-6, three pick days): run the workflow by hand before each slate.
 - **That the failure handling holds beyond what we tried.** One wording of one injection, one model per drill (Haiku, except the injection on
   Sonnet), one run each, and no forced malformed sub-agent JSON. The lock retry is confirmed on only two runs.
 - **That a missing table is ever noticed.** It reads as an empty one (I-8); only the freshness check catches it.

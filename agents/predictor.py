@@ -65,7 +65,7 @@ PREDICTOR_TOOLS = [
 # data.refresh steps that run before games are picked: results, injuries and news in, prices in, the
 # previous picks graded and lessons written, and the pre-kickoff market snapshot taken.
 WEEKLY_STEPS = ["nflverse", "injuries", "injury_load", "news", "odds", "kalshi", "polymarket",
-                "grade_predictions", "lessons", "snapshot"]
+                "grade_predictions", "grade_lines", "lessons", "snapshot"]
 
 # The early slate ends at this time on the Sunday of the week (16:00 UTC = 11:00 a.m. ET in November):
 # before the 1 p.m. inactives, so it includes an early international game. Everything later waits for
@@ -142,7 +142,7 @@ Rules:
 - summary: how many games, your three most confident picks, the toss-ups, how many objections you accepted
   and rejected, and any week-level limit (games with no market yet, a stale line, a thin market).
 - This is a prediction, not betting advice: no stakes, no prices, no recommendation to bet.
-- End the summary with: {DISCLAIMER}"""
+- End the summary with: {DISCLAIMER}"""
 
 
 @dataclass
@@ -328,6 +328,22 @@ async def predict_weeks(season: int | None, weeks: list[int] | None, db_path: st
     return runs, failures
 
 
+def line_pass(db_path: str | None, slate: str, season: int | None = None,
+              weeks: list[int] | None = None) -> list[str]:
+    """The paper spread and total picks, after the moneyline picks are safely stored. A failure here is
+    reported, never fatal to them."""
+    from agents.line_picker import enabled, pick_lines
+
+    if not enabled():
+        return []
+    try:
+        for s, w in [(season, w) for w in weeks] if season and weeks else upcoming_weeks(db_path):
+            print(asyncio.run(pick_lines(s, w, db_path, slate)))
+    except Exception as exc:  # noqa: BLE001 - reported, and the moneyline picks stand
+        return [f"FAIL line picks: {explain_failure(exc)}"]
+    return []
+
+
 def main() -> None:
     from dotenv import load_dotenv
 
@@ -362,6 +378,7 @@ def main() -> None:
         if hint != str(exc):  # a known cause (a missing key) ends the log with a plain sentence and exit code 1
             raise SystemExit(f"PICKER FAILED: {hint}") from exc
         raise
+    failures += line_pass(args.db, args.slate, args.season, args.weeks)
     if failures:  # the picks above still stand; a red scheduled run tells you the data was incomplete
         raise SystemExit("\n".join([f"{len(failures)} refresh step(s) failed:", *failures]))
 

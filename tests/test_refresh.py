@@ -85,5 +85,5 @@ def test_default_steps_cover_a_range_of_seasons_without_running_them():
 
     names = [n for n, _ in default_steps(None, 2026, 2018)]
     assert names == ["nflverse", "injuries", "injury_load", "news", "odds", "kalshi", "polymarket", "grade",
-                     "grade_predictions", "lessons", "snapshot"]
+                     "grade_predictions", "grade_lines", "lessons", "snapshot"]
     assert [n for n, _ in default_steps(None, 2026)] == names  # single-season default still works

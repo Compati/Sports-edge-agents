@@ -354,3 +354,34 @@ CREATE TABLE IF NOT EXISTS game_analysis (
 -- 'none' = the confidence stayed at the baseline; otherwise what the move rests on (agents/analysis.py move_backing):
 -- 'verdict', 'objection', 'lesson', combined with '+', or 'unbacked' = the orchestrator's own discretion.
 ALTER TABLE game_analysis ADD COLUMN IF NOT EXISTS move_backing VARCHAR;
+
+-- Paper spread and total picks (agents/line_picker.py), kept apart from the moneyline record. One row per game
+-- per market. line is the picked side's handicap (spread) or the total; line and price are copied by code.
+CREATE TABLE IF NOT EXISTS line_picks (
+    line_pick_id     VARCHAR PRIMARY KEY,
+    run_id           VARCHAR NOT NULL,
+    game_id          VARCHAR NOT NULL,
+    season           INTEGER NOT NULL,
+    week             INTEGER NOT NULL,
+    kickoff          TIMESTAMP,
+    market           VARCHAR NOT NULL CHECK (market IN ('spread', 'total')),
+    side             VARCHAR NOT NULL CHECK (side IN ('home', 'away', 'over', 'under')),
+    line             DOUBLE NOT NULL,
+    price_american   INTEGER NOT NULL,
+    baseline_side    VARCHAR NOT NULL,       -- underdog (spread) or under (total)
+    lean             INTEGER NOT NULL CHECK (lean BETWEEN 0 AND 3),
+    reasoning        VARCHAR NOT NULL,
+    source           VARCHAR NOT NULL CHECK (source IN ('agent', 'baseline')),
+    created_at       TIMESTAMP NOT NULL,
+    is_synthetic     BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- Filled by model/line_grading.py. clv_points: line taken against the closing line, positive = better.
+CREATE TABLE IF NOT EXISTS line_pick_outcomes (
+    line_pick_id     VARCHAR PRIMARY KEY,
+    result           VARCHAR NOT NULL CHECK (result IN ('win', 'loss', 'push')),
+    closing_line     DOUBLE,
+    clv_points       DOUBLE,
+    profit_units     DOUBLE NOT NULL,
+    graded_at        TIMESTAMP NOT NULL
+);

@@ -1,6 +1,6 @@
-"""Live multi-book moneylines from The Odds API (https://the-odds-api.com).
+"""Live multi-book moneylines, spreads and totals from The Odds API (https://the-odds-api.com).
 
-One request (1 credit) returns every upcoming NFL game's moneyline at each US book. Rows go in the
+One request (3 credits, one per market) returns every upcoming NFL game's prices at each US book. Rows go in the
 `odds` table as append-only snapshots (`source = 'odds_api'`, `captured_at` = the book's own
 last-update time), so line movement and closing-line value can be read back later. An unchanged
 quote has the same id and is skipped, which makes a rerun free. Games already under way are skipped
@@ -21,6 +21,7 @@ import httpx
 from data.db import connect, init_schema
 
 SOURCE = "odds_api"
+MARKETS = {"h2h": "moneyline", "spreads": "spread", "totals": "total"}
 URL = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds"
 
 TEAM_NAMES = {
@@ -42,7 +43,7 @@ def fetch(api_key: str | None = None, client: httpx.Client | None = None) -> lis
     key = api_key or os.environ.get("ODDS_API_KEY")
     if not key:
         raise RuntimeError("ODDS_API_KEY is not set")
-    params = {"apiKey": key, "regions": "us", "markets": "h2h", "oddsFormat": "american"}
+    params = {"apiKey": key, "regions": "us", "markets": ",".join(MARKETS), "oddsFormat": "american"}
     resp = (client or httpx).get(URL, params=params, timeout=30)
     resp.raise_for_status()
     return resp.json()
@@ -79,16 +80,23 @@ def build_rows(
         gid = match[0][0]
         for bk in ev.get("bookmakers", []):
             for m in bk.get("markets", []):
-                if m["key"] != "h2h":
+                market = MARKETS.get(m["key"])
+                if market is None:
                     continue
                 at = _utc(m.get("last_update") or bk["last_update"])
                 for o in m["outcomes"]:
-                    side = {home: "home", away: "away"}.get(TEAM_NAMES.get(o["name"]))
+                    if market == "total":
+                        side = {"Over": "over", "Under": "under"}.get(o["name"])
+                    else:
+                        side = {home: "home", away: "away"}.get(TEAM_NAMES.get(o["name"]))
                     price = o.get("price")
+                    line = None if market == "moneyline" else o.get("point")
                     if side is None or price is None or -100 < price < 100:
                         continue  # draws/unknown names/invalid prices
-                    rows.append((f"{gid}:{bk['key']}:moneyline:{side}:{at:%Y%m%dT%H%M%S}", gid,
-                                 bk["key"], "moneyline", side, None, int(price), at, False,
+                    if market != "moneyline" and line is None:
+                        continue
+                    rows.append((f"{gid}:{bk['key']}:{market}:{side}:{at:%Y%m%dT%H%M%S}", gid,
+                                 bk["key"], market, side, line, int(price), at, False,
                                  SOURCE, False))
     return rows, skipped
 

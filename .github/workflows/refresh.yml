@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: refresh-data
@@ -29,6 +30,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The branch tip when the job starts, not the commit that triggered it: a run queued behind another
+          # would otherwise miss that run's collected/ commit and conflict on push.
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -41,7 +46,8 @@ jobs:
         continue-on-error: true
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: python -m data.refresh --db var/ci.duckdb --from-season 2018
+        shell: bash
+        run: python -m data.refresh --db var/ci.duckdb --from-season 2018 2>&1 | tee refresh.log
       - name: Export collected data
         run: python -m data.collect export --db var/ci.duckdb
       - name: Commit collected data
@@ -53,10 +59,15 @@ jobs:
             echo "nothing new to commit"
           else
             git commit -m "Collected data $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
+            git push || { echo "FAIL push: collected data was not saved" | tee -a refresh.log; exit 1; }
           fi
       - name: Fail the run if a refresh step failed
         if: steps.refresh.outcome == 'failure'
         run: |
           echo "A refresh step failed; see the Refresh step above." >&2
           exit 1
+      - name: Alert on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/alert_failure.sh refresh.log

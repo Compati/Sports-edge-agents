@@ -169,6 +169,11 @@ def default_steps(
 
         return f"{grade_all(db)} predictions graded"
 
+    def grade_lines() -> str:
+        from model.line_grading import grade_all
+
+        return f"{grade_all(db)} line picks graded"
+
     def lessons() -> str:
         from model.memory import refresh_lessons
 
@@ -187,7 +192,7 @@ def default_steps(
     return [("nflverse", nflverse), ("injuries", injuries), ("injury_load", injury_load),
             ("news", news), ("odds", odds), ("kalshi", exchange("kalshi")),
             ("polymarket", exchange("polymarket")), ("grade", grade),
-            ("grade_predictions", grade_predictions), ("lessons", lessons), ("snapshot", snapshot)]
+            ("grade_predictions", grade_predictions), ("grade_lines", grade_lines), ("lessons", lessons), ("snapshot", snapshot)]
 
 
 def format_summary(results: list[StepResult], season: int, when: datetime) -> str:

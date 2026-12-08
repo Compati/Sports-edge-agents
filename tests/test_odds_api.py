@@ -105,3 +105,20 @@ def test_live_books_replace_stale_nflverse_quotes(monkeypatch):
     odds_api.load(conn, SAMPLE, NOW)
     res = scan_slate(Database(conn=conn), ScanSlateRequest(season=2026, week=9, model_version="elo_v1"))
     assert res.rows and "nflverse" not in {r.book for r in res.rows}
+
+
+def test_spreads_and_totals_keep_their_lines():
+    ev = json.loads(json.dumps(SAMPLE[0]))
+    book = ev["bookmakers"][0]
+    book["markets"] = [
+        {"key": "spreads", "last_update": "2026-11-01T17:00:00Z", "outcomes": [
+            {"name": ev["home_team"], "price": -110, "point": -3.5},
+            {"name": ev["away_team"], "price": -110, "point": 3.5}]},
+        {"key": "totals", "last_update": "2026-11-01T17:00:00Z", "outcomes": [
+            {"name": "Over", "price": -105, "point": 44.5},
+            {"name": "Under", "price": -115, "point": 44.5}]},
+    ]
+    ev["bookmakers"] = [book]
+    rows, _ = odds_api.build_rows([ev], _games([ev]), NOW)
+    assert [(r[3], r[4], r[5]) for r in rows] == [
+        ("spread", "home", -3.5), ("spread", "away", 3.5), ("total", "over", 44.5), ("total", "under", 44.5)]

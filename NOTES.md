@@ -5,7 +5,50 @@ Task checklist lives in [PLAN.md](PLAN.md).
 
 ---
 
-## RESUME HERE (updated 2026-11-27; origin/main `ab01f17` + the uncommitted P-10 fix below; 492 tests pass, 14 strict xfails)
+## RESUME HERE (updated 2026-12-07; spread/total pass and workflow fixes committed; 498 tests pass)
+
+Solo project now (class finished): the freeze and team rules in older entries no longer apply.
+
+**Blocked on the owner.** The picker cannot make a model call: the GitHub secret `ANTHROPIC_API_KEY` is rejected as
+invalid (runs of 6 Dec) and the local `.env` key answers "Credit balance is too low". Add credit, then
+`gh secret set ANTHROPIC_API_KEY --repo Compati/Sports-edge-agents`.
+
+**Done 7 Dec**
+- Workflows check out the branch tip (queued runs were conflicting on `collected/` and losing data), fail when a push
+  fails, and open or comment on a GitHub issue on failure (`.github/scripts/alert_failure.sh`; the repo is public, so
+  the issue is too).
+- The Odds API fetch adds spreads and totals (3 credits a call; roughly 180 a month of the free 500, an estimate).
+- Paper spread/total picks: `agents/line_picker.py`, one agent with no tools, run after the moneyline picker (off with
+  repo variable `SEA_LINE_PICKS=0`). It reads lines, line movement, rest, last-4 scoring and the moneyline run's injury
+  verdict. Graded by `model/line_grading.py` (record and closing line value); table `line_picks`.
+
+**Numbers (7 Dec).** Moneyline, weeks 9-12: 45 graded, 33 right, same as the market; points 118 vs 120; 0 flips.
+Blind closing-line rules 2018-2026: underdog ATS 51.9% (+0.3% a bet), under 51.1% (-1.2%); break-even is 52.4%.
+
+**Decisions.** A separate run, not extra fields on the moneyline picker, so that prompt and record stay unchanged.
+One agent first: extra agents have shown no benefit on moneylines. Paper only. No backtest of the agent on past games
+(the model may know the results, and there is no matching news archive).
+
+**Not verified.** No real model call for the line pass. The new workflow steps and the alert have not run on GitHub
+(the alert script was tried locally with a stand-in `gh`).
+
+**Next steps**
+1. Fix the key, then run "Weekly picks" with Dry run ticked and read the line picks before the first real run.
+2. Trigger picks on time with an outside scheduler (GitHub starts runs hours late).
+3. Fail clearly on an empty schedule; look into the ESPN `ParseError` seen on 6 Dec.
+4. Fix false lessons from the lesson loop; the fake-headline and injection weaknesses (`docs/EVALUATION.md`).
+5. Show the line record in the app (`python -m model.line_grading` for now).
+6. After a few weeks of line picks: have the injury analyst judge scoring and margin; consider weather.
+7. Tidy up: freeze/team wording in README and PLAN, old branches, decide whether the repo stays public.
+
+---
+
+## Earlier (updated 2026-11-30 early; code at `49b1681`, tag `v1.0.1-demo`; 493 tests pass)
+
+**30 Nov: schedule-source outage, FIXED (`49b1681`, incident D-16).** nfl_data_py's schedule host (habitatring.com) went 404 on 28 Nov, so every refresh loaded no games: the Sunday 29 Nov slate was never picked
+(manual run 17:12 UTC failed, "No upcoming games to pick"). `data/nflverse.py` now reads the nflverse release file first. The repaired run (46345710655) picked CAR @ TB (TB, conf 2). **Week 12 ends with 3 picks of 16 games.**
+Graded record (weeks 9-12, 44 picks): 33 right (75%), identical to the market baseline (no flips). **Backup crons do NOT fix late scheduler starts** (22 Nov, Thanksgiving, 29 Nov): run "Weekly picks" by hand before each slate (D-6 corrected).
+Not built (proposed): fail loudly when the database has no games, and alert on a red workflow. Unverified: the "Refresh data" workflow recovering on its own schedule.
 
 **FREEZE.** The 25 Nov freeze was missed by two days; no system code changed after `cbcc5a7` (23 Nov), only bot `collected/` commits. Teammate PRs #6 and #7 (evaluation: `docs/EVALUATION.md` R1-R15, `agents/eval_*.py`, no
 production code) are merged. The one allowed change after the freeze: **P-10** in `mcp_servers/model.scan_slate` (a game past its kickoff is no longer offered by "Ask the agents", whatever its status says; synthetic demo games
