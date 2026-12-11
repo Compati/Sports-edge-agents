@@ -40,9 +40,9 @@ on:
   workflow_dispatch:
     inputs:
       slate:
-        description: "early = games before Sunday's inactives, all = every game still unpicked"
+        description: "auto = pick only if a game is due (for the outside scheduler), early = games before Sunday's inactives, all = every game still unpicked"
         type: choice
-        options: [all, early]
+        options: [all, early, auto]
         default: all
       model:
         description: "Orchestrator model (alias opus/sonnet/haiku or full id). Blank = repo variable SEA_MODEL, else the built-in default"
@@ -67,7 +67,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # "auto" (an outside scheduler calls it every hour): decide from the schedule whether a game is due, with
+  # no install and no model call, so an hour with nothing due ends in seconds. Wednesday, Thursday, Friday
+  # and Saturday games are due 5 hours before kickoff; Sunday and Monday games once inactives are out
+  # (agents/slate_gate.py). Cron runs and the "all"/"early" choices skip the gate and behave as before.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+      slate: ${{ steps.gate.outputs.slate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - id: gate
+        run: |
+          if [ "${{ inputs.slate }}" = "auto" ]; then
+            python3 agents/slate_gate.py
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "slate=${{ inputs.slate || (endsWith(github.event.schedule, ' * * 4') && 'early' || 'all') }}" >> "$GITHUB_OUTPUT"
+          fi
+
   picks:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -92,7 +117,7 @@ jobs:
           SEA_MODEL: ${{ inputs.model || vars.SEA_MODEL }}
           SEA_SUBAGENT_MODEL: ${{ inputs.subagent_model || vars.SEA_SUBAGENT_MODEL }}
           SEA_LINE_PICKS: ${{ vars.SEA_LINE_PICKS }}  # set the repo variable to 0 to skip spreads and totals
-          SLATE: ${{ inputs.slate || (endsWith(github.event.schedule, ' * * 4') && 'early' || 'all') }}
+          SLATE: ${{ needs.gate.outputs.slate }}
         shell: bash
         run: python -m agents.predictor --db var/ci.duckdb --from-season 2018 --slate "$SLATE" 2>&1 | tee picks.log
       - name: Export collected data

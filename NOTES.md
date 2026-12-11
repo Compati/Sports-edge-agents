@@ -32,6 +32,15 @@ One agent first: extra agents have shown no benefit on moneylines. Paper only. N
 **Not verified.** No real model call for the line pass. The new workflow steps and the alert have not run on GitHub
 (the alert script was tried locally with a stand-in `gh`).
 
+**Added 11 Dec: hourly gate ("auto" slate).** `agents/slate_gate.py` (stdlib only) decides from the nflverse schedule whether a
+game is due: games before the Sunday cutoff (Wed/Thu/Fri/Sat, early international) 5 h before kickoff, Sunday and Monday games
+once inactives are out (cutoff + 45 min), never for a picked or kicked-off game, 2 h cooldown after any agent run, and it runs
+anyway if the schedule fetch fails. `weekly-picks.yml` has a new `gate` job and a `slate = auto` choice; crons and the
+all/early choices bypass it unchanged. Reason: the 25 Nov Wednesday game (GB@LA) was never picked, and Christmas Friday and
+Saturday 19 Dec games fall outside the Thursday/Sunday crons. 8 tests in `tests/test_slate_gate.py`; suite 507 passed.
+Not yet run on GitHub. Still to do: an outside scheduler that dispatches `slate=auto` hourly (needs a token, or a Claude
+scheduled task if dispatch is allowed from it).
+
 **Next steps**
 1. Fix the key, then run "Weekly picks" with Dry run ticked and read the line picks before the first real run.
 2. Trigger picks on time with an outside scheduler (GitHub starts runs hours late).
