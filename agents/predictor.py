@@ -176,10 +176,12 @@ def early_cutoff(kickoffs: list[datetime]) -> datetime:
 
 
 def eligible_games(
-    db_path: str | None, season: int, week: int, slate: str = "all", now: datetime | None = None
+    db_path: str | None, season: int, week: int, slate: str = "all", now: datetime | None = None,
+    until: datetime | None = None,
 ) -> list[str]:
     """Games to pick now: not final, not kicked off, no pre-kickoff pick yet; for the early slate only
-    those kicking off before the Sunday cutoff."""
+    those kicking off before the Sunday cutoff; with `until`, only those kicking off at or before it
+    (one kickoff slate at a time, as the hourly gate asks)."""
     now = now or datetime.now(UTC).replace(tzinfo=None)
     conn = connect(db_path)
     try:
@@ -197,7 +199,7 @@ def eligible_games(
         conn.close()
     cutoff = early_cutoff([k for _, k in games]) if games else None
     return [gid for gid, kickoff in games if gid in open_ids and gid not in picked
-            and (slate != "early" or kickoff < cutoff)]
+            and (slate != "early" or kickoff < cutoff) and (until is None or kickoff <= until)]
 
 
 def weekly_refresh(
@@ -302,7 +304,8 @@ def format_run(r: PredictionRun) -> str:
 
 async def predict_weeks(season: int | None, weeks: list[int] | None, db_path: str | None,
                         refresh: bool = True, slate: str = "all",
-                        first_season: int | None = None) -> tuple[list[PredictionRun], list[str]]:
+                        first_season: int | None = None,
+                        until: datetime | None = None) -> tuple[list[PredictionRun], list[str]]:
     """Refresh, then pick. Returns (the runs, the refresh steps that failed)."""
     failures: list[str] = []
     if refresh:
@@ -315,11 +318,12 @@ async def predict_weeks(season: int | None, weeks: list[int] | None, db_path: st
         print("note: weeks picked in one sitting cannot learn from each other; run each week as it starts.")
     runs = []
     for s, w in targets:
-        ids = eligible_games(db_path, s, w, slate)
+        ids = eligible_games(db_path, s, w, slate, until=until)
+        label = f"{slate} slate" + (f", kickoffs up to {until:%a %H:%M} UTC" if until else "")
         if not ids:
-            print(f"season {s} week {w} ({slate} slate): no game left to pick (all picked, started or final).")
+            print(f"season {s} week {w} ({label}): no game left to pick (all picked, started or final).")
             continue
-        print(f"season {s} week {w} ({slate} slate): picking {len(ids)} games")
+        print(f"season {s} week {w} ({label}): picking {len(ids)} games")
         run = await predict_week(s, w, db_path, only=ids)
         print(format_run(run))
         runs.append(run)
@@ -329,7 +333,7 @@ async def predict_weeks(season: int | None, weeks: list[int] | None, db_path: st
 
 
 def line_pass(db_path: str | None, slate: str, season: int | None = None,
-              weeks: list[int] | None = None) -> list[str]:
+              weeks: list[int] | None = None, until: datetime | None = None) -> list[str]:
     """The paper spread and total picks, after the moneyline picks are safely stored. A failure here is
     reported, never fatal to them."""
     from agents.line_picker import enabled, pick_lines
@@ -338,7 +342,7 @@ def line_pass(db_path: str | None, slate: str, season: int | None = None,
         return []
     try:
         for s, w in [(season, w) for w in weeks] if season and weeks else upcoming_weeks(db_path):
-            print(asyncio.run(pick_lines(s, w, db_path, slate)))
+            print(asyncio.run(pick_lines(s, w, db_path, slate, until=until)))
     except Exception as exc:  # noqa: BLE001 - reported, and the moneyline picks stand
         return [f"FAIL line picks: {explain_failure(exc)}"]
     return []
@@ -354,6 +358,9 @@ def main() -> None:
     ap.add_argument("--weeks", type=int, nargs="+", default=None)
     ap.add_argument("--slate", choices=["early", "all"], default="all",
                     help="early: only games before Sunday's inactives; all: every game still unpicked")
+    ap.add_argument("--until", default=None, metavar="UTC_ISO",
+                    help="only games kicking off at or before this UTC time, e.g. 2026-12-13T21:25 "
+                         "(the hourly gate passes one kickoff slate at a time)")
     ap.add_argument("--from-season", type=int, default=None,
                     help="rebuild history from this season first (a fresh database needs 2018)")
     ap.add_argument("--no-refresh", action="store_true",
@@ -367,18 +374,19 @@ def main() -> None:
         os.environ["SEA_MODEL"] = args.model
     if args.subagent_model:
         os.environ["SEA_SUBAGENT_MODEL"] = args.subagent_model
+    until = datetime.fromisoformat(args.until) if args.until else None
     if bool(args.season) != bool(args.weeks):
         raise SystemExit("give both --season and --weeks, or neither")
     try:
         _runs, failures = asyncio.run(predict_weeks(
             args.season, args.weeks, args.db, refresh=not args.no_refresh, slate=args.slate,
-            first_season=args.from_season))
+            first_season=args.from_season, until=until))
     except Exception as exc:
         hint = explain_failure(exc)
         if hint != str(exc):  # a known cause (a missing key) ends the log with a plain sentence and exit code 1
             raise SystemExit(f"PICKER FAILED: {hint}") from exc
         raise
-    failures += line_pass(args.db, args.slate, args.season, args.weeks)
+    failures += line_pass(args.db, args.slate, args.season, args.weeks, until=until)
     if failures:  # the picks above still stand; a red scheduled run tells you the data was incomplete
         raise SystemExit("\n".join([f"{len(failures)} refresh step(s) failed:", *failures]))
 

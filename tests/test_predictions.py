@@ -497,6 +497,15 @@ def test_early_slate_takes_thursday_and_the_london_game_and_all_takes_the_rest(t
     assert eligible_games(db, 2026, 9, "all", now=TUE_NOW) == ["s0", "s1", "s2", "s3"]
 
 
+def test_until_limits_a_run_to_one_kickoff_slate(tmp_path):
+    from agents.predictor import eligible_games
+
+    db = _week_db(tmp_path, [THU, LONDON, ONE_PM, MNF])
+    assert eligible_games(db, 2026, 9, "all", now=TUE_NOW, until=ONE_PM) == ["s0", "s1", "s2"]
+    assert eligible_games(db, 2026, 9, "all", now=TUE_NOW, until=THU) == ["s0"]
+    assert eligible_games(db, 2026, 9, "all", now=TUE_NOW, until=MNF) == ["s0", "s1", "s2", "s3"]
+
+
 def test_games_already_picked_started_or_final_are_not_picked_again(tmp_path):
     from agents.predictor import eligible_games
 
@@ -555,19 +564,9 @@ def test_weekly_picks_workflow_is_consistent_with_the_code():
     import re
 
     text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "weekly-picks.yml").read_text()
-    crons = re.findall(r'- cron: "([^"]+)"', text)
-    assert len(crons) == len(set(crons)) == 10  # 2 Thursday + 2 Sunday, plus 3 + 3 off-peak backups
-    thursday = [c for c in crons if c.endswith(" * * 4")]
-    sunday = [c for c in crons if c.endswith(" * * 0")]
-    assert len(thursday) == 5 and len(sunday) == 5 and len(thursday) + len(sunday) == len(crons)
-    assert {"0 17 * * 4", "30 19 * * 4"} <= set(thursday)  # the original Thursday runs
-    assert "endsWith(github.event.schedule, ' * * 4') && 'early' || 'all'" in text  # every Thursday cron picks "early"
-    assert {"45 16 * * 0", "20 17 * * 0"} <= set(sunday)  # Sunday, after inactives, plus a backup
-    for cron in sunday:  # inactives are out ~16:30 UTC and the 1 p.m. games kick off at 18:00 UTC
-        minute, hour = (int(x) for x in cron.split()[:2])
-        assert 16 * 60 + 30 <= hour * 60 + minute < 18 * 60, cron
-    for cron in thursday:  # Thursday night kickoff is ~01:15 UTC on Friday
-        assert int(cron.split()[1]) < 24 and int(cron.split()[1]) >= 17, cron
+    assert not re.findall(r"- cron:", text) and "schedule:" not in text.split("\njobs:")[0].split("\n# ")[-1]
+    assert "needs: gate" in text and "agents/slate_gate.py" in text  # the hourly gate decides what to pick
+    assert '${UNTIL:+--until "$UNTIL"}' in text and "needs.gate.outputs.until" in text
     assert "group: refresh-data" in text and "ANTHROPIC_API_KEY" in text and "--from-season 2018" in text
     # a dry run must not commit; every step that writes to the repo is skipped when it is ticked
     assert "dry_run:" in text and re.search(r"Commit collected data\n\s+if: \$\{\{ !inputs\.dry_run \}\}", text)

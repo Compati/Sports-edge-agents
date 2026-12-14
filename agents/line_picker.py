@@ -107,7 +107,8 @@ def _form(conn, team: str, before: datetime, season: int) -> dict:
 
 
 def build_board(
-    db_path: str | None, season: int, week: int, slate: str = "all", now: datetime | None = None
+    db_path: str | None, season: int, week: int, slate: str = "all", now: datetime | None = None,
+    until: datetime | None = None,
 ) -> list[dict]:
     """One row per game still open, without a line pick, that has a fresh spread and total."""
     now = now or _now()
@@ -122,7 +123,8 @@ def build_board(
         cutoff = early_cutoff([g[1] for g in games]) if games else None
         board = []
         for gid, kickoff, home, away, status in games:
-            if gid in picked or status == "final" or kickoff <= now or (slate == "early" and kickoff >= cutoff):
+            if gid in picked or status == "final" or kickoff <= now or (slate == "early" and kickoff >= cutoff) \
+                    or (until is not None and kickoff > until):
                 continue
             spread, total = consensus(conn, gid, "spread", now), consensus(conn, gid, "total", now)
             if spread is None or total is None:
@@ -181,9 +183,10 @@ def store_line_picks(picks: list[dict], run_id: str, season: int, week: int, db_
         conn.close()
 
 
-async def pick_lines(season: int, week: int, db_path: str | None = None, slate: str = "all") -> str:
+async def pick_lines(season: int, week: int, db_path: str | None = None, slate: str = "all",
+                     until: datetime | None = None) -> str:
     """One run for one week. Returns a report; raises if the model gave no usable answer."""
-    board = build_board(db_path, season, week, slate)
+    board = build_board(db_path, season, week, slate, until=until)
     if not board:
         return f"line picks: season {season} week {week}: no open game with a fresh spread and total."
     question = f"Season {season} week {week} board:\n{json.dumps(board, default=str)}"
