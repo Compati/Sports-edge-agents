@@ -32,6 +32,14 @@ One agent first: extra agents have shown no benefit on moneylines. Paper only. N
 **Not verified.** No real model call for the line pass. The new workflow steps and the alert have not run on GitHub
 (the alert script was tried locally with a stand-in `gh`).
 
+**14 Dec: picks per kickoff slate; crons removed.** The gate groups games within 30 min of each other into a slate and a
+slate is due 90 min before its first kickoff, on any day (Wed to Mon); the picker has `--until` so a run takes only the due
+slate (moneyline and line picks). With ticks at :20 and :50 (two Claude scheduled tasks, "Hourly NFL picks gate" and its :20
+backup) a slate is picked 60-90 min ahead; a failed run may retry after a 45 min cooldown. All 10 cron triggers are gone
+(GitHub started them up to 14 h late); only the scheduler and a manual run start the workflow. Week 14: all 15 games picked
+before kickoff (Thu 3 h ahead, Sunday 65 min ahead; $0.76), 59 graded, 28 line picks graded. Not yet run on GitHub with the
+new rule; first live test is the next Thursday game (17 Dec).
+
 **Added 11 Dec: hourly gate ("auto" slate).** `agents/slate_gate.py` (stdlib only) decides from the nflverse schedule whether a
 game is due: games before the Sunday cutoff (Wed/Thu/Fri/Sat, early international) 5 h before kickoff, Sunday and Monday games
 once inactives are out (cutoff + 45 min), never for a picked or kicked-off game, 2 h cooldown after any agent run, and it runs

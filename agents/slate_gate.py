@@ -2,13 +2,11 @@
 
 An outside scheduler starts the workflow every hour. This gate, standard library only so it runs before any
 install, looks at the week's kickoffs, groups games that kick off within SLATE_WINDOW_MIN of each other into
-a kickoff slate (Sunday 1 p.m., 4 p.m., Sunday night, Monday night, ...), and says "run" only when a slate
+a kickoff slate (Thursday night, Sunday 1 p.m., 4 p.m., Sunday night, Monday night, ...), and says "run" only when a slate
 is due:
 
-  * a slate before the Sunday cutoff (Wednesday to Saturday, an early international Sunday game) is due
-    EARLY_LEAD_HOURS before its first kickoff;
-  * a slate from the cutoff on is due SLATE_LEAD_MIN before its first kickoff (inactives are out about 90
-    minutes ahead), so with ticks on the :50 each slate is picked 60 to 90 minutes before kickoff.
+  * every slate is due SLATE_LEAD_MIN (90 minutes, when inactives are out) before its first kickoff, on any
+    day (Wednesday to Monday). With ticks on the :20 and :50 each slate is picked 60 to 90 minutes before.
 
 It tells the picker how far to go (`until` = the last kickoff of the due slates) so only that slate is picked.
 It never runs for a game that has kicked off or already has a pre-kickoff pick, and it stands down for
@@ -31,12 +29,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 SCHEDULE_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
-EARLY_LEAD_HOURS = 5      # Wednesday to Saturday games and an early international Sunday game
-SLATE_LEAD_MIN = 90       # Sunday 1 p.m. onwards: when inactives are out
+SLATE_LEAD_MIN = 90       # a slate is picked once inactives are out, whatever the day
 SLATE_WINDOW_MIN = 30     # games this close to a slate's first kickoff belong to it
-COOLDOWN_HOURS = 2
-# Must equal agents.predictor.EARLY_CUTOFF_HOUR_UTC (a test checks it; importing that module needs the SDK).
-EARLY_CUTOFF_HOUR_UTC = 16
+COOLDOWN_HOURS = 0.75     # ticks come every 30 minutes: a failed run may retry once before kickoff, not every tick
 COLLECTED = Path("collected")
 ET = ZoneInfo("America/New_York")
 
@@ -71,13 +66,6 @@ def parse_schedule(text: str, now: datetime) -> list[Game]:
     return games
 
 
-def early_cutoff(kickoffs: list[datetime]) -> datetime:
-    """Same rule as agents.predictor.early_cutoff: the Sunday on or after the first kickoff."""
-    first = min(kickoffs)
-    sunday = first.date() + timedelta(days=(6 - first.weekday()) % 7)
-    return datetime(sunday.year, sunday.month, sunday.day, EARLY_CUTOFF_HOUR_UTC)
-
-
 def picked_before_kickoff(predictions_csv: Path) -> set[str]:
     if not predictions_csv.exists():
         return set()
@@ -108,22 +96,20 @@ def kickoff_slates(games: list[Game]) -> list[list[Game]]:
 
 def decide(
     games: list[Game], picked: set[str], now: datetime, last_run: datetime | None = None,
-    early_lead_hours: float = EARLY_LEAD_HOURS, slate_lead_min: float = SLATE_LEAD_MIN,
+    slate_lead_min: float = SLATE_LEAD_MIN,
 ) -> Decision:
     if last_run and now - last_run < timedelta(hours=COOLDOWN_HOURS):
         return Decision(False, "all", f"an agent run started {last_run:%Y-%m-%d %H:%M} UTC, inside the "
-                                      f"{COOLDOWN_HOURS} h cooldown")
+                                      f"{COOLDOWN_HOURS * 60:.0f} min cooldown")
     open_games = [g for g in games if g.kickoff > now]
     if not open_games:
         return Decision(False, "all", "no game left to kick off")
     # The picker works on the earliest (season, week) that still has a game ahead of it; so does the gate.
     season, week = min((g.season, g.week) for g in open_games)
     week_games = [g for g in games if (g.season, g.week) == (season, week)]
-    cutoff = early_cutoff([g.kickoff for g in week_games])
 
     def due_at(slate: list[Game]) -> datetime:
-        first = slate[0].kickoff
-        return first - (timedelta(hours=early_lead_hours) if first < cutoff else timedelta(minutes=slate_lead_min))
+        return slate[0].kickoff - timedelta(minutes=slate_lead_min)
 
     waiting = []  # slates with at least one game still to pick, reduced to those games
     for slate in kickoff_slates(week_games):

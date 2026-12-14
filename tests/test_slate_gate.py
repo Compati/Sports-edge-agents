@@ -1,7 +1,6 @@
 """The hourly gate of the Weekly picks workflow: when is a game due."""
 from datetime import datetime
 
-from agents import slate_gate as g
 from agents.slate_gate import Game, decide, parse_schedule
 
 # Week 12 of 2026 (kickoffs in UTC): a Wednesday game, a Thursday game, the Sunday slates, Monday night.
@@ -17,9 +16,10 @@ WEEK = [WED, THU, SUN1, SUN1B, SUN4, SUN4B, SUN_NIGHT, MON_NIGHT]
 EARLY = {WED.game_id, THU.game_id}
 
 
-def test_wednesday_game_is_due_five_hours_before_kickoff():
-    assert not decide(WEEK, set(), datetime(2026, 11, 25, 19, 59)).run
-    d = decide(WEEK, set(), datetime(2026, 11, 25, 20, 0))
+def test_wednesday_game_is_due_90_minutes_before_kickoff():
+    assert not decide(WEEK, set(), datetime(2026, 11, 25, 20, 0)).run  # nothing five hours ahead any more
+    assert not decide(WEEK, set(), datetime(2026, 11, 25, 23, 29)).run
+    d = decide(WEEK, set(), datetime(2026, 11, 25, 23, 30))
     assert d.run and d.until == WED.kickoff and "GB_LA" in d.reason  # only the Wednesday slate
 
 
@@ -50,14 +50,14 @@ def test_a_late_tick_still_picks_before_kickoff_and_a_started_slate_is_never_pic
 
 
 def test_a_missed_wednesday_game_is_not_picked_after_kickoff_and_thursday_is_next():
-    d = decide(WEEK, set(), datetime(2026, 11, 26, 16, 30))  # Wed game is over; Thursday is due at 16:30
+    d = decide(WEEK, set(), datetime(2026, 11, 26, 20, 0))  # Wed game is over; Thursday is due at 20:00
     assert d.run and "GB_LA" not in d.reason and d.until == THU.kickoff
 
 
 def test_cooldown_after_an_agent_run_stops_an_hourly_retry():
-    now = datetime(2026, 11, 25, 21, 0)
-    assert not decide(WEEK, set(), now, last_run=datetime(2026, 11, 25, 20, 10)).run
-    assert decide(WEEK, set(), now, last_run=datetime(2026, 11, 25, 18, 0)).run
+    now = datetime(2026, 11, 25, 23, 50)
+    assert not decide(WEEK, set(), now, last_run=datetime(2026, 11, 25, 23, 25)).run  # 25 minutes ago
+    assert decide(WEEK, set(), now, last_run=datetime(2026, 11, 25, 22, 50)).run      # an hour ago: retry
 
 
 def test_nothing_left_and_everything_picked():
@@ -71,12 +71,12 @@ def test_next_week_waits_for_this_weeks_games_to_kick_off():
     assert not decide([*WEEK, nxt], {x.game_id for x in WEEK}, datetime(2026, 11, 29, 12, 0)).run
 
 
-def test_christmas_friday_games_are_early_slates_five_hours_ahead():
+def test_christmas_friday_games_are_slates_like_any_other_day():
     fri = Game("2026_16_GB_CHI", 2026, 16, datetime(2026, 12, 25, 18, 0))
     fri2 = Game("2026_16_BUF_DEN", 2026, 16, datetime(2026, 12, 25, 21, 30))
     sun = Game("2026_16_S_T", 2026, 16, datetime(2026, 12, 27, 18, 0))
-    assert not decide([fri, fri2, sun], set(), datetime(2026, 12, 25, 12, 59)).run
-    d = decide([fri, fri2, sun], set(), datetime(2026, 12, 25, 13, 0))
+    assert not decide([fri, fri2, sun], set(), datetime(2026, 12, 25, 16, 29)).run
+    d = decide([fri, fri2, sun], set(), datetime(2026, 12, 25, 16, 30))
     assert d.run and d.until == fri.kickoff  # not the 4:30 game yet
 
 
@@ -86,10 +86,3 @@ def test_parse_schedule_converts_eastern_to_utc_and_skips_far_games():
             "2026_01_A_B,2026,1,REG,2026-09-09,20:20\n")
     games = parse_schedule(text, datetime(2026, 11, 25, 0, 0))
     assert games == [Game("2026_12_GB_LA", 2026, 12, datetime(2026, 11, 26, 1, 0))]
-
-
-def test_cutoff_matches_the_picker():
-    from agents import predictor
-    assert g.EARLY_CUTOFF_HOUR_UTC == predictor.EARLY_CUTOFF_HOUR_UTC
-    ks = [WED.kickoff, SUN1.kickoff]
-    assert g.early_cutoff(ks) == predictor.early_cutoff(ks)

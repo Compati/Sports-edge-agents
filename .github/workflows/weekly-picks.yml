@@ -1,11 +1,11 @@
 name: Weekly picks
 
 # Runs the multi-agent game picker (agents/predictor.py). An outside scheduler (a Claude scheduled task,
-# "Hourly NFL picks gate") starts it every hour at :50 with slate "auto"; the gate job (agents/slate_gate.py)
-# then decides from the NFL schedule whether a kickoff slate is due, and a run with nothing due ends in seconds:
-#   Wednesday to Saturday games, and an early international Sunday game   5 hours before kickoff
-#   Sunday 1 p.m., 4 p.m., Sunday night, Monday night (each slate)       90 minutes before its first kickoff
-# so each slate is picked 60 to 90 minutes before kickoff, after inactives. Each run only picks the due
+# "Hourly NFL picks gate" at :50 and a backup at :20) starts it with slate "auto"; the gate job
+# (agents/slate_gate.py) then decides from the NFL schedule whether a kickoff slate is due, and a run with
+# nothing due ends in seconds. Every slate (Wednesday night, Thursday night, Sunday 1 p.m., 4 p.m., Sunday
+# night, Monday night, ...) is due 90 minutes before its first kickoff, so with ticks every 30 minutes it is
+# picked 60 to 90 minutes before kickoff, after inactives. Each run only picks the due
 # slate (--until) and only games that have not kicked off and have no pre-kickoff pick yet, so a late start,
 # a retry or a rerun never double-picks. Each run also brings in results and prices, grades the previous
 # picks and rewrites the lessons the agents read, then commits what cannot be rebuilt (the picks, prices,
